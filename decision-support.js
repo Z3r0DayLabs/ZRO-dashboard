@@ -23,8 +23,12 @@
     const attempt=meta.github_workflow_run_attempt ?? 1, resultAttempt=value.run_attempt ?? 1;
     if (typeof value.run_id !== "string" || !value.run_id.trim() || value.run_id !== meta.run_id || currentTime === null || currentTime !== resultTime || !Number.isInteger(attempt) || attempt < 1 || attempt !== resultAttempt)
       return {signal:"SIGNAL_UNAVAILABLE", missing:true, reason:"PRIMARY_RUN_MISMATCH", error_reason:value.error_reason};
+    // The tracker versions its decision policy (thresholds, confirmation rules) without
+    // changing the published v2 structure. Any decision v2 policy is rendered as published;
+    // a fixed list of policy IDs hid every primary signal after the tracker moved to newer
+    // policies on 2026-10-24.
     const policy = value.policy_id;
-    if (!["zro_decision_v2_20261014","zro_decision_v2_20261014_quality1"].includes(policy))
+    if (typeof policy !== "string" || !/^zro_decision_v2_[A-Za-z0-9_]+$/.test(policy))
       return {signal:"SIGNAL_UNAVAILABLE",missing:true,reason:"PRIMARY_POLICY_UNSUPPORTED",error_reason:value.error_reason};
     const known = Object.prototype.hasOwnProperty.call(LABELS.en, value.signal);
     return {...value, signal:known ? value.signal : "SIGNAL_UNAVAILABLE", missing:false};

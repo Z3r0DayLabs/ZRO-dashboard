@@ -33,6 +33,15 @@ class DecisionUiTests(unittest.TestCase):
         }
         valid.decision_support.run_attempt=1;assert.equal(ui.view(valid).missing,true);
         assert.ok(ui.html({}).includes('Legacy HOLD'));assert.ok(ui.html({},'en').includes('Legacy HOLD'));
+        // Policies published by the tracker since 2026-10-24 render; malformed or foreign IDs stay unavailable.
+        for(const policy_id of ['zro_decision_v2_20261024_observation1','zro_decision_v2_20261207_verified_staking','zro_decision_v2_20270101_future']) {
+          const x={meta:{run_id:'r',run_time_iso_utc:'2026-12-18T07:01:00Z'},decision_support:{schema_version:2,signal:'REVIEW_REQUIRED',market_signal:'HOLD',run_id:'r',captured_at_iso_utc:'2026-12-18T07:01:00Z',policy_id}};
+          assert.equal(ui.view(x).missing,false);assert.equal(ui.view(x).signal,'REVIEW_REQUIRED');assert.ok(ui.html(x).includes(policy_id));
+        }
+        for(const policy_id of [undefined,'','zro_decision_v3_20270101','other_policy','zro_decision_v2_<x>']) {
+          const x={meta:{run_id:'r',run_time_iso_utc:'2026-12-18T07:01:00Z'},decision_support:{schema_version:2,signal:'BUY',run_id:'r',captured_at_iso_utc:'2026-12-18T07:01:00Z',policy_id}};
+          assert.equal(ui.view(x).reason,'PRIMARY_POLICY_UNSUPPORTED');
+        }
         '''
         r=subprocess.run(['node','-e',code],cwd=ROOT,capture_output=True,text=True)
         self.assertEqual(r.returncode,0,r.stderr)
