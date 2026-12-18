@@ -9,8 +9,9 @@ Dashboard je verejne publikovaný cez GitHub Pages z vetvy **`main`** na adrese 
 - **Zdroj pravdy:** `Z3r0DayLabs/ZRO_monitoring`
 - **Produkčný vstup:** `analysis_digest.json`
 - **Publikovaný snapshot:** `digest.json`
-- **Frontend:** `index.html`
-- **Vstupný bod doplnkov:** `market-intelligence.js`
+- **Prehľad (hlavná stránka):** `index.html` + `dashboard-v3.js`
+- **Technický pohľad so všetkými kartami:** `legacy.html` (+ `market-intelligence.js`, `market-intelligence-ui-v1.js`)
+- **Validácia rozhodovacieho signálu:** `decision-support.js` (zdieľajú obe stránky)
 - **Hosting:** GitHub Pages, vetva `main`
 - **Produkčný cyklus:** určuje externý plánovač cron-job.org; k 2026-12-18 beží každých **8 hodín** (00:00, 08:00 a 16:00 `Europe/Bratislava`)
 - **Jazyky UI:** slovenčina a angličtina
@@ -21,7 +22,16 @@ Ak zlyhá `run-tracker`, job `publish-dashboard` sa preskočí a dashboard ostá
 
 ## Čo dashboard zobrazuje
 
-Dashboard prezentuje najmä:
+Od 2026-12-18 má dashboard dve stránky. **Prehľad** (`index.html`) ukazuje len to, čo má význam pre rozhodovanie, v tomto poradí:
+
+1. **Prehľad:** rozhodovací signál s blokátormi, Zero launch pravdepodobnosť a cena.
+2. **Čo vyžaduje pozornosť:** zoznam odvodený iba z polí digestu (odporúčanie revízie posterioru, odchýlky Tier 1 čakajúce na revíziu, staré overenie zdrojov, Akita bez commitu, chýbajúce vstupy signálu, nové launch signály, nekonzistentná zásoba, staré dáta).
+3. **Zero launch téza:** šesť dimenzií, Akita, launch signály, záznam analytika.
+4. **Trh:** režim a faktory s historickou úspešnosťou režimov, spotové CVD, deriváty iba zo súhrnu OKX + Gate, zásoba na burzách, veľké peňaženky, opakovaní predajcovia.
+5. **Sieť a hodnota pre ZRO:** používanie LayerZero, poplatky aplikácií, Stargate a spätný odkup, zásoba naprieč reťazcami, staking na Zero, štruktúra držiteľov.
+6. **Podrobnosti (zbalené):** odchýlky Tier 1, najväčšie zmeny zostatkov, upozornenia, order booky, indikátor V1, návod na čítanie.
+
+`dashboard-v3.js` iba formátuje hodnoty z digestu; nič neprepočítava a chýbajúci údaj zobrazí ako „—“ alebo „nedostupné“. **Technický pohľad** (`legacy.html`) je pôvodný dashboard so všetkými kartami a technickými príznakmi. Obsahovo pokrýva:
 
 - cenu ZRO a relatívnu silu voči BTC;
 - whale flow, breadth a ekonomickú kvalitu klasifikácie;
@@ -88,7 +98,7 @@ Prezentačný modul je deskriptívny. Nevykonáva obchody a nemení scoring ani 
 
 ### Indikátor čerstvosti
 
-`index.html` obsahuje konštantu `EXPECTED_RUN_INTERVAL_H` s očakávaným odstupom produkčných behov v hodinách. Počítajú sa z nej prahy aj text o intervale v pätičke:
+`dashboard-v3.js` aj `legacy.html` obsahujú konštantu `EXPECTED_RUN_INTERVAL_H` s očakávaným odstupom produkčných behov v hodinách. Počítajú sa z nej prahy aj text o intervale v pätičke:
 
 | Vek posledného behu | Stav | Význam |
 |---|---|---|
@@ -96,7 +106,7 @@ Prezentačný modul je deskriptívny. Nevykonáva obchody a nemení scoring ani 
 | do 2 × `EXPECTED_RUN_INTERVAL_H` + 0,5 h | oneskorené | jeden beh chýba |
 | viac | zastarané | chýbajú aspoň dva behy |
 
-Dashboard rozvrh z dát neodvodzuje. Pri zmene rozvrhu v externom plánovači uprav iba túto konštantu a očakávané hodnoty v `tests/test_ui_contract.py`.
+Dashboard rozvrh z dát neodvodzuje. Pri zmene rozvrhu v externom plánovači uprav obe konštanty a očakávané hodnoty v `tests/test_dashboard_v3.py` a `tests/test_ui_contract.py`.
 
 ## Jazykové verzie
 
@@ -133,7 +143,9 @@ Po produkčnom rune je vhodné overiť tri veci:
 
 ## Súbory
 
-- `index.html` — hlavný dashboard
+- `index.html` — prehľad (v3)
+- `dashboard-v3.js` — vykreslenie prehľadu z digestu, testovateľné v Node
+- `legacy.html` — technický pohľad (pôvodný dashboard)
 - `market-intelligence.js` — stabilný loader prezentačných doplnkov
 - `market-intelligence-ui-v1.js` — zachovaný Price Intelligence modul
 - `decision-support.js` — prezentácia hlavného rozhodovacieho kontraktu v2
@@ -179,7 +191,7 @@ staré/v2/chýbajúce/chybové payloady v prehliadači. `digest.json` sa ručne 
 
 ## Shared snapshot and input-quality companion (v2.12.1)
 
-All UI modules consume the same `LAST_DIGEST` loaded by `index.html`. The market
+In `legacy.html`, all UI modules consume the same `LAST_DIGEST` loaded by that page. The market
 addon no longer performs an independent `digest.json` fetch. Initial render,
 refresh and language changes use that shared object, preventing mixed-run cards.
 The decision card validates actual UTC timestamps, matching workflow-attempt

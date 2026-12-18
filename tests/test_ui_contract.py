@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
+INDEX = (ROOT / "legacy.html").read_text(encoding="utf-8")  # technical view; index.html is the v3 overview
 FAVICON_PATH = ROOT / "layerzero_favicon_v1.svg"
 FAVICON = FAVICON_PATH.read_text(encoding="utf-8")
 

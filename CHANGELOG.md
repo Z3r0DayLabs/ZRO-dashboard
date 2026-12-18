@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 — Redesigned overview
+
+- `index.html` is a new overview built on `dashboard-v3.js`: decision signal, Zero launch probability and price first; a list of what needs attention; then the thesis, market, network and value capture; details collapsed. Mobile first, SK/EN, light and dark mode.
+- The previous dashboard is kept unchanged as `legacy.html` (technical view) and linked from the footer. Its tests now target `legacy.html`.
+- Shown for the first time: the posterior review's recommendation (for run #1562: 87 → 85 % for a sustained Akita build stall), cross-chain supply check with per-chain supply, LayerZero application fees, Zero staking, and the historical continuation rate of price regimes.
+- Fixed in the overview compared with the previous page: one derivatives source (OKX + Gate composite) instead of two cards with opposite conclusions; Tier 1 deviations listed once with entity names; no empty unlock card; buyback compared with the tracker's reference month instead of a fixed "June" label; local times from the tracker shown without a second time-zone shift; unambiguous percentage formatting.
+- `tests/test_dashboard_v3.py`: render of the published digest in both languages, freshness thresholds, decision signal states, run identity, review recommendation, attention items, missing data and escaping.
+
 ## 2026-12-18 — Primary decision signal visible again
 
 - `decision-support.js` accepted only the decision policies of 2026-10-14. The tracker publishes `zro_decision_v2_20261024_observation1` since run #1393 (2026-10-24) and `zro_decision_v2_20261207_verified_staking` since 2026-12-09, so the card showed `SIGNAL UNAVAILABLE / PRIMARY_POLICY_UNSUPPORTED` for every run since then.

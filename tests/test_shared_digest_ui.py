@@ -7,7 +7,7 @@ class SharedDigestTests(unittest.TestCase):
     def test_only_core_fetches_digest(self):
         for name in ("market-intelligence-ui-v1.js","decision-support.js","market-intelligence.js"):
             self.assertNotRegex((ROOT/name).read_text(),r"\bfetch\s*\(",name)
-        self.assertEqual(len(re.findall(r"\bfetch\s*\(",(ROOT/"index.html").read_text())),1)
+        self.assertEqual(len(re.findall(r"\bfetch\s*\(",(ROOT/"legacy.html").read_text())),1)
     def test_addons_use_shared_snapshot_and_run_stamp(self):
         for name in ("market-intelligence-ui-v1.js","decision-support.js"):
             text=(ROOT/name).read_text()
