@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 — Primary decision signal visible again
+
+- `decision-support.js` accepted only the decision policies of 2026-10-14. The tracker publishes `zro_decision_v2_20261024_observation1` since run #1393 (2026-10-24) and `zro_decision_v2_20261207_verified_staking` since 2026-12-09, so the card showed `SIGNAL UNAVAILABLE / PRIMARY_POLICY_UNSUPPORTED` for every run since then.
+- Across runs #1393–#1560, 141 of the 161 affected digests carried a real primary signal: 115× REVIEW_REQUIRED, 18× BUY_BLOCKED, 5× CONFIRMATION_PENDING and 3× SELL (runs #1400, #1401, #1489).
+- Any well-formed `zro_decision_v2_*` policy of schema v2 is now rendered as published; run identity and timestamp checks are unchanged. Malformed or foreign policy IDs stay unavailable.
+- Verified by rendering the published digests of runs #1489 (SELL), #1532 (BUY_BLOCKED) and #1556 (REVIEW_REQUIRED) and the current run. UI tests extended.
+
 ## 2026-12-18 — Repository moved to Z3r0DayLabs/ZRO-dashboard
 
 - The dashboard is now published from the public repository `Z3r0DayLabs/ZRO-dashboard` at <https://z3r0daylabs.github.io/ZRO-dashboard/>. The repository starts from the dashboard files of 2026-12-18; earlier history is not carried over. The entries below describe changes made before the move, when the repository was called ZRO-web.
