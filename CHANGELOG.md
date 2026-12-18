@@ -1,0 +1,130 @@
+# Changelog
+
+## 2026-12-18 — Repository moved to Z3r0DayLabs/ZRO-dashboard
+
+- The dashboard is now published from the public repository `Z3r0DayLabs/ZRO-dashboard` at <https://z3r0daylabs.github.io/ZRO-dashboard/>. The repository starts from the dashboard files of 2026-12-18; earlier history is not carried over. The entries below describe changes made before the move, when the repository was called ZRO-web.
+- README: `ZRO_WEB_PAT` is a fine-grained PAT whose resource owner is `Z3r0DayLabs`, limited to this repository.
+
+## 2026-12-18 — Freshness indicator follows the eight-hour cycle
+
+- The freshness chip used fixed thresholds of an earlier, shorter cycle (delayed above 3 h, stale above 4.5 h). With runs every eight hours it reported delayed or stale data for five of every eight hours of normal operation, so a real outage looked the same.
+- Thresholds now derive from one constant, `EXPECTED_RUN_INTERVAL_H=8`: fresh up to 8.5 h, delayed up to 16.5 h (one missed run), stale beyond (two or more missed runs).
+- The footer interval text derives from the same constant. It previously said every 2 h and was rewritten to 4 h at runtime by `decision-support.js`; that rewrite is removed.
+- Added three UI contract tests, including a Node evaluation of the freshness states. All 58 local tests passed.
+- A headless render with the published run #1560 digest showed the expected chip and footer in Slovak and English at simulated ages of 0.5, 9 and 20 hours, with all cards mounted and no script errors. The hosted Pages deployment is verified separately.
+- No digest, scoring or backend change.
+
+## 2026-12-18 — README cadence and outage behaviour
+
+- Production cycle documented as set by the external scheduler: eight hours as of 2026-12-18 (previously stated as four).
+- Documented that a failed `run-tracker` skips `publish-dashboard`, so the dashboard keeps the last successful digest; observed for tracker runs #1557 to #1559.
+- Documented a known limitation: the freshness thresholds (3 h / 4.5 h) and the footer interval text in the UI still assume a shorter cycle.
+- Documentation only. No UI, digest or test changes; all 55 local UI contract tests passed.
+
+## 2026-10-14 — v2.12.1 shared-snapshot and diagnostic fixes
+
+- Removed the independent market telemetry digest fetch; every card uses the core `LAST_DIGEST` snapshot.
+- Refresh/language re-renders use the current shared run rather than the module's earlier cached payload.
+- Validate real UTC dates, workflow attempts and supported primary policy IDs, not merely equal strings.
+- Preserve persistence-error messages when the primary result is unavailable; no legacy HOLD fallback.
+- Added deterministic shared-snapshot source guards and expanded invalid-date/attempt/error UI cases.
+- Missing numeric telemetry remains unavailable instead of zero; invalid CVD windows cannot display retained values as current execution pressure.
+- No index/digest mutation, scoring, posterior, secrets or production data changes.
+- Local Chromium validation covers one fetch, consistent identity across refresh, SK/EN and narrow layout; hosted Pages deployment remains a separate verification.
+
+## 2026-10-14 — primary decision v2 presentation
+
+- Separate final action, raw/confirmed market direction, dip/trend scores and entry blockers.
+- Missing primary data never fall back to legacy HOLD; validate run identity and timestamp.
+- Label old accumulation card as comparison; separate launch probability from HOLD.
+- Preserve original telemetry UI byte-for-byte behind a stable loader.
+- New renderer reuses the already fetched dashboard digest; no extra JSON fetch.
+- Correct visible operational cadence to 4h in the addon presentation.
+- Add decision UI contract tests; all 53 local UI tests passed, including JavaScript syntax and escaping.
+- Local Chromium checks passed for desktop/mobile and SK/EN. Hosted production readback is separate from these local checks.
+- No production digest or backend state is modified by this change.
+
+## 2026-10-04 — Isolated dashboard publish job
+
+- Documented the new two-job production flow: `run-tracker` produces and persists analytics, then `publish-dashboard` receives `analysis_digest.json` through a short-lived Actions artifact and updates `digest.json`.
+- Clarified that dashboard publication has its own concurrency group and 5-minute timeout.
+- Clarified validation semantics: a green `run-tracker` confirms analytical execution; dashboard freshness is confirmed separately by `publish-dashboard` and the resulting `ZRO-web/main` commit.
+- A failed dashboard publish can leave the web snapshot stale but does not block the next production tracker run.
+
+## 2026-10-04 — README / production architecture refresh
+
+### Updated
+
+- Reworked `README.md` to reflect the current ZRO Web production architecture.
+- Corrected the source repository to `Z3r0DayLabs/ZRO_monitoring`.
+- Corrected the production cadence from approximately 2 hours to approximately 4 hours.
+- Documented `analysis_digest.json` → `digest.json` publication and the presentation-only frontend contract.
+- Added current market, Tier-1, Akita/build, cross-chain supply, Buy Readiness/Sell Risk and Price Intelligence coverage.
+- Added interpretation guardrails for whale flow, CEX deposits, OI, liquidation data and stale catalysts.
+- Documented minimum fine-grained `ZRO_WEB_PAT` permissions and post-run publish validation.
+- Clarified that a green tracker run alone does not prove that `ZRO-web/main` was successfully updated.
+
+## 2026-08-16 — v2.10.0 Price Intelligence dashboard
+
+### Added
+
+- New fail-safe `market-intelligence.js` presentation module for the tracker v2.10.0 `market_interpretation` contract.
+- New **Prečo sa cena hýbe / Why price is moving** section after the existing market-context divider.
+- Price Regime card with tracker confidence and explicit zero scoring/posterior impact.
+- Up to four tracker-ranked market drivers with direction, strength, and claim type.
+- Spot CVD telemetry for 2h/6h/24h windows.
+- OKX + Gate multi-venue derivatives composite and per-venue OI windows.
+- Gate liquidation cross-check status, `regime_eligible`, public `liq_orders` event/segment coverage, and source-difference display.
+- Whale-flow economic-quality summary that never equates a balance increase with a confirmed spot purchase.
+- Binance/OKX/Coinbase order-book snapshot with imbalance, spread, and $250k slippage context.
+- Slovak and English labels for the new interpretation layer.
+
+### Safety / compatibility
+
+- The module only presents tracker output; it does not calculate Buy Readiness, Sell Risk, or the Zero launch posterior.
+- Pre-v2.10 digests remain supported: Price Intelligence v2.9.2 telemetry is rendered while Price Regime, ranked drivers, and whale-flow quality explicitly wait for a v2.10 digest.
+- Missing addon data cannot break the existing dashboard; digest-fetch errors remain owned by the core page.
+- Liquidation UI exposes the tracker verification contract rather than inferring liquidation eligibility in the browser.
+
+### Validation
+
+- Existing UI contract suite remains enabled.
+- Added `tests/test_market_intelligence_ui.py` for module loading, JavaScript syntax, v2.10 contract fields, fail-closed liquidation semantics, bilingual copy, and no frontend writes to launch/accumulation state.
+- CI now runs all tests via unittest discovery and watches `market-intelligence.js` changes.
+
+## 2026-08-08 — Tracker v2.8 contract alignment
+
+### Fixed
+
+- Derivatives UI now treats `derivatives.observed_regime` from the tracker as the authoritative regime.
+- The browser-side price/OI classifier is retained only as a backward-compatible fallback for older digests.
+- The fallback OI flat deadband is inclusive (`|OI change| <= 0.5%`), matching tracker semantics.
+- Monthly buyback rendering now consumes the v2.8 event contract: `event_status`, `should_report_event`, and `repeat_event_suppressed`.
+- A completed monthly buyback is no longer presented as a fresh catalyst on every routine tracker run.
+- Stargate revenue remains a continuous context/leading metric and is displayed separately from the monthly buyback event semantics.
+- SK/EN UI copy and contract tests were extended for the new behavior.
+
+### Validation
+
+- Guarded patch assertions: PASS.
+- UI contract tests: PASS.
+- JavaScript `node --check`: PASS.
+- GitHub Actions `Web UI tests` run #36: SUCCESS.
+
+### Repository operations
+
+- Production data and GitHub Pages use branch `main`.
+- At the time of this historical change, the repository default branch was still `claude/dashboard`; the default branch is now `main`.
+
+## 2026-08-10 — Historical decision snapshot wording
+
+- Mark the analyst decision record explicitly as a historical snapshot, separate from current Tier-1 state.
+- Translate legacy `0 breaches` in Slovak and convert raw `breached=[]` into human-readable historical wording.
+- Add UI contract coverage for snapshot labeling and legacy breach-array rendering.
+
+## 2026-08-10 — Tier-1 healing-status rendering
+
+- Stop rendering `stable_count=12` as `heal 12/12`; a stable breach is not automatically healed.
+- Read the causal entity `persistent.healing_status` and show blocked healing explicitly.
+- Keep stable-run count as observability context while separating it from lifecycle/healing state.
+- Add UI contract coverage for the blocked-healing case.

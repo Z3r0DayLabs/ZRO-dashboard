@@ -1,0 +1,59 @@
+name: Web UI tests
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "market-intelligence.js"
+      - "market-intelligence-ui-v1.js"
+      - "decision-support.js"
+      - "layerzero_favicon_v1.svg"
+      - "README.md"
+      - "tests/**"
+      - ".github/workflows/tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "market-intelligence.js"
+      - "market-intelligence-ui-v1.js"
+      - "decision-support.js"
+      - "layerzero_favicon_v1.svg"
+      - "tests/**"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ui-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run UI contract tests
+        run: python -m unittest discover -s tests
+      - name: Package exact reviewed source
+        run: |
+          python - <<'PY'
+          import subprocess
+          import zipfile
+          from pathlib import Path
+          names = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          with zipfile.ZipFile('reviewed-source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+              for name in names:
+                  if name and Path(name).is_file():
+                      archive.write(name, name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision-ui-reviewed-source
+          path: reviewed-source.zip
+          retention-days: 3
+          if-no-files-found: error
