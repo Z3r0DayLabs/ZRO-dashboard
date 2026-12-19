@@ -345,6 +345,8 @@
       wb += '<div class="big ' + toneOf(fb.net_whale_flow_24h) + '">' + esc(fmtZro(fb.net_whale_flow_24h, true)) + '</div><p class="muted">' + esc(t("čistý tok veľkých peňaženiek za 24 h (bez búrz)", "net large-wallet flow in 24 h (excluding exchanges)")) + "</p>";
       wb += row(t("Pribúda / ubúda", "Adding / reducing"), esc(fmtNum(br.accumulating) + " / " + fmtNum(br.distributing) + t(" peňaženiek z ", " wallets of ") + fmtNum(br.total)));
       if (isNum(wq.classified_abs_flow_pct)) wb += row(t("Ekonomicky vysvetlené", "Economically explained"), esc(fmtPct(wq.classified_abs_flow_pct, 0, false)), wq.classified_abs_flow_pct < 50 ? "warn" : "");
+      if (isNum(wq.directional_classified_net_whale_flow_24h_zro)) wb += row(t("Podložené CEX transfermi", "Backed by CEX transfers"), esc(fmtZro(wq.directional_classified_net_whale_flow_24h_zro, true)), toneOf(wq.directional_classified_net_whale_flow_24h_zro));
+      if (isNum(wq.unclassified_net_whale_flow_24h_zro)) wb += row(t("Neklasifikované (iba pásmo neistoty)", "Unclassified (uncertainty only)"), esc(fmtZro(wq.unclassified_net_whale_flow_24h_zro, true)), "muted");
       const top = arr(wq.top_movers).slice(0, 3);
       if (top.length) wb += '<ul class="list compact">' + top.map((m) => "<li>" + esc(m.label || String(m.address).slice(0, 10)) + ' <span class="' + toneOf(m.delta_zro) + '">' + esc(fmtZro(m.delta_zro, true)) + "</span></li>").join("") + "</ul>";
     } else wb = '<p class="muted">' + esc(t("Okno 24 h nie je úplné.", "The 24-hour window is incomplete.")) + "</p>";

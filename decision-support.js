@@ -59,6 +59,8 @@
     body += row(t("Zvýšenie expozície","Increasing exposure"),g.buy_allowed === true ? t("povolené pravidlami, nie pokyn na obchod","eligible under policy, not a trade instruction") : t("zablokované / neoverené","blocked / unverified"));
     if (blockers.length) body += '<p><b>'+t("Blokátory nákupu","Entry blockers")+'</b></p><ul>'+blockers.map(x=>'<li><code>'+esc(x)+'</code></li>').join('')+'</ul>';
     if (gaps.length) body += '<p><b>'+t("Chýbajúce údaje","Missing data")+'</b></p><ul>'+gaps.map(x=>'<li><code>'+esc(x)+'</code></li>').join('')+'</ul>';
+    const uncertain = Array.isArray(v.evidence_uncertainties) ? v.evidence_uncertainties : [];
+    if (uncertain.length) body += '<p><b>'+t("Neistota dôkazov (rozširuje rozsah skóre)","Evidence uncertainty (widens score bounds)")+'</b></p><ul>'+uncertain.map(x=>'<li><code>'+esc(x)+'</code></li>').join('')+'</ul>';
     if (v.error_reason) body += '<p>'+esc(v.error_reason)+'</p>';
     const cex = (v.observations||{}).cex_measurement || {};
     body += row(t("Skutočné CEX okno","Actual CEX window"),numeric(cex.actual_window_hours) ? cex.actual_window_hours.toFixed(2)+' h' : "—")
