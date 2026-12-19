@@ -149,6 +149,16 @@ class BehaviourTests(unittest.TestCase):
         self.assertNotIn("−2,59", market)
 
 
+    def test_cross_chain_supply_lists_every_chain(self):
+        d = {"meta": meta(), "cross_chain_supply": {"status": "active", "supply_invariant_status": "consistent", "global_supply_zro": 999999998.889, "global_supply_delta_zro": -1.111,
+             "chains": {"ethereum": {"status": "ok", "total_supply_zro": 724940930.3}, "zero_native": {"status": "ok", "total_supply_zro": 229122869.7}, "bsc": {"status": "error"}}}}
+        network = run(d)["sk"]["parts"]["network"]
+        self.assertIn("Ethereum", network)
+        self.assertIn("Zero (natívna alokácia)", network)
+        self.assertLess(network.index("Ethereum"), network.index("Zero (natívna alokácia)"))
+        self.assertNotIn("Bsc", network)
+
+
 class PageTests(unittest.TestCase):
     def test_page_loads_scripts_and_links_the_technical_view(self):
         self.assertIn('<script src="./decision-support.js"></script>', INDEX)

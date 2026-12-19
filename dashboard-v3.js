@@ -399,8 +399,9 @@
       let b = row(t("Celková zásoba", "Total supply"), esc(fmtNum(xs.global_supply_zro, 0) + " ZRO"));
       b += row(t("Rozdiel oproti 1 mld.", "Difference from 1 billion"), esc(fmtSigned(xs.global_supply_delta_zro, 1) + " ZRO"), ok ? "" : "bad");
       const chains = obj(xs.chains);
-      const list = Object.keys(chains).map((k) => [k, obj(chains[k])]).filter(([, c]) => isNum(c.supply_zro)).sort((a, b) => b[1].supply_zro - a[1].supply_zro);
-      if (list.length) b += '<ul class="list compact">' + list.map(([k, c]) => "<li>" + esc(k === "zero_native" ? t("Zero (natívna)", "Zero (native)") : k) + ' <span class="muted">' + esc(fmtZro(c.supply_zro)) + "</span></li>").join("") + "</ul>";
+      const supply = (c) => (isNum(c.total_supply_zro) ? c.total_supply_zro : c.supply_zro);
+      const list = Object.keys(chains).map((k) => [k, obj(chains[k])]).filter(([, c]) => isNum(supply(c))).sort((a, b) => supply(b[1]) - supply(a[1]));
+      if (list.length) b += '<ul class="list compact">' + list.map(([k, c]) => "<li>" + esc(k === "zero_native" ? t("Zero (natívna alokácia)", "Zero (native allocation)") : k.charAt(0).toUpperCase() + k.slice(1)) + ' <span class="' + (c.status === "ok" ? "muted" : "warn") + '">' + esc(fmtZro(supply(c))) + "</span></li>").join("") + "</ul>";
       out += card(t("Zásoba ZRO naprieč reťazcami", "ZRO supply across chains"), b, { badge: [ok ? t("sedí", "consistent") : t("nesedí", "inconsistent"), ok ? "good" : "bad"] });
     }
 
