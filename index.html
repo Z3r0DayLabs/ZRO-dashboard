@@ -93,6 +93,15 @@ section[hidden]{display:none}
 .tbl td{padding:7px 8px 7px 0;border-bottom:1px solid var(--soft);vertical-align:top;font-variant-numeric:tabular-nums}
 .tbl .num{text-align:right;white-space:nowrap}
 .tbl tr.total td{font-weight:700;border-bottom:0;border-top:1px solid var(--line)}
+@media (max-width:759px){
+  .tbl.events thead,.tbl.dates thead{display:none}
+  .tbl.events tr,.tbl.dates tr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+  .tbl.events td,.tbl.dates td{border:0;padding:0}
+  .tbl.events td:nth-child(3){grid-row:2;grid-column:1/-1}
+  .tbl.events td:nth-child(4){grid-row:1;grid-column:3;justify-self:end;text-align:right}
+  .tbl.dates td:nth-child(2){grid-row:2;grid-column:1/-1}
+  .tbl.dates td:nth-child(3){grid-row:3;grid-column:1/-1}
+}
 .cols{display:grid;gap:14px;grid-template-columns:1fr}
 @media (min-width:760px){.cols{grid-template-columns:repeat(3,1fr)}.cols .col+.col{border-left:1px solid var(--soft);padding-left:14px}}
 .col-k{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}

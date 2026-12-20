@@ -143,12 +143,13 @@ class BehaviourTests(unittest.TestCase):
     def test_signal_history_and_outcomes(self):
         d = {"meta": meta(), "decision_support": decision(),
              "signal_history": {"status": "active", "window_days": 30, "counts": {"REVIEW_REQUIRED": 21, "HOLD": 40, "SELL": 0},
-                                "outcomes": {"HOLD": {"d7": {"n": 30, "median_pct": 1.24}, "d30": {"n": 0, "median_pct": None}},
+                                "outcomes_since_iso_utc": "2026-10-14T07:00:00Z", "outcomes": {"HOLD": {"d7": {"n": 30, "median_pct": 1.24}, "d30": {"n": 0, "median_pct": None}},
                                              "REVIEW_REQUIRED": {"d7": {"n": 0}, "d30": {"n": 0}}}}}
         now = run(d)["parts"]["now"]
         self.assertIn("Last 30\u00a0days: 40 × hold · 21 × review", now)
         self.assertNotIn("× reduce", now)
         self.assertIn("hold +1.2% / — (n\u00a030/0)", now)
+        self.assertNotIn("since —", now)
 
     def test_attention_lists_only_actionable_items(self):
         calm = run({"meta": meta(), "decision_support": decision()})
@@ -215,7 +216,7 @@ class BehaviourTests(unittest.TestCase):
                  {"id": "stargate_buyback", "effect": "decrease", "zro": 153785.0, "basis": "month to date"},
                  {"id": "interop_burn", "effect": "decrease", "zro": None}], "net": {"zro": 23.47e6, "offset_pct": 0.7}},
              "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
-             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["COMPETITIVE_LOSS"], "sentiment": "NEGATIVE", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
+             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
         out = run(d)
         now, supply, value = out["parts"]["now"], out["parts"]["supply"], out["parts"]["value"]
         self.assertIn("+4.2%", now)

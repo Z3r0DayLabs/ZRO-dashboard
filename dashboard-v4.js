@@ -74,7 +74,7 @@
     sig_blocked: "Buying is blocked by: {list}.",
     sig_history: "Last 30\u00a0days: {list}",
     sig_history_none: "Signal history is not published yet.",
-    sig_outcomes: "Median ZRO price change after each signal, 7\u00a0d / 30\u00a0d:",
+    sig_outcomes: "Median ZRO price change after each signal since {date}, 7\u00a0d / 30\u00a0d:",
     sig_outcome: "{state} {d7} / {d30} (n\u00a0{n7}/{n30})",
     sig_outcomes_wait: "Price outcomes after each signal: collecting (first 7-day results after {date}).",
     sig_note: "Heuristic, not backtested. Decision support, not a trade instruction.",
@@ -145,11 +145,11 @@
     bal_title: "Monthly ZRO balance, {month} (estimate)",
     bal_item: "Item",
     bal_zro: "ZRO per month",
-    bal_effect: "Supply",
+    bal_effect: "Effect",
     bal_basis: "Basis",
-    bal_up: "increases",
-    bal_down: "decreases",
-    bal_net: "Net supply change",
+    bal_up: "adds",
+    bal_down: "removes",
+    bal_net: "Net change",
     bal_offset: "buybacks and burns offset about {pct} of new supply",
     bal_no_source: "no data source yet",
     at_title: "ATLAS",
@@ -269,10 +269,11 @@
   };
   const BUCKETS = { eoa_whale: "Large private wallets", institutions: "Institutions (custody, multisig)", cex: "Exchanges",
     protocol_treasury: "Protocol and treasury", market_maker: "Market makers", other_contract: "Other contracts" };
-  const EVENT_AREAS = { COMPETITION: "Competition", COMPETITIVE_LOSS: "Competition", COMPETITIVE_WIN: "Competition", VALUE_CAPTURE: "ZRO value",
-    TOKENOMICS: "Tokenomics", SECURITY_NEGATIVE: "Security", SECURITY_POSITIVE: "Security", INTEGRATION: "Integration",
-    ZERO_LAUNCH: "Zero", ZERO: "Zero", ATLAS: "ATLAS", PRODUCT: "Product", PRODUCT_DEPRECATION: "Product", GOVERNANCE: "Governance",
-    PARTNERSHIP: "Partnership", REGULATION: "Regulation" };
+  // Event register types (ZRO_monitoring intelligence/README.md), in display priority order.
+  const EVENT_AREAS = [["VALUE_CAPTURE", "ZRO value"], ["TOKENOMICS", "ZRO value"], ["COMPETITOR_WIN", "Competition"],
+    ["COMPETITOR_LOSS", "Competition"], ["MIGRATION_OUT", "Competition"], ["CUSTOMER_LOSS", "Competition"],
+    ["ZERO_LAUNCH_EVIDENCE", "Zero"], ["SECURITY_NEGATIVE", "Security"], ["SECURITY_POSITIVE", "Security"],
+    ["CUSTOMER_WIN", "Adoption"], ["PARTNERSHIP", "Adoption"], ["PRODUCT_DEPRECATION", "Product"]];
   const CHAINS = { ethereum: "Ethereum", zero_native: "Zero", arbitrum: "Arbitrum", bsc: "BNB Chain", base: "Base", optimism: "Optimism",
     polygon: "Polygon", avalanche: "Avalanche", solana: "Solana" };
   const ZERO_GROUPS = { cex: "Exchanges", tier1_bitgo: "Tier 1, BitGo custody", tier1_cluster: "Tier 1, other wallets" };
@@ -456,7 +457,7 @@
     const measured = Object.keys(oc).filter((k) => isNum(obj(obj(oc[k]).d7).n) && obj(oc[k]).d7.n > 0)
       .sort((a, b) => oc[b].d7.n - oc[a].d7.n).slice(0, 3);
     if (measured.length) {
-      out += '<p class="note">' + esc(t("sig_outcomes")) + " " + measured.map((k) => {
+      out += '<p class="note">' + esc(t("sig_outcomes", { date: fmtDay(h.outcomes_since_iso_utc) })) + " " + measured.map((k) => {
         const a = obj(oc[k].d7), b = obj(oc[k].d30);
         return esc(t("sig_outcome", { state: SIGNAL_SHORT[k] || humanCode(k), d7: fmtPct(a.median_pct, 1, true), d30: fmtPct(b.median_pct, 1, true), n7: fmtNum(a.n), n30: isNum(b.n) ? fmtNum(b.n) : "0" }));
       }).join(" · ") + "</p>";
@@ -561,7 +562,7 @@
       const src = (url ? '<a href="' + esc(url) + '" rel="noopener noreferrer" target="_blank">' + esc(x.source || url) + "</a>" : esc(x.source || "—")) + (x.verification ? '<br><span class="muted">' + esc(x.verification) + "</span>" : "");
       return "<tr>" + td(esc(keyDate(x)), "nowrap strong") + td(esc(x.title) + (x.detail ? '<br><span class="muted">' + esc(x.detail) + "</span>" : "")) + td(src, "small") + "</tr>";
     });
-    return '<article class="card wide" data-card="dates">' + table([t("dt_date"), t("dt_what"), t("dt_source")], rows) + "</article>";
+    return '<article class="card wide" data-card="dates">' + table([t("dt_date"), t("dt_what"), t("dt_source")], rows, { cls: "dates" }) + "</article>";
   }
 
   // ── supply and selling pressure ───────────────────────────────────────────
@@ -707,8 +708,7 @@
   // ── events ────────────────────────────────────────────────────────────────
   function eventImpact(e) {
     const sev = { HIGH: t("sev_high"), CRITICAL: t("sev_high"), MEDIUM: t("sev_medium"), LOW: t("sev_low") }[e.severity] || "";
-    const s = String(e.sentiment || "");
-    const dir = /POSITIVE/.test(s) && !/NEGATIVE/.test(s) ? "positive" : /NEGATIVE/.test(s) && !/POSITIVE/.test(s) ? "negative" : /MIXED/.test(s) ? "mixed" : "";
+    const dir = { BULLISH: "positive", BEARISH: "negative", NEUTRAL_MIXED: "mixed" }[e.sentiment] || "";
     const tone = dir === "positive" ? "good" : dir === "negative" ? "bad" : "";
     return '<span class="' + tone + '">' + esc([sev, dir ? t("dir_" + dir) : ""].filter(Boolean).join(" · ") || "—") + "</span>";
   }
@@ -717,11 +717,13 @@
     if (!items.length) return "";
     const rows = items.map((x) => {
       const url = safeUrl(x.primary_source);
-      const area = arr(x.types).map((k) => EVENT_AREAS[k]).find(Boolean) || humanCode(arr(x.types)[0] || "");
+      const types = arr(x.types);
+      const hit = EVENT_AREAS.find(([k]) => types.includes(k));
+      const area = hit ? hit[1] : humanCode(types[0] || "");
       return "<tr>" + td(esc(fmtDay(x.event_date, false)), "nowrap") + td(esc(area), "nowrap")
         + td(url ? '<a href="' + esc(url) + '" rel="noopener noreferrer" target="_blank">' + esc(x.title) + "</a>" : esc(x.title)) + td(eventImpact(x), "nowrap") + "</tr>";
     });
-    return '<article class="card wide" data-card="events">' + table([t("ev_date"), t("ev_area"), t("ev_event"), t("ev_impact")], rows) + "</article>";
+    return '<article class="card wide" data-card="events">' + table([t("ev_date"), t("ev_area"), t("ev_event"), t("ev_impact")], rows, { cls: "events" }) + "</article>";
   }
 
   // ── details (collapsed) ───────────────────────────────────────────────────

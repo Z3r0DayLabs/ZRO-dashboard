@@ -11,6 +11,7 @@
 - Removed: Zero launch thesis and posterior dimensions, regime confidence, V1 indicator, order books, reading guide, and the technical view `legacy.html` with `market-intelligence.js` and `market-intelligence-ui-v1.js`. `dashboard-v3.js` replaced by `dashboard-v4.js`. `decision-support.js` keeps only the run and policy check.
 - Timestamps in the reader's time zone with the zone named; numbers in compact form.
 - Content-Security-Policy: scripts only from this site, no inline scripts.
+- Follow-up the same day: event areas and impact use the tracker register vocabulary (BULLISH/BEARISH/NEUTRAL_MIXED, CUSTOMER_*, COMPETITOR_*, MIGRATION_OUT, ...); events and key dates stack into two lines per row below 760 px; the monthly balance names its column "Effect" (adds/removes) because a buyback reduces the float, not the total supply; signal outcomes name the date they are measured from.
 - Tests: `tests/test_dashboard_v4.py` and a reduced `tests/test_decision_support_ui.py` (26 tests) replace the v3, legacy and market add-on tests. Local render of the published run #1570 digest in dark and light at 1280 and 390 px: no script errors; page height 2 191 px on desktop (v3: 4 228 px) and 3 907 px on mobile (v3: 6 905 px).
 
 ## 2026-12-18 — Redesigned overview
