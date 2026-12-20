@@ -121,9 +121,9 @@ class PublishedDigestTests(unittest.TestCase):
 
 @unittest.skipIf(NODE is None, "node is not installed")
 class BehaviourTests(unittest.TestCase):
-    def test_freshness_follows_the_eight_hour_cycle(self):
-        out = run({"meta": meta()}, ages=(0.1, 7.9, 8.4, 8.6, 16.4, 16.6, 27.2))
-        self.assertEqual(out["constants"][:3], [8, 8.5, 16.5])
+    def test_freshness_follows_the_four_hour_cycle_with_schedule_tolerance(self):
+        out = run({"meta": meta()}, ages=(0.1, 3.9, 4.9, 5.1, 8.9, 9.1, 27.2))
+        self.assertEqual(out["constants"][:3], [4, 5, 9])
         self.assertEqual(out["freshness"], ["good", "good", "good", "warn", "warn", "bad", "bad"])
         self.assertEqual([out["future"], out["blank"]], ["warn", "warn"])
 
@@ -134,7 +134,7 @@ class BehaviourTests(unittest.TestCase):
 
     def test_footer_uses_the_interval_constant(self):
         out = run({"meta": meta()})
-        self.assertIn("about every 8\u00a0h", out["staticText"]["foot_data"])
+        self.assertIn("about every 4\u00a0h", out["staticText"]["foot_data"])
 
     def test_active_signal_shows_score_bands_thresholds_and_blockers(self):
         d = {"meta": meta(), "unlock_calendar": {"status": "scheduled", "hours_to": -5, "zro": 23.63e6, "occurred": True, "days_to": 0},
@@ -321,7 +321,8 @@ class PageTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, name + ": " + r.stderr)
 
     def test_script_states_presentation_only_and_constants(self):
-        self.assertIn("const EXPECTED_RUN_INTERVAL_H = 8;", SCRIPT)
+        self.assertIn("const EXPECTED_RUN_INTERVAL_H = 4;", SCRIPT)
+        self.assertIn("const SCHEDULE_TOLERANCE_H = 1;", SCRIPT)
         self.assertIn("presentation only", SCRIPT)
         self.assertIn("const BUY_THRESHOLD = 60;", SCRIPT)
         self.assertIn("const SELL_THRESHOLD = 60;", SCRIPT)

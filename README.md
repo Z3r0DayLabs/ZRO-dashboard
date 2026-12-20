@@ -11,7 +11,7 @@ Dashboard je verejne publikovaný cez GitHub Pages z vetvy **`main`** na adrese 
 - **Publikovaný snapshot:** `digest.json`
 - **Stránka:** `index.html` (štruktúra a štýly) + `app.js` (téma, jazyk, jediné načítanie digestu) + `dashboard-v4.js` (vykreslenie) + `decision-support.js` (kontrola, či rozhodovací signál patrí k behu)
 - **Hosting:** GitHub Pages, vetva `main`
-- **Produkčný cyklus:** určuje externý plánovač cron-job.org; k 2026-12-20 beží každých **8 hodín** (00:00, 08:00 a 16:00 `Europe/Bratislava`)
+- **Produkčný cyklus:** od 2026-12-20 každé **4 hodiny** cez GitHub Actions `schedule` v `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 a 23:17 UTC); predtým každých 8 hodín cez cron-job.org
 - **Jazyk UI:** angličtina; ďalšie jazyky až po kontrole prekladu (pozri Jazyky)
 - **Vzhľad:** tmavý predvolený, prepínač na svetlý
 
@@ -52,15 +52,15 @@ Prahy 60 v karte signálu (`BUY_THRESHOLD`, `SELL_THRESHOLD` v `dashboard-v4.js`
 
 ### Indikátor čerstvosti
 
-`dashboard-v4.js` obsahuje konštantu `EXPECTED_RUN_INTERVAL_H` s očakávaným odstupom produkčných behov v hodinách. Počítajú sa z nej prahy aj text o intervale v pätičke:
+`dashboard-v4.js` obsahuje konštantu `EXPECTED_RUN_INTERVAL_H` s očakávaným odstupom produkčných behov v hodinách (4) a toleranciu `SCHEDULE_TOLERANCE_H` (1 h), lebo GitHub Actions spúšťa plánované behy pri vysokej záťaži neskôr a niektoré môže vynechať. Počítajú sa z nich prahy aj text o intervale v pätičke:
 
 | Vek posledného behu | Stav | Význam |
 |---|---|---|
-| do `EXPECTED_RUN_INTERVAL_H` + 0,5 h | fresh | posledný plánovaný beh prebehol |
-| do 2 × `EXPECTED_RUN_INTERVAL_H` + 0,5 h | delayed | jeden beh chýba |
+| do `EXPECTED_RUN_INTERVAL_H` + tolerancia (5 h) | fresh | posledný plánovaný beh prebehol |
+| do 2 × `EXPECTED_RUN_INTERVAL_H` + tolerancia (9 h) | delayed | jeden beh chýba |
 | viac | stale | chýbajú aspoň dva behy |
 
-Pri zmene rozvrhu v externom plánovači uprav konštantu a očakávané hodnoty v `tests/test_dashboard_v4.py`.
+Pri zmene rozvrhu v `zro-tracker.yml` uprav konštantu a očakávané hodnoty v `tests/test_dashboard_v4.py`.
 
 ## Vzhľad
 

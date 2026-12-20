@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20 — Runs every 4 hours
+
+- The tracker now runs every 4 hours from the GitHub Actions schedule of `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 and 23:17 UTC) instead of every 8 hours from cron-job.org. Asked for by the owner on 2026-12-20.
+- `EXPECTED_RUN_INTERVAL_H` is 4. A new `SCHEDULE_TOLERANCE_H` of 1 hour replaces the fixed half hour, because GitHub starts scheduled runs late under load and can drop some: fresh up to 5 h, delayed up to 9 h (one missed run), stale beyond. The footer and the info boxes say "about every 4 h".
+- Tests updated for the new thresholds and footer text.
+
 ## 2026-12-20 — "i" info boxes
 
 - Every tile, card, market column, Details subsection and the Key dates and Events sections have an "i" button. It opens a short box: what the card shows, where the data comes from (API or file in the tracker), how often it updates and what to keep in mind. Asked for by the owner on 2026-12-20.

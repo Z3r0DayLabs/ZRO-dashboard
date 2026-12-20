@@ -11,11 +11,15 @@
 (function (root) {
   "use strict";
 
-  // Expected spacing of production runs (hours). The schedule lives in the external
-  // scheduler; change this value when the schedule changes.
-  const EXPECTED_RUN_INTERVAL_H = 8;
-  const FRESH_MAX_AGE_H = EXPECTED_RUN_INTERVAL_H + 0.5;
-  const DELAYED_MAX_AGE_H = 2 * EXPECTED_RUN_INTERVAL_H + 0.5;
+  // Expected spacing of production runs (hours). Since 2026-12-20 the tracker runs every 4 h from
+  // the GitHub Actions schedule of ZRO_monitoring/zro-tracker.yml (17 3,7,11,15,19,23 * * * UTC);
+  // change this value when that schedule changes.
+  const EXPECTED_RUN_INTERVAL_H = 4;
+  // GitHub starts scheduled runs late under load (and can drop some), so a run that starts up to
+  // about an hour late still counts as on time.
+  const SCHEDULE_TOLERANCE_H = 1;
+  const FRESH_MAX_AGE_H = EXPECTED_RUN_INTERVAL_H + SCHEDULE_TOLERANCE_H;
+  const DELAYED_MAX_AGE_H = 2 * EXPECTED_RUN_INTERVAL_H + SCHEDULE_TOLERANCE_H;
   // Decision v2 selection rule (Z3r0DayLabs/ZRO_monitoring zro_decision_v2.py): BUY needs
   // readiness lower >= 60 with risk upper < 40; SELL needs risk lower >= 60.
   const BUY_THRESHOLD = 60;
