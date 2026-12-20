@@ -11,7 +11,7 @@ The dashboard is published through GitHub Pages from the **`main`** branch at <h
 - **Published snapshot:** `digest.json`
 - **Page:** `index.html` (structure and styles) + `app.js` (theme, language, a single digest load) + `dashboard-v5.js` (rendering) + `decision-support.js` (checks that the decision signal belongs to the run)
 - **Hosting:** GitHub Pages, branch `main`
-- **Production cycle:** since 2026-12-20 every **4 hours** through the GitHub Actions `schedule` in `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 and 23:17 UTC); before that every 8 hours through cron-job.org
+- **Production cycle:** set by the external scheduler cron-job.org; since 2026-12-20 every **4 hours** (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00 `Europe/Bratislava`), before that every 8 hours
 - **UI languages:** 15; English first and the default (see Languages)
 - **Theme:** dark by default, with a switch to light
 
@@ -55,7 +55,7 @@ The 60 thresholds in the signal card (`BUY_THRESHOLD`, `SELL_THRESHOLD` in `dash
 
 ### Freshness indicator
 
-`dashboard-v5.js` contains the constant `EXPECTED_RUN_INTERVAL_H` with the expected gap between production runs in hours (4) and the tolerance `SCHEDULE_TOLERANCE_H` (1 h), because GitHub Actions starts scheduled runs late under high load and may skip some. Both the thresholds and the interval text in the footer are derived from them:
+`dashboard-v5.js` contains the constant `EXPECTED_RUN_INTERVAL_H` with the expected gap between production runs in hours (4) and the tolerance `SCHEDULE_TOLERANCE_H` (1 h), so a run that starts up to an hour late (queued runner, manual re-run) still counts as on time. Both the thresholds and the interval text in the footer are derived from them:
 
 | Age of the last run | State | Meaning |
 |---|---|---|
@@ -63,7 +63,7 @@ The 60 thresholds in the signal card (`BUY_THRESHOLD`, `SELL_THRESHOLD` in `dash
 | up to 2 × `EXPECTED_RUN_INTERVAL_H` + tolerance (9 h) | delayed | one run is missing |
 | more | stale | at least two runs are missing |
 
-When the schedule in `zro-tracker.yml` changes, update the constant and the expected values in `tests/test_dashboard_v5.py`.
+When the cron-job.org schedule changes, update the constant and the expected values in `tests/test_dashboard_v5.py`.
 
 ## Theme
 

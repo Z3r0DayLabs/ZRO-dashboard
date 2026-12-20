@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 — Runs come from cron-job.org again
+
+- GitHub Actions did not start the first slot of its schedule, so cron-job.org starts the tracker again, now every 4 hours (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 Europe/Bratislava). Owner's choice on 2026-12-20. `EXPECTED_RUN_INTERVAL_H` (4) and `SCHEDULE_TOLERANCE_H` (1 h) stay; only comments and README describe the scheduler.
+
 ## 2026-12-20 — 15 languages
 
 - The language picker is live with 15 languages: English first, then by total speakers (Ethnologue 2026): Chinese (Simplified), Spanish, French, Portuguese (Brazil), Indonesian, Russian, German, Japanese, Vietnamese, Turkish, Korean, Italian, Czech, Slovak.

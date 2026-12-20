@@ -11,12 +11,11 @@
 (function (root) {
   "use strict";
 
-  // Expected spacing of production runs (hours). Since 2026-12-20 the tracker runs every 4 h from
-  // the GitHub Actions schedule of ZRO_monitoring/zro-tracker.yml (17 3,7,11,15,19,23 * * * UTC);
-  // change this value when that schedule changes.
+  // Expected spacing of production runs (hours). Since 2026-12-20 the external scheduler cron-job.org
+  // starts the tracker every 4 h (00/04/08/12/16/20 Europe/Bratislava); change this value when that
+  // schedule changes. (A GitHub Actions schedule was tried the same day and dropped its first slot.)
   const EXPECTED_RUN_INTERVAL_H = 4;
-  // GitHub starts scheduled runs late under load (and can drop some), so a run that starts up to
-  // about an hour late still counts as on time.
+  // A run that starts up to an hour late (queued runner, manual re-run) still counts as on time.
   const SCHEDULE_TOLERANCE_H = 1;
   const FRESH_MAX_AGE_H = EXPECTED_RUN_INTERVAL_H + SCHEDULE_TOLERANCE_H;
   const DELAYED_MAX_AGE_H = 2 * EXPECTED_RUN_INTERVAL_H + SCHEDULE_TOLERANCE_H;
