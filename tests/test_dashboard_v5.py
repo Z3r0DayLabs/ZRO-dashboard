@@ -69,6 +69,42 @@ def decision(signal="REVIEW_REQUIRED", **extra):
 LEAKS = ("undefined", "NaN", "[object", "null", "Infinity")
 
 
+def new_blocks():
+    return {"meta": meta(), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
+            "cex_aggregate": {"total_zro": 49.9e6, "pct_circulating": 7.62, "tracked_hot_wallets": 65, "net_flow_run": -2133.6,
+                              "trend": {"d7": {"status": "available", "delta_zro": 1.2e6}, "d30": {"status": "collecting"}}},
+            "atlas": {"status": "active", "source": "atlas_rpc", "source_label": "ATLAS API", "as_of_iso_utc": "2026-12-20T07:00:00Z",
+                      "volume_usd": {"d1": 2.1e6, "d7": 15.4e6, "d30": 73.7e6}, "volume_change_7d_vs_prev_pct": -8.0,
+                      "open_interest_usd": 4.4e6, "traders_24h": 812, "markets": 41, "burn_estimate_30d": {"zro_low": 16000, "zro_high": 36000}},
+            "zro_monthly_balance": {"status": "active", "month": "2026-12", "items": [
+                {"id": "unlock", "effect": "increase", "zro": 23.63e6, "basis": "unlock calendar"},
+                {"id": "stargate_buyback", "effect": "decrease", "zro": 153785.0, "basis": "month to date"},
+                {"id": "interop_burn", "effect": "decrease", "zro": None}], "net": {"zro": 23.47e6, "offset_pct": 0.7}},
+            "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
+            "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
+
+
+LANGUAGE_ORDER = ["en", "zh", "es", "fr", "pt", "id", "ru", "de", "ja", "vi", "tr", "ko", "it", "cs", "sk"]
+I18N = ROOT / "i18n"
+PLACEHOLDER = re.compile(r"\{([a-z0-9_]+)\}")
+
+I18N_RUNNER = r"""
+const api = require(process.argv[1] + '/dashboard-v5.js');
+const fs = require('fs');
+let input = '';
+process.stdin.on('data', c => input += c);
+process.stdin.on('end', () => {
+  const job = JSON.parse(input);
+  const out = {};
+  for (const l of api.LANGUAGES) {
+    const dict = l.code === 'en' ? {} : JSON.parse(fs.readFileSync(process.argv[1] + '/i18n/' + l.code + '.json', 'utf8'));
+    out[l.code] = { digests: job.digests.map(d => api.render(d, l.code, job.now, dict)), staticText: api.staticText(l.code, dict) };
+  }
+  process.stdout.write(JSON.stringify(out));
+});
+"""
+
+
 @unittest.skipIf(NODE is None, "node is not installed")
 class PublishedDigestTests(unittest.TestCase):
     @classmethod
@@ -134,10 +170,9 @@ class BehaviourTests(unittest.TestCase):
         self.assertEqual(out["freshness"], ["good", "good", "good", "warn", "warn", "bad", "bad"])
         self.assertEqual([out["future"], out["blank"]], ["warn", "warn"])
 
-    def test_english_is_the_only_published_language(self):
+    def test_language_order_is_english_then_ethnologue(self):
         out = run({"meta": meta()})
-        self.assertEqual(out["languages"], ["en"])
-        self.assertFalse((ROOT / "i18n").exists(), "translations stay unpublished until a native speaker reviews them")
+        self.assertEqual(out["languages"], LANGUAGE_ORDER)
 
     def test_footer_uses_the_interval_constant(self):
         out = run({"meta": meta()})
@@ -251,18 +286,7 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("unavailable in this run (tier1 flow ledger unavailable)", down)
 
     def test_new_tracker_blocks_render_when_published(self):
-        d = {"meta": meta(), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
-             "cex_aggregate": {"total_zro": 49.9e6, "pct_circulating": 7.62, "tracked_hot_wallets": 65, "net_flow_run": -2133.6,
-                               "trend": {"d7": {"status": "available", "delta_zro": 1.2e6}, "d30": {"status": "collecting"}}},
-             "atlas": {"status": "active", "source": "atlas_rpc", "source_label": "ATLAS API", "as_of_iso_utc": "2026-12-20T07:00:00Z",
-                       "volume_usd": {"d1": 2.1e6, "d7": 15.4e6, "d30": 73.7e6}, "volume_change_7d_vs_prev_pct": -8.0,
-                       "open_interest_usd": 4.4e6, "traders_24h": 812, "markets": 41, "burn_estimate_30d": {"zro_low": 16000, "zro_high": 36000}},
-             "zro_monthly_balance": {"status": "active", "month": "2026-12", "items": [
-                 {"id": "unlock", "effect": "increase", "zro": 23.63e6, "basis": "unlock calendar"},
-                 {"id": "stargate_buyback", "effect": "decrease", "zro": 153785.0, "basis": "month to date"},
-                 {"id": "interop_burn", "effect": "decrease", "zro": None}], "net": {"zro": 23.47e6, "offset_pct": 0.7}},
-             "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
-             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
+        d = new_blocks()
         out = run(d)
         now, supply, value = out["parts"]["now"], out["parts"]["supply"], out["parts"]["value"]
         self.assertIn("+4.2%", now)
@@ -310,6 +334,81 @@ class BehaviourTests(unittest.TestCase):
         self.assertNotIn("<img", text)
         self.assertIn("&lt;img", text)
         self.assertNotIn('href="javascript:', text)
+
+
+@unittest.skipIf(NODE is None, "node is not installed")
+class TranslationTests(unittest.TestCase):
+    """Every listed language has a complete file; every page renders in every language."""
+
+    @classmethod
+    def setUpClass(cls):
+        english = run({"meta": meta()})
+        cls.keys = english["stringKeys"]
+        cls.english = english["staticText"]
+        cls.files = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(I18N.glob("*.json"))}
+        published = json.loads((ROOT / "digest.json").read_text(encoding="utf-8"))
+        rich = dict(published)
+        rich.update(new_blocks())
+        job = {"digests": [published, rich], "now": NOW}
+        result = subprocess.run([NODE, "-e", I18N_RUNNER, str(ROOT)], input=json.dumps(job), text=True, capture_output=True, check=False)
+        if result.returncode != 0:
+            raise AssertionError(result.stderr)
+        cls.rendered = json.loads(result.stdout)
+
+    def test_files_match_the_language_list(self):
+        self.assertEqual(sorted(self.files), sorted(LANGUAGE_ORDER[1:]))
+
+    def test_every_file_has_every_key_and_the_same_placeholders(self):
+        source = json.loads(subprocess.run(
+            [NODE, "-e", "process.stdout.write(JSON.stringify(require(process.argv[1] + '/dashboard-v5.js').STRINGS))", str(ROOT)],
+            text=True, capture_output=True, check=True).stdout)
+        self.assertEqual(sorted(source), sorted(self.keys))
+        for code, table in self.files.items():
+            with self.subTest(code=code):
+                self.assertEqual(set(table), set(source))
+            for key, english in source.items():
+                with self.subTest(code=code, key=key):
+                    self.assertIsInstance(table.get(key), str)
+                    self.assertTrue(table[key].strip())
+                    self.assertEqual(set(PLACEHOLDER.findall(table[key])), set(PLACEHOLDER.findall(english)))
+
+    def test_every_language_renders_without_leaks(self):
+        for code in LANGUAGE_ORDER:
+            # Fixed sentences are removed first: German "null" means zero and is not a leak.
+            fixed = sorted((v for v in self.files.get(code, {}).values() if not PLACEHOLDER.search(v)), key=len, reverse=True)
+            for n, parts in enumerate(self.rendered[code]["digests"]):
+                text = re.sub(r"<[^>]+>", " ", "".join(parts.values()))
+                for sentence in fixed:
+                    text = text.replace(sentence, " ")
+                with self.subTest(code=code, digest=n):
+                    for leak in LEAKS:
+                        self.assertNotIn(leak, text)
+                    self.assertNotRegex(text, PLACEHOLDER)
+
+    def test_no_english_interface_text_in_other_languages(self):
+        # English sentences of the interface must not show up in a translated page. Tracker data
+        # (event and key-date titles, wallet labels) stays in English by design and is not checked.
+        candidates = [v for k, v in self.english.items() if " " in v and len(v) >= 14 and not PLACEHOLDER.search(v) and not k.endswith("_i_src")]
+        for code in LANGUAGE_ORDER[1:]:
+            text = re.sub(r"<[^>]+>", " ", "".join(self.rendered[code]["digests"][1].values()))
+            translated = set(self.files[code].values())
+            with self.subTest(code=code):
+                leaked = [v for v in candidates if v in text and v not in translated]
+                self.assertEqual(leaked, [])
+
+    def test_numbers_follow_the_language(self):
+        now = {code: self.rendered[code]["digests"][1]["now"] for code in LANGUAGE_ORDER}
+        self.assertIn("+4.2%", now["en"])
+        self.assertRegex(now["de"], r"\+4,2\s%")
+        self.assertRegex(now["fr"], r"\+4,2\s%")
+        self.assertRegex(now["sk"], r"\+4,2\s%")
+        self.assertIn("%4,2", now["tr"])
+
+    def test_page_text_switches_with_the_language(self):
+        for code in LANGUAGE_ORDER[1:]:
+            with self.subTest(code=code):
+                self.assertEqual(self.rendered[code]["staticText"]["sec_now"], self.files[code]["sec_now"])
+                self.assertNotEqual(self.rendered[code]["staticText"]["sec_supply"], self.english["sec_supply"])
 
 
 class PageTests(unittest.TestCase):

@@ -26,7 +26,8 @@
 
     function applyStatic() {
       var text = api.staticText(lang, DICT);
-      root.lang = lang;
+      var entry = api.LANGUAGES.filter(function (l) { return l.code === lang; })[0];
+      root.lang = (entry && entry.html) || lang;
       document.querySelectorAll("[data-i18n]").forEach(function (node) {
         var key = node.getAttribute("data-i18n");
         if (!text[key]) return;
@@ -72,15 +73,22 @@
       if (summary) summary.focus();
     });
 
+    // A reply for a language the reader has already switched away from is ignored.
     function loadDictionary(code) {
       if (code === "en") { DICT = {}; return Promise.resolve(); }
       return fetch("./i18n/" + code + ".json", { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-        .then(function (d) { DICT = d && typeof d === "object" ? d : {}; })
-        .catch(function () { DICT = {}; lang = "en"; });
+        .then(function (d) { if (lang === code) DICT = d && typeof d === "object" ? d : {}; })
+        .catch(function () {
+          if (lang !== code) return;
+          // A missing or broken file falls back to English and says so in the menu.
+          DICT = {}; lang = "en";
+          var menu = document.getElementById("lang");
+          if (menu) menu.value = "en";
+        });
     }
 
-    // Language menu: shown only once a second, reviewed language is published.
+    // Language menu: shown whenever more than one language is listed.
     var select = document.getElementById("lang");
     if (api.LANGUAGES.length > 1) {
       api.LANGUAGES.forEach(function (l) {
@@ -93,7 +101,7 @@
         var next = enabled.indexOf(select.value) >= 0 ? select.value : "en";
         store(LANG_KEY, next);
         lang = next;
-        loadDictionary(next).then(draw);
+        loadDictionary(next).then(function () { if (lang === next || lang === "en") draw(); });
       });
     }
 

@@ -149,8 +149,11 @@ section[hidden]{display:none}
 .ring .d-main{font-size:17px}.ring .d-sub{font-size:10px;fill:var(--muted);font-weight:500}
 .ring-box{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 .ring-cap{font-size:11px;color:var(--muted)}
-.un-main,.ring-row{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+/* wraps: a long value (“21,71 Mio. ZRO”) moves under the ring instead of running out of the card */
+.un-main,.ring-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 4px}
 .ring-row .big{margin:0}
+/* Chinese, Japanese and Korean: no line break inside a number and its unit (“2171万”) */
+:lang(zh) .big,:lang(ja) .big,:lang(ko) .big{word-break:keep-all}
 .un-text{min-width:0}
 .un-main .tile-v{color:var(--warn)}
 .tile.tone-neutral .un-main .tile-v{color:var(--ink)}

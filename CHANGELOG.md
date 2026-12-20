@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-20 — 15 languages
+
+- The language picker is live with 15 languages: English first, then by total speakers (Ethnologue 2026): Chinese (Simplified), Spanish, French, Portuguese (Brazil), Indonesian, Russian, German, Japanese, Vietnamese, Turkish, Korean, Italian, Czech, Slovak.
+- Decision 9 of the approved v4 proposal (native-speaker review before publishing) was replaced by the owner on 2026-12-20: Claude translates and reviews the languages itself.
+- Review done: keys and `{placeholders}` identical to English in all 14 files (356 texts each); one glossary per language for unlock, exchange, open interest, funding, buyback, burn, staking, vesting and tranche; back-translation of sample texts, negations and number statements first. Fixed after the review: signal names in French (Achat, Alléger), Spanish, Portuguese, Italian and Indonesian; "trader" in Turkish (the first draft meant "processor"); net supply labels in German, French and Turkish; the Japanese note on zero balances on Zero (the first draft weakened "is not zero").
+- Signal names, reasons, blockers, missing inputs, market regimes, holder groups, monthly balance items, event areas, alert severities and units are now text keys (they were English-only maps). Numbers, percentages, currency and dates follow the language (`Intl`).
+- Layout: a long value next to a ring (repeat sellers, unlock) moves under the ring instead of running out of the card; this also happened in English at about 1100 px. Chinese, Japanese and Korean no longer break a number from its unit ("2171万"). The Russian ATLAS burn label is shorter.
+- The page's `lang` attribute follows the language (`zh-Hans`, `pt-BR`). A translation that fails to load falls back to English; a slow reply for a language the reader already left is ignored.
+- English text fix: the price info box said "about 4 days" for the last 12 runs; at a run every 4 hours that is about 2 days. The text now follows `EXPECTED_RUN_INTERVAL_H`.
+- Tests: `test_english_is_the_only_published_language` is replaced by checks of the language order, complete files and placeholders, rendering in every language without leaks, no English interface text in other languages, and number formats per language (35 tests).
+- Checked locally with Playwright with the published digest and a digest with the tracker v2.19.0 blocks: all 15 languages without script errors or horizontal overflow at 390, 600, 768, 900, 1024, 1100, 1280 and 1440 px, and without text outside its card at 390, 768, 1024 and 1280 px; language switch, stored choice, info box and light theme checked in Russian and Chinese.
+- Not translated: tracker data (event and key-date titles, wallet labels, alert texts).
+
 ## 2026-12-20 — README in English
 
 - README translated from Slovak to English at the owner's request (all project READMEs in English). Content unchanged; no code or data change.

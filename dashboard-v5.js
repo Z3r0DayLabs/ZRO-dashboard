@@ -28,9 +28,26 @@
   const OI_EXTREME_PCT = 20;
   const TOTAL_SUPPLY_ZRO = 1e9;
 
-  // Languages offered in the switcher, in order. Only languages whose translations were
-  // reviewed are listed; English is always first and always complete.
-  const LANGUAGES = [{ code: "en", name: "English", locale: "en-US" }];
+  // Languages offered in the switcher. English is first and always complete; the rest follow
+  // Ethnologue 2026 (total speakers). Each non-English entry needs i18n/<code>.json with every
+  // STRINGS key (tests check this). "html" is the page's lang attribute when it differs from code.
+  const LANGUAGES = [
+    { code: "en", name: "English", locale: "en-US" },
+    { code: "zh", name: "中文（简体）", locale: "zh-CN", html: "zh-Hans" },
+    { code: "es", name: "Español", locale: "es-419" },
+    { code: "fr", name: "Français", locale: "fr-FR" },
+    { code: "pt", name: "Português (Brasil)", locale: "pt-BR", html: "pt-BR" },
+    { code: "id", name: "Bahasa Indonesia", locale: "id-ID" },
+    { code: "ru", name: "Русский", locale: "ru-RU" },
+    { code: "de", name: "Deutsch", locale: "de-DE" },
+    { code: "ja", name: "日本語", locale: "ja-JP" },
+    { code: "vi", name: "Tiếng Việt", locale: "vi-VN" },
+    { code: "tr", name: "Türkçe", locale: "tr-TR" },
+    { code: "ko", name: "한국어", locale: "ko-KR" },
+    { code: "it", name: "Italiano", locale: "it-IT" },
+    { code: "cs", name: "Čeština", locale: "cs-CZ" },
+    { code: "sk", name: "Slovenčina", locale: "sk-SK" },
+  ];
 
   const decisionApi = (typeof module !== "undefined" && module.exports)
     ? require("./decision-support.js")
@@ -149,7 +166,11 @@
     mk_cvd: "Spot flow · Binance · 24\u00a0h",
     mk_regime: "Regime",
     mk_unavailable: "unavailable",
+    ev_high: "high",
     sev_high: "high",
+    sev_critical: "critical",
+    sev_medium: "medium",
+    sev_low: "low",
     dir_positive: "positive",
     dir_negative: "negative",
     dir_mixed: "mixed",
@@ -252,7 +273,7 @@
     un_i_src: "Unlock calendar in the tracker repository (unlock_schedule_v1.json), reviewed by hand. Amount and time as reported by DefiLlama.",
     un_i_upd: "When the calendar is reviewed (date at the bottom); the countdown updates every run.",
     un_i_note: "Amounts are aggregator figures, not confirmed by LayerZero, and sources disagree.",
-    pr_i_what: "ZRO price in USD and its change over 24\u00a0h, 7\u00a0d and 30\u00a0d; the ZRO/BTC ratio in satoshi and how far it is above its low of the last 12 runs; ZRO's 24\u00a0h change minus that of BTC and ETH, in percentage points. The line shows ZRO/BTC over the last 12 runs (about 4\u00a0days).",
+    pr_i_what: "ZRO price in USD and its change over 24\u00a0h, 7\u00a0d and 30\u00a0d; the ZRO/BTC ratio in satoshi and how far it is above its low of the last 12 runs; ZRO's 24\u00a0h change minus that of BTC and ETH, in percentage points. The line shows ZRO/BTC over the last 12 runs (about {span12}\u00a0days at the current schedule).",
     pr_i_src: "CoinGecko public API (simple price; 7 and 30\u00a0days from coins/markets).",
     dt_i_what: "Upcoming dates that can change ZRO supply or value, such as the stake unlock, governance votes and the end of vesting. Ticks on the line mark the monthly vesting tranches; a dashed band means “after this date”, with no date set.",
     dt_i_src: "Curated list in the tracker repository (dashboard_key_dates_v1.json); monthly tranches from the unlock calendar. Each label links its source.",
@@ -304,65 +325,106 @@
     d_zero_i_src: "LayerZero's public Zero RPC; addresses from the tracker's watchlist, up to 250 per run.",
     d_ak_i_what: "Commits in the last 7\u00a0days to LayerZero-Labs/akita (the proving core of Zero) against its usual level, and days since the last commit.",
     d_ak_i_src: "GitHub API, fetched once a day.",
+    // ── labels for codes in the digest (looked up with label(prefix, code)) ──
+    sig_name_buy: "Buy",
+    sig_name_strong_buy: "Strong buy",
+    sig_name_sell: "Reduce",
+    sig_name_strong_sell: "Strong reduce",
+    sig_name_hold: "Hold",
+    sig_name_buy_blocked: "Buy blocked",
+    sig_name_review_required: "Review required",
+    sig_name_confirmation_pending: "Awaiting confirmation",
+    sig_name_signal_unavailable: "Unavailable",
+    sig_short_buy: "buy",
+    sig_short_strong_buy: "strong buy",
+    sig_short_sell: "reduce",
+    sig_short_strong_sell: "strong reduce",
+    sig_short_hold: "hold",
+    sig_short_buy_blocked: "blocked",
+    sig_short_review_required: "review",
+    sig_short_confirmation_pending: "awaiting",
+    sig_short_signal_unavailable: "unavailable",
+    reason_cex_overhang_unavailable: "the 24-hour exchange balance comparison is missing",
+    reason_float_pressure_unavailable: "the float pressure estimate is missing",
+    reason_previous_price_comparison_unavailable: "no price comparison with a run 3.5–24.5 h earlier",
+    reason_primary_v2_not_published: "the digest has no decision signal",
+    reason_primary_run_mismatch: "the signal does not belong to this run",
+    reason_primary_policy_unsupported: "unknown decision policy version",
+    reason_no_directional_candidate: "no directional market candidate",
+    reason_decision_history_invalid: "the decision history is invalid",
+    reason_decision_history_load_failed: "the decision history could not be loaded",
+    reason_decision_history_write_failed: "the decision history could not be saved",
+    reason_decision_evaluation_failed: "the decision evaluation failed",
+    reason_tier1_negative_breach_requires_review: "unresolved Tier 1 outflows (automated review, phase 2)",
+    reason_tier1_telemetry_or_persistence_incomplete: "incomplete Tier 1 data",
+    reason_review_register_unavailable: "the review register is unavailable",
+    reason_tier1_breach_count_unavailable: "the Tier 1 breach count is unavailable",
+    reason_tier1_breach_details_require_review: "incomplete Tier 1 breach details",
+    reason_crosschain_supply_or_persistence_incomplete: "incomplete cross-chain supply data",
+    reason_supply_invariant_not_consistent: "cross-chain supply does not reconcile",
+    reason_near_term_known_amount_unlock: "a known unlock within 3 days",
+    reason_near_term_unlock_amount_unknown: "an unlock of unknown size within 3 days",
+    reason_unlock_calendar_unavailable: "the unlock calendar is unavailable",
+    reason_schedule_review_overdue: "review overdue",
+    reason_schedule_unavailable: "schedule unavailable",
+    blk_tier1_negative_breach_requires_review: "Tier 1 outflows",
+    blk_tier1_telemetry_or_persistence_incomplete: "Tier 1 data",
+    blk_near_term_unlock_amount_unknown: "unlock, size unknown",
+    blk_unlock_calendar_unavailable: "unlock calendar",
+    blk_supply_invariant_not_consistent: "supply check",
+    miss_cex_overhang_unavailable: "24\u00a0h exchange comparison",
+    miss_float_pressure_unavailable: "float pressure",
+    miss_previous_price_comparison_unavailable: "earlier price",
+    regime_long_flush: "Long flush",
+    regime_short_squeeze: "Short squeeze",
+    regime_leveraged_sell_off: "Leveraged sell-off",
+    regime_leveraged_rally: "Leveraged rally",
+    regime_early_recovery: "Early recovery",
+    regime_absorption: "Selling-pressure absorption",
+    regime_spot_selling: "Aggressive spot selling",
+    regime_spot_accumulation: "Spot accumulation",
+    regime_thin_liquidity_drop: "Thin-liquidity drop",
+    regime_leverage_build_during_weakness: "Leverage build during weakness",
+    regime_leverage_build_during_strength: "Leverage build during strength",
+    regime_balanced_or_indeterminate: "Balanced / indeterminate",
+    bucket_eoa_whale: "Large private wallets",
+    bucket_institutions: "Institutions (custody, multisig)",
+    bucket_cex: "Exchanges",
+    bucket_protocol_treasury: "Protocol and treasury",
+    bucket_market_maker: "Market makers",
+    bucket_other_contract: "Other contracts",
+    zgroup_cex: "Exchanges",
+    zgroup_tier1_bitgo: "Tier 1, BitGo custody",
+    zgroup_tier1_cluster: "Tier 1, other wallets",
+    balitem_unlock: "Unlock",
+    balitem_staking_issuance: "Zero staking issuance",
+    balitem_stargate_buyback: "Stargate buyback (not burned)",
+    balitem_atlas_burn: "Burn from ATLAS fees",
+    balitem_interop_burn: "Interop Zone fee burn",
+    area_value: "ZRO value",
+    area_competition: "Competition",
+    area_zero: "Zero",
+    area_security: "Security",
+    area_adoption: "Adoption",
+    area_product: "Product",
+    blk_unlock_when: "unlock {when}",
+    unit_h: "{n}\u00a0h",
+    unit_pp: "{v}\u00a0pp",
+    per_24h: "24\u00a0h",
+    per_7d: "7\u00a0d",
+    per_30d: "30\u00a0d",
   };
 
-  const SIGNALS = {
-    BUY: "Buy", STRONG_BUY: "Strong buy", SELL: "Reduce", STRONG_SELL: "Strong reduce", HOLD: "Hold",
-    BUY_BLOCKED: "Buy blocked", REVIEW_REQUIRED: "Review required", CONFIRMATION_PENDING: "Awaiting confirmation",
-    SIGNAL_UNAVAILABLE: "Unavailable",
-  };
   const SIGNAL_TONE = { BUY: "good", STRONG_BUY: "good", SELL: "bad", STRONG_SELL: "bad", HOLD: "neutral", BUY_BLOCKED: "warn",
     REVIEW_REQUIRED: "warn", CONFIRMATION_PENDING: "neutral", SIGNAL_UNAVAILABLE: "muted" };
-  const SIGNAL_SHORT = { BUY: "buy", STRONG_BUY: "strong buy", SELL: "reduce", STRONG_SELL: "strong reduce", HOLD: "hold",
-    BUY_BLOCKED: "blocked", REVIEW_REQUIRED: "review", CONFIRMATION_PENDING: "awaiting", SIGNAL_UNAVAILABLE: "unavailable" };
-  const REASONS = {
-    CEX_OVERHANG_UNAVAILABLE: "the 24-hour exchange balance comparison is missing",
-    FLOAT_PRESSURE_UNAVAILABLE: "the float pressure estimate is missing",
-    PREVIOUS_PRICE_COMPARISON_UNAVAILABLE: "no price comparison with a run 3.5–24.5 h earlier",
-    PRIMARY_V2_NOT_PUBLISHED: "the digest has no decision signal",
-    PRIMARY_RUN_MISMATCH: "the signal does not belong to this run",
-    PRIMARY_POLICY_UNSUPPORTED: "unknown decision policy version",
-    NO_DIRECTIONAL_CANDIDATE: "no directional market candidate",
-    DECISION_HISTORY_INVALID: "the decision history is invalid",
-    DECISION_HISTORY_LOAD_FAILED: "the decision history could not be loaded",
-    DECISION_HISTORY_WRITE_FAILED: "the decision history could not be saved",
-    DECISION_EVALUATION_FAILED: "the decision evaluation failed",
-    TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW: "unresolved Tier 1 outflows (automated review, phase 2)",
-    TIER1_TELEMETRY_OR_PERSISTENCE_INCOMPLETE: "incomplete Tier 1 data",
-    REVIEW_REGISTER_UNAVAILABLE: "the review register is unavailable",
-    TIER1_BREACH_COUNT_UNAVAILABLE: "the Tier 1 breach count is unavailable",
-    TIER1_BREACH_DETAILS_REQUIRE_REVIEW: "incomplete Tier 1 breach details",
-    CROSSCHAIN_SUPPLY_OR_PERSISTENCE_INCOMPLETE: "incomplete cross-chain supply data",
-    SUPPLY_INVARIANT_NOT_CONSISTENT: "cross-chain supply does not reconcile",
-    NEAR_TERM_KNOWN_AMOUNT_UNLOCK: "a known unlock within 3 days",
-    NEAR_TERM_UNLOCK_AMOUNT_UNKNOWN: "an unlock of unknown size within 3 days",
-    UNLOCK_CALENDAR_UNAVAILABLE: "the unlock calendar is unavailable",
-    schedule_review_overdue: "review overdue",
-    schedule_unavailable: "schedule unavailable",
-  };
-  // Short chip labels; the full reason is in the chip's tooltip.
-  const BLOCKER_SHORT = { TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW: "Tier 1 outflows", TIER1_TELEMETRY_OR_PERSISTENCE_INCOMPLETE: "Tier 1 data",
-    NEAR_TERM_UNLOCK_AMOUNT_UNKNOWN: "unlock, size unknown", UNLOCK_CALENDAR_UNAVAILABLE: "unlock calendar", SUPPLY_INVARIANT_NOT_CONSISTENT: "supply check" };
-  const MISSING_SHORT = { CEX_OVERHANG_UNAVAILABLE: "24\u00a0h exchange comparison", FLOAT_PRESSURE_UNAVAILABLE: "float pressure",
-    PREVIOUS_PRICE_COMPARISON_UNAVAILABLE: "earlier price" };
-  const REGIMES = {
-    LONG_FLUSH: "Long flush", SHORT_SQUEEZE: "Short squeeze", LEVERAGED_SELL_OFF: "Leveraged sell-off", LEVERAGED_RALLY: "Leveraged rally",
-    EARLY_RECOVERY: "Early recovery", ABSORPTION: "Selling-pressure absorption", SPOT_SELLING: "Aggressive spot selling",
-    SPOT_ACCUMULATION: "Spot accumulation", THIN_LIQUIDITY_DROP: "Thin-liquidity drop", LEVERAGE_BUILD_DURING_WEAKNESS: "Leverage build during weakness",
-    LEVERAGE_BUILD_DURING_STRENGTH: "Leverage build during strength", BALANCED_OR_INDETERMINATE: "Balanced / indeterminate",
-  };
-  const BUCKETS = { eoa_whale: "Large private wallets", institutions: "Institutions (custody, multisig)", cex: "Exchanges",
-    protocol_treasury: "Protocol and treasury", market_maker: "Market makers", other_contract: "Other contracts" };
-  // Event register types (ZRO_monitoring intelligence/README.md), in display priority order.
-  const EVENT_AREAS = [["VALUE_CAPTURE", "ZRO value"], ["TOKENOMICS", "ZRO value"], ["COMPETITOR_WIN", "Competition"],
-    ["COMPETITOR_LOSS", "Competition"], ["MIGRATION_OUT", "Competition"], ["CUSTOMER_LOSS", "Competition"],
-    ["ZERO_LAUNCH_EVIDENCE", "Zero"], ["SECURITY_NEGATIVE", "Security"], ["SECURITY_POSITIVE", "Security"],
-    ["CUSTOMER_WIN", "Adoption"], ["PARTNERSHIP", "Adoption"], ["PRODUCT_DEPRECATION", "Product"]];
+  // Event register types (ZRO_monitoring intelligence/README.md) and their area label key (area_*), in display priority order.
+  const EVENT_AREAS = [["VALUE_CAPTURE", "value"], ["TOKENOMICS", "value"], ["COMPETITOR_WIN", "competition"],
+    ["COMPETITOR_LOSS", "competition"], ["MIGRATION_OUT", "competition"], ["CUSTOMER_LOSS", "competition"],
+    ["ZERO_LAUNCH_EVIDENCE", "zero"], ["SECURITY_NEGATIVE", "security"], ["SECURITY_POSITIVE", "security"],
+    ["CUSTOMER_WIN", "adoption"], ["PARTNERSHIP", "adoption"], ["PRODUCT_DEPRECATION", "product"]];
+  // Chain names are proper nouns and stay as they are in every language.
   const CHAINS = { ethereum: "Ethereum", zero_native: "Zero", arbitrum: "Arbitrum", bsc: "BNB Chain", base: "Base", optimism: "Optimism",
     polygon: "Polygon", avalanche: "Avalanche", solana: "Solana" };
-  const ZERO_GROUPS = { cex: "Exchanges", tier1_bitgo: "Tier 1, BitGo custody", tier1_cluster: "Tier 1, other wallets" };
-  const BALANCE_ITEMS = { unlock: "Unlock", staking_issuance: "Zero staking issuance", stargate_buyback: "Stargate buyback (not burned)",
-    atlas_burn: "Burn from ATLAS fees", interop_burn: "Interop Zone fee burn" };
 
   // ── helpers ───────────────────────────────────────────────────────────────
   let LANG = "en";
@@ -379,9 +441,15 @@
     return String(s).replace(/\{(\w+)\}/g, (m, k) => (!Object.prototype.hasOwnProperty.call(vars, k) ? m : vars[k] == null ? "—" : String(vars[k])));
   }
   const humanCode = (code) => String(code || "—").toLowerCase().replace(/_/g, " ");
-  const reason = (code) => REASONS[code] || humanCode(code);
+  // Translated label for a digest code, or null when the code has no label.
+  const label = (prefix, code) => {
+    const k = prefix + String(code == null ? "" : code).toLowerCase();
+    return Object.prototype.hasOwnProperty.call(STRINGS, k) ? t(k) : null;
+  };
+  const reason = (code) => label("reason_", code) || humanCode(code);
+  const sigShort = (code) => label("sig_short_", code) || humanCode(code);
   const sentence = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-  const signalLabel = (s) => SIGNALS[s] || humanCode(s);
+  const signalLabel = (s) => label("sig_name_", s) || humanCode(s);
   const safeUrl = (u) => (typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : null);
 
   function fmtNum(v, digits) {
@@ -397,19 +465,25 @@
     return (v < 0 ? "−" : signed && v > 0 ? "+" : "") + body;
   }
   const fmtZro = (v, signed) => (isNum(v) ? compact(v, signed) + "\u00a0ZRO" : "—");
+  // USD in the viewer's language: symbol position and spacing from Intl, "$" as the symbol.
   function fmtUsd(v, signed) {
     if (!isNum(v)) return "—";
-    const c = compact(v, signed);
-    const sign = /^[+−]/.test(c) ? c[0] : "";
-    return sign + "$" + c.replace(/^[+−]/, "");
+    const a = Math.abs(v);
+    const o = a < 1000 ? { maximumFractionDigits: a >= 100 || v === 0 ? 0 : 2 } : { notation: "compact", maximumSignificantDigits: a >= 1e7 ? 4 : 3 };
+    const body = new Intl.NumberFormat(locale(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", ...o }).format(a);
+    return (v < 0 ? "−" : signed && v > 0 ? "+" : "") + body;
   }
+  const fmtPrice = (v) => (isNum(v) ? new Intl.NumberFormat(locale(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(v) : "—");
+  // Percent in the viewer's language (for example "5.0%", "5,0 %", "%5,0").
   function fmtPct(v, digits, signed) {
     if (!isNum(v)) return "—";
     const d = digits == null ? 1 : digits;
-    const body = new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(Math.abs(v));
-    return (v < 0 ? "−" : signed && v > 0 ? "+" : "") + body + "%";
+    const body = new Intl.NumberFormat(locale(), { style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(Math.abs(v) / 100);
+    return (v < 0 ? "−" : signed && v > 0 ? "+" : "") + body;
   }
-  const fmtPp = (v, digits) => (isNum(v) ? fmtPct(v, digits == null ? 2 : digits, true).replace("%", "\u00a0pp") : "—");
+  const fmtPp = (v, digits) => (isNum(v) ? t("unit_pp", { v: (v < 0 ? "−" : v > 0 ? "+" : "") + fmtNum(Math.abs(v), digits == null ? 2 : digits) }) : "—");
+  const fmtHours = (v, digits) => (isNum(v) ? t("unit_h", { n: fmtNum(v, digits == null ? 1 : digits) }) : "—");
   function utcMs(value) {
     if (typeof value !== "string") return null;
     const ms = Date.parse(value);
@@ -452,7 +526,8 @@
   const has = (key) => Object.prototype.hasOwnProperty.call(STRINGS, key);
   function info(key, title, vars) {
     if (!has(key + "_i_what")) return "";
-    const v = Object.assign({ h: EXPECTED_RUN_INTERVAL_H }, vars || {});
+    // h = hours between runs; span12 = days covered by the last 12 runs at that schedule.
+    const v = Object.assign({ h: EXPECTED_RUN_INTERVAL_H, span12: fmtNum(12 * EXPECTED_RUN_INTERVAL_H / 24) }, vars || {});
     const line = (label, text) => (text ? "<p><b>" + esc(t(label)) + "</b> " + esc(text) + "</p>" : "");
     return '<details class="info"><summary aria-label="' + esc(t("info_label", { title })) + '" title="' + esc(t("info_label", { title })) + '"><span aria-hidden="true">i</span></summary>'
       + '<div class="info-pop" role="note">' + line("info_what", t(key + "_i_what", v)) + line("info_src", t(key + "_i_src", v))
@@ -558,7 +633,7 @@
     if (ms == null) return { tone: "warn", label: t("run_time_unknown"), ageH: null };
     const ageH = ((nowMs == null ? Date.now() : nowMs) - ms) / 36e5;
     if (ageH < -0.1) return { tone: "warn", label: t("run_time_future"), ageH };
-    const age = fmtNum(Math.max(ageH, 0), 1) + "\u00a0h";
+    const age = fmtHours(Math.max(ageH, 0), 1);
     if (ageH > DELAYED_MAX_AGE_H) return { tone: "bad", label: t("stale", { age }), ageH };
     if (ageH > FRESH_MAX_AGE_H) return { tone: "warn", label: t("delayed", { age }), ageH };
     return { tone: "good", label: t("fresh", { age }), ageH };
@@ -583,7 +658,7 @@
     const items = [];
     const push = (tone, text) => items.push({ tone, text });
     const fr = freshness(obj(d.meta).run_time_iso_utc, nowMs);
-    if (fr.tone !== "good") push(fr.tone, t("att_stale", { age: isNum(fr.ageH) ? fmtNum(fr.ageH, 1) + "\u00a0h" : "—" }));
+    if (fr.tone !== "good") push(fr.tone, t("att_stale", { age: fmtHours(fr.ageH, 1) }));
     const xs = obj(d.cross_chain_supply);
     if (xs.supply_invariant_status && xs.supply_invariant_status !== "consistent") push("bad", t("att_supply", { status: humanCode(xs.supply_invariant_status) }));
     const u = obj(d.unlock_calendar);
@@ -609,8 +684,8 @@
     return u.hours_to >= 0 ? t("un_in_h", { n: fmtNum(u.hours_to, 0) }) : t("un_ago_h", { n: fmtNum(-u.hours_to, 0) });
   }
   function blockerChip(code, d) {
-    const full = code === "NEAR_TERM_KNOWN_AMOUNT_UNLOCK" && isNum(obj(d.unlock_calendar).hours_to) ? "unlock " + unlockWhen(obj(d.unlock_calendar)) : reason(code);
-    const short = code === "NEAR_TERM_KNOWN_AMOUNT_UNLOCK" ? full : BLOCKER_SHORT[code] || full;
+    const full = code === "NEAR_TERM_KNOWN_AMOUNT_UNLOCK" && isNum(obj(d.unlock_calendar).hours_to) ? t("blk_unlock_when", { when: unlockWhen(obj(d.unlock_calendar)) }) : reason(code);
+    const short = code === "NEAR_TERM_KNOWN_AMOUNT_UNLOCK" ? full : label("blk_", code) || full;
     return '<span class="chip bad lockchip" title="' + esc(full) + '">' + LOCK + esc(short) + "</span>";
   }
   function historyStrip(d) {
@@ -619,7 +694,7 @@
     if (h.status !== "active" || !keys.length) return '<p class="note">' + esc(t("sig_history_none")) + "</p>";
     const days = isNum(h.window_days) ? h.window_days : 30;
     const runs = keys.reduce((s, k) => s + counts[k], 0);
-    const name = (k) => SIGNAL_SHORT[k] || humanCode(k);
+    const name = sigShort;
     return '<div class="strip"><div class="cap">' + esc(t("sig_strip", { d: fmtNum(days), n: fmtNum(runs) })) + "</div>"
       + stackBar(keys.map((k) => ({ v: counts[k], tone: SIGNAL_SWATCH[k] || "grey" })), t("sig_history", { d: fmtNum(days), list: keys.map((k) => fmtNum(counts[k]) + " × " + name(k)).join(" · ") }), "thin")
       + legend(keys.map((k) => [SIGNAL_SWATCH[k] || "grey", name(k) + " " + fmtNum(counts[k])])) + "</div>";
@@ -634,8 +709,8 @@
       const gaps = arr(v.data_gaps), blockers = arr(obj(v.guardrails).buy_blockers);
       if (v.signal === "SIGNAL_UNAVAILABLE" && gaps.length) body += '<p class="lead">' + esc(sentence(gaps.map(reason).join("; ")) + ".") + "</p>";
       if (v.signal !== "SIGNAL_UNAVAILABLE") {
-        if (v.market_signal) pills += pill(t("sig_market_pill", { signal: SIGNAL_SHORT[v.market_signal] || humanCode(v.market_signal) }));
-        if (v.raw_candidate_signal && v.raw_candidate_signal !== v.signal && v.raw_candidate_signal !== v.market_signal) pills += pill(t("sig_candidate_pill", { signal: SIGNAL_SHORT[v.raw_candidate_signal] || humanCode(v.raw_candidate_signal) }));
+        if (v.market_signal) pills += pill(t("sig_market_pill", { signal: sigShort(v.market_signal) }));
+        if (v.raw_candidate_signal && v.raw_candidate_signal !== v.signal && v.raw_candidate_signal !== v.market_signal) pills += pill(t("sig_candidate_pill", { signal: sigShort(v.raw_candidate_signal) }));
         const c = obj(v.action_confirmation);
         if (isNum(c.required_runs)) pills += pill(t("sig_confirm_pill", { streak: fmtNum(c.streak), required: fmtNum(c.required_runs) }));
       }
@@ -648,7 +723,7 @@
       }
       let chips = "";
       if (blockers.length) chips += '<span class="chips-k">' + esc(t("sig_blocked_by")) + "</span>" + blockers.map((b) => blockerChip(b, d)).join("");
-      if (gaps.length && v.signal !== "SIGNAL_UNAVAILABLE") chips += '<span class="chips-k">' + esc(t("sig_missing")) + "</span>" + gaps.map((g) => chip(MISSING_SHORT[g] || reason(g), "warn", reason(g))).join("");
+      if (gaps.length && v.signal !== "SIGNAL_UNAVAILABLE") chips += '<span class="chips-k">' + esc(t("sig_missing")) + "</span>" + gaps.map((g) => chip(label("miss_", g) || reason(g), "warn", reason(g))).join("");
       if (chips) body += '<div class="chips">' + chips + "</div>";
     }
     body += historyStrip(d);
@@ -708,9 +783,9 @@
     const tone = toneOf(pr.zro_change_24h_pct);
     const series = arr(zb.series).filter(isNum);
     const change = (label, v) => (isNum(v) ? pill(label + " " + fmtPct(v, 1, true), toneOf(v)) : "");
-    let pills = change("24\u00a0h", pr.zro_change_24h_pct) + change("7\u00a0d", pr.zro_change_7d_pct) + change("30\u00a0d", pr.zro_change_30d_pct);
+    let pills = change(t("per_24h"), pr.zro_change_24h_pct) + change(t("per_7d"), pr.zro_change_7d_pct) + change(t("per_30d"), pr.zro_change_30d_pct);
     if (!isNum(pr.zro_change_7d_pct) && !isNum(pr.zro_change_30d_pct)) pills += pill(t("pr_7d30d") + " " + t("pr_not_collected"), "muted");
-    let b = '<div class="tile-v">' + esc(isNum(pr.zro_usd) ? "$" + fmtNum(pr.zro_usd, 4) : "—") + '</div><div class="pills">' + pills + "</div>";
+    let b = '<div class="tile-v">' + esc(fmtPrice(pr.zro_usd)) + '</div><div class="pills">' + pills + "</div>";
     b += areaChart(series, t("pr_spark", { n: series.length, from: fmtNum(series[0]), to: fmtNum(series[series.length - 1]) }));
     if (isNum(pr.zro_btc_sat)) {
       b += kv(series.length > 1 ? t("pr_btc_runs", { n: series.length }) : "ZRO/BTC", esc(fmtNum(pr.zro_btc_sat) + "\u00a0sat") + (isNum(zb.off_floor_pct) ? " · " + esc(t("pr_above_low", { pct: fmtPct(zb.off_floor_pct, 0) })) : ""));
@@ -725,7 +800,7 @@
     const m = obj(d.zro_monthly_balance), items = arr(m.items).filter((x) => obj(x).id);
     if (m.status !== "active" || !items.length) return "";
     const amount = (x) => (isNum(x.zro) ? x.zro : isNum(x.zro_low) && isNum(x.zro_high) ? (x.zro_low + x.zro_high) / 2 : null);
-    const label = (x) => BALANCE_ITEMS[x.id] || x.label || humanCode(x.id);
+    const itemLabel = (x) => label("balitem_", x.id) || x.label || humanCode(x.id);
     const tone = (x) => BALANCE_TONE[x.id] || (x.effect === "increase" ? "bad" : "good");
     const adds = items.filter((x) => x.effect === "increase" && isNum(amount(x))), rems = items.filter((x) => x.effect === "decrease" && isNum(amount(x)));
     const sum = (xs) => xs.reduce((s, x) => s + amount(x), 0);
@@ -741,7 +816,7 @@
     const rows = '<div class="bal-rows">'
       + '<span class="k">' + esc(t("bal_added")) + "</span>" + bar(adds) + '<span class="v">' + esc(adds.length ? approx(adds) + compact(added) : "—") + "</span>"
       + '<span class="k">' + esc(t("bal_removed")) + "</span>" + bar(rems) + '<span class="v">' + esc(rems.length ? approx(rems) + compact(removed) : "—") + "</span></div>";
-    const keys = legend(items.map((x) => (isNum(amount(x)) ? [tone(x), label(x) + " " + text(x), x.basis] : ["none", label(x) + ": " + t("bal_no_source"), x.basis])));
+    const keys = legend(items.map((x) => (isNum(amount(x)) ? [tone(x), itemLabel(x) + " " + text(x), x.basis] : ["none", itemLabel(x) + ": " + t("bal_no_source"), x.basis])));
     return '<article class="card wide" data-card="balance">' + head + rows + keys + "</article>";
   }
 
@@ -891,13 +966,13 @@
     }
     let reg = none;
     if (regime.status === "active") {
-      reg = '<div class="mid">' + esc(REGIMES[regime.regime] || humanCode(regime.regime)) + "</div>";
+      reg = '<div class="mid">' + esc(label("regime_", regime.regime) || humanCode(regime.regime)) + "</div>";
       const horizons = ["2h", "6h", "24h"].filter((h) => isNum(obj(hz[h]).continuation_rate_pct));
       if (horizons.length) {
         reg += '<div class="rings">' + horizons.map((h) => {
-          const r = hz[h].continuation_rate_pct, label = h.replace("h", "\u00a0h");
-          return '<div class="rh">' + ring(r, r > 50 ? "accent" : "grey", fmtPct(r, 0), t("mk_ring", { h: label, pct: fmtPct(r, 0), n: fmtNum(hz[h].eligible_outcomes) }), "mini-ring tick")
-            + '<span aria-hidden="true">' + esc(t("mk_ring_cap", { h: label, n: fmtNum(hz[h].eligible_outcomes) })) + "</span></div>";
+          const r = hz[h].continuation_rate_pct, hl = /^\d+h$/.test(h) ? t("unit_h", { n: h.slice(0, -1) }) : h;
+          return '<div class="rh">' + ring(r, r > 50 ? "accent" : "grey", fmtPct(r, 0), t("mk_ring", { h: hl, pct: fmtPct(r, 0), n: fmtNum(hz[h].eligible_outcomes) }), "mini-ring tick")
+            + '<span aria-hidden="true">' + esc(t("mk_ring_cap", { h: hl, n: fmtNum(hz[h].eligible_outcomes) })) + "</span></div>";
         }).join("") + "</div>" + '<p class="note">' + esc(t("mk_hit_cap")) + "</p>";
       }
     }
@@ -967,13 +1042,13 @@
     const li = (x) => {
       const url = safeUrl(x.primary_source), types = arr(x.types);
       const hit = EVENT_AREAS.find(([k]) => types.includes(k));
-      const area = hit ? hit[1] : humanCode(types[0] || "");
+      const area = hit ? t("area_" + hit[1]) : humanCode(types[0] || "");
       const dir = { BULLISH: "positive", BEARISH: "negative", NEUTRAL_MIXED: "mixed" }[x.sentiment] || "";
       const tone = dir === "positive" ? "good" : dir === "negative" ? "bad" : "grey";
       const high = x.severity === "HIGH" || x.severity === "CRITICAL";
-      return '<li><i class="dot ' + tone + '" aria-hidden="true"></i>' + sr((dir ? t("dir_" + dir) : t("dir_unrated")) + (high ? ", " + t("sev_high") : "") + ": ")
+      return '<li><i class="dot ' + tone + '" aria-hidden="true"></i>' + sr((dir ? t("dir_" + dir) : t("dir_unrated")) + (high ? ", " + t("ev_high") : "") + ": ")
         + '<span class="ev-d">' + esc(fmtDay(x.event_date, false)) + '</span><span class="ev-t">' + (url ? '<a href="' + esc(url) + '" rel="noopener noreferrer" target="_blank">' + esc(x.title) + "</a>" : esc(x.title)) + "</span>"
-        + '<span class="ev-tags">' + (high ? '<span class="tag hi" aria-hidden="true">' + esc(t("sev_high")) + "</span>" : "") + (area ? '<span class="tag">' + esc(area) + "</span>" : "") + "</span></li>";
+        + '<span class="ev-tags">' + (high ? '<span class="tag hi" aria-hidden="true">' + esc(t("ev_high")) + "</span>" : "") + (area ? '<span class="tag">' + esc(area) + "</span>" : "") + "</span></li>";
     };
     let out = '<ul class="ev">' + items.slice(0, EVENTS_SHOWN).map(li).join("") + "</ul>";
     if (items.length > EVENTS_SHOWN) out += '<details class="more"><summary>' + esc(t("ev_more", { n: fmtNum(items.length - EVENTS_SHOWN) })) + '</summary><ul class="ev">' + items.slice(EVENTS_SHOWN).map(li).join("") + "</ul></details>";
@@ -990,7 +1065,7 @@
     const seen = new Set(movers.map((m) => String(m.address || "").toLowerCase()));
     const alerts = arr(d.alerts_detail).filter((a) => a.direction !== "TIER1" && !seen.has(String(a.address || "").toLowerCase()));
     const lines = movers.map((m) => ({ label: m.label, address: m.address, kind: t("d_balance"), delta: m.delta }))
-      .concat(alerts.map((a) => ({ label: a.label, address: a.address, kind: t("d_alert", { severity: String(a.severity || "").toLowerCase() }), delta: isNum(a.zro) ? (a.direction === "OUT" ? -Math.abs(a.zro) : Math.abs(a.zro)) : null })))
+      .concat(alerts.map((a) => ({ label: a.label, address: a.address, kind: t("d_alert", { severity: label("sev_", a.severity) || String(a.severity || "").toLowerCase() }), delta: isNum(a.zro) ? (a.direction === "OUT" ? -Math.abs(a.zro) : Math.abs(a.zro)) : null })))
       .sort((a, b) => Math.abs(b.delta || 0) - Math.abs(a.delta || 0)).slice(0, 15);
     const sellers = arr(d.new_sellers).filter((s) => isNum(obj(s).total_to_cex)).slice(0, 5);
     if (lines.length || sellers.length) {
@@ -1006,7 +1081,7 @@
       if (measured.length) {
         body += table([t("d_signal"), t("d_med7"), t("d_med30")], measured.map((k) => {
           const a = obj(oc[k].d7), b = obj(oc[k].d30);
-          return "<tr>" + td(esc(SIGNAL_SHORT[k] || humanCode(k))) + td(esc(fmtPct(a.median_pct, 1, true)) + ' <span class="muted">(n\u00a0' + esc(fmtNum(a.n)) + ")</span>", "num " + toneOf(a.median_pct))
+          return "<tr>" + td(esc(sigShort(k))) + td(esc(fmtPct(a.median_pct, 1, true)) + ' <span class="muted">(n\u00a0' + esc(fmtNum(a.n)) + ")</span>", "num " + toneOf(a.median_pct))
             + td(esc(fmtPct(b.median_pct, 1, true)) + ' <span class="muted">(n\u00a0' + esc(isNum(b.n) ? fmtNum(b.n) : "0") + ")</span>", "num " + toneOf(b.median_pct)) + "</tr>";
         }), { num: [1, 2] });
       } else body += '<p class="sub">' + esc(t("sig_outcomes_wait", { date: fmtDay(h.outcomes_first_d7_iso_utc) })) + "</p>";
@@ -1024,7 +1099,7 @@
     if (hrows.length || chains.length) {
       const ok = xs.supply_invariant_status === "consistent";
       let body = "";
-      if (hrows.length) body += hbars(hrows.map(([k, v]) => [BUCKETS[k] || humanCode(k), clamp(v.pct, 0, 100), fmtPct(v.pct, 1)]), "accent");
+      if (hrows.length) body += hbars(hrows.map(([k, v]) => [label("bucket_", k) || humanCode(k), clamp(v.pct, 0, 100), fmtPct(v.pct, 1)]), "accent");
       if (chains.length) body += '<ul class="list compact">' + chains.map(([k, v, s]) => "<li><span>" + esc(CHAINS[k] || humanCode(k)) + '</span><span class="' + (s === "ok" ? "muted" : "warn") + '">' + esc(fmtZro(v)) + "</span></li>").join("") + "</ul>";
       out += drow(t("d_holders", { status: xs.supply_invariant_status ? (ok ? t("d_reconciles", { total: fmtZro(xs.global_supply_zro) }) : t("d_not_reconciled")) : "—" }), body + '<p class="note">' + esc(t("d_holders_note")) + "</p>", "d_hold", t("d_holders_title"));
     }
@@ -1032,7 +1107,7 @@
     if (zb.status) {
       const status = isNum(zb.addresses_read) && isNum(zb.addresses_total) && zb.addresses_read < zb.addresses_total
         ? t("d_zero_partial", { read: fmtNum(zb.addresses_read), total: fmtNum(zb.addresses_total) }) : t("d_zero_complete", { read: fmtNum(zb.addresses_read) });
-      out += drow(t("d_zero", { status }), '<ul class="list compact">' + Object.keys(groups).map((k) => "<li><span>" + esc(ZERO_GROUPS[k] || humanCode(k)) + "</span><span>" + esc(fmtZro(groups[k])) + "</span></li>").join("") + "</ul>"
+      out += drow(t("d_zero", { status }), '<ul class="list compact">' + Object.keys(groups).map((k) => "<li><span>" + esc(label("zgroup_", k) || humanCode(k)) + "</span><span>" + esc(fmtZro(groups[k])) + "</span></li>").join("") + "</ul>"
         + '<p class="note">' + esc(t("d_zero_note")) + "</p>", "d_zero");
     }
     const ak = obj(obj(d.github_core).akita), mi = obj(ak.momentum_info);

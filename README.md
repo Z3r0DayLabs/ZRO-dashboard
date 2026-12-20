@@ -12,7 +12,7 @@ The dashboard is published through GitHub Pages from the **`main`** branch at <h
 - **Page:** `index.html` (structure and styles) + `app.js` (theme, language, a single digest load) + `dashboard-v5.js` (rendering) + `decision-support.js` (checks that the decision signal belongs to the run)
 - **Hosting:** GitHub Pages, branch `main`
 - **Production cycle:** since 2026-12-20 every **4 hours** through the GitHub Actions `schedule` in `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 and 23:17 UTC); before that every 8 hours through cron-job.org
-- **UI language:** English; other languages only after their translation is reviewed (see Languages)
+- **UI languages:** 15; English first and the default (see Languages)
 - **Theme:** dark by default, with a switch to light
 
 After a successful `run-tracker` job, `analysis_digest.json` is passed through a short-lived GitHub Actions artifact to a separate `publish-dashboard` job, which publishes it to this repository as `digest.json`. The site shows only values published by the tracker; it does not build a parallel scoring of its own. A failed publish job does not block the next analytical `run-tracker`.
@@ -75,13 +75,13 @@ When the schedule in `zro-tracker.yml` changes, update the constant and the expe
 
 - The first visit opens in English regardless of the browser language. English is always complete and stands in for every missing translation.
 - The texts are in the `STRINGS` table in `dashboard-v5.js`; static headings in `index.html` carry a `data-i18n` attribute with the key.
-- Translations into 14 more languages exist outside this repository and wait for review by native speakers. Until they are reviewed they are not published.
-- Adding a reviewed language:
-  1. save the translation as `i18n/<code>.json` with the same keys as `STRINGS` (a missing key is shown in English);
-  2. add the language to the `LANGUAGES` list in `dashboard-v5.js` (code, name in that language, locale for numbers and dates) in order of number of speakers;
-  3. update the test `test_english_is_the_only_published_language`.
-- When `LANGUAGES` holds more than one language, a language picker appears in the header. The choice is stored under the key `zro-ui-language`; the link `?lang=<code>` opens that language if it is published.
-- Addresses, tickers, proper names and machine identifiers are not translated.
+- Published languages, in the order of the picker: English, then by total speakers (Ethnologue 2026): Chinese (Simplified), Spanish (Latin American), French, Portuguese (Brazil), Indonesian, Russian, German, Japanese, Vietnamese, Turkish, Korean, Italian, Czech, Slovak.
+- Each translation is `i18n/<code>.json` with every key of `STRINGS`. The translations were made and reviewed by Claude, not by native speakers (the owner's decision of 2026-12-20). The review covered: the same keys and `{placeholders}` as English, one glossary of crypto and finance terms per language, back-translation of sample texts (negations and number statements first), and the layout in every language at widths from 390 to 1440 px.
+- Numbers, percentages, currency and dates are formatted for each language with `Intl` (locale in `LANGUAGES`), for example `23,63 Mio. ZRO` in German, `2363万 ZRO` in Chinese, `%2,4` in Turkish.
+- Not translated: tracker data (event and key-date titles, wallet labels, alert texts), addresses, tickers, proper names and machine identifiers.
+- Changing or adding text: add the English text to `STRINGS`, then the same key to every `i18n/<code>.json`. The tests fail when a file misses a key or a placeholder, when a page shows English interface text in another language, or when a language renders `undefined`, `NaN` or an unfilled placeholder.
+- Adding a language: save `i18n/<code>.json`, add the language to `LANGUAGES` in `dashboard-v5.js` (code, name in that language, locale, and `html` when the page's `lang` attribute differs) and to `LANGUAGE_ORDER` in the tests.
+- The language picker in the header stores the choice under the key `zro-ui-language`; the link `?lang=<code>` opens that language. If a translation file fails to load, the page falls back to English.
 
 ## Digest publication
 
@@ -106,6 +106,7 @@ After a production run, check that:
 
 - `index.html` — page, dark and light theme styles, Content-Security-Policy
 - `app.js` — theme, language, digest loading, freshness refresh every minute
+- `i18n/<code>.json` — translations of the interface texts, one file per language
 - `dashboard-v5.js` — renders every section from the digest, texts, testable in Node
 - `decision-support.js` — checks the run identity and the rule version of the v2 decision signal
 - `digest.json` — the last published production digest
