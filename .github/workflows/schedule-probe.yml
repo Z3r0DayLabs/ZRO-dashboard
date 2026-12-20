@@ -1,0 +1,21 @@
+# Temporary probe (2026-12-20): does GitHub start `schedule` events in this public repo?
+# GitHub did not start any scheduled run of zro-tracker.yml in the private ZRO_monitoring repo.
+# This job only prints the time; it reads and writes nothing. Remove after the test.
+name: Schedule probe (temporary)
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Print schedule and time
+        run: |
+          echo "event=${{ github.event_name }} schedule='${{ github.event.schedule }}'"
+          date -u +%FT%TZ
