@@ -89,6 +89,29 @@ class PublishedDigestTests(unittest.TestCase):
         for retired in ("Zero launch", "posterior", "confidence", "Legacy", "order book"):
             self.assertNotIn(retired, text)
 
+    def test_every_card_tile_and_column_has_an_info_box(self):
+        parts = self.out["parts"]
+        for name in ("now", "supply", "value", "market", "details"):
+            text = parts[name]
+            blocks = len(re.findall(r'<article class="(?:tile|card)\b', text)) if name != "market" else text.count('class="col"')
+            if name == "details":
+                blocks = text.count('class="drow"')
+            infos = text.count('<details class="info">')
+            self.assertGreater(blocks, 0, name)
+            self.assertEqual(infos, blocks, name)
+        for name in ("info_dates", "info_events"):
+            self.assertIn('<details class="info">', parts[name], name)
+        for box in re.findall(r'<details class="info">.*?</details>', html(self.out)):
+            self.assertIn("<b>Shows</b>", box)
+            self.assertIn("<b>Source</b>", box)
+            self.assertIn("<b>Updated</b>", box)
+            self.assertRegex(box, r'<summary aria-label="About [^"]+"')
+
+    def test_info_texts_are_complete_pairs(self):
+        keys = set(self.out["stringKeys"])
+        for key in (k for k in keys if k.endswith("_i_what")):
+            self.assertIn(key.replace("_i_what", "_i_src"), keys, key)
+
     def test_every_text_key_used_exists_in_english(self):
         used = set(re.findall(r'\bt\("([a-z0-9_]+)"[,)]', SCRIPT))
         used |= {k for k in re.findall(r'data-i18n(?:-label)?="([a-z0-9_]+)"', INDEX)}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — "i" info boxes
+
+- Every tile, card, market column, Details subsection and the Key dates and Events sections have an "i" button. It opens a short box: what the card shows, where the data comes from (API or file in the tracker), how often it updates and what to keep in mind. Asked for by the owner on 2026-12-20.
+- Sources were checked against the tracker code (ZRO_monitoring main 49ac759): CoinGecko, Ethereum RPC and the Etherscan transfer ledger, ATLAS public API with DefiLlama fallback, LayerZero Scan API, DefiLlama Stargate fees, LayerZero public Zero RPC, OKX/Gate/Binance/Bybit public market APIs, GitHub API, and the curated files `unlock_schedule_v1.json`, `dashboard_key_dates_v1.json` and the intelligence register.
+- Native `<details>` element, so it works by click, tap and keyboard; `app.js` keeps one box open at a time and closes it on a click elsewhere or Escape. Texts live in `STRINGS` and translate like the rest.
+- Tests: 28 (two new: every block has an info box with Shows, Source and Updated; every info text has a source). Checked in dark and light at 1280 and 390 px: boxes stay inside the screen, no script errors.
+
 ## 2026-12-20 — Dashboard v4
 
 - New page built from the approved v4 proposal: `index.html` + `app.js` + `dashboard-v4.js`. Order: status line, items that need action, Now (decision signal, next unlock, price), key dates, supply and selling pressure, demand and value for ZRO, one market context card, events, collapsed details.

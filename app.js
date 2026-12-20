@@ -51,7 +51,25 @@
         document.getElementById(id).innerHTML = parts[id] || "";
         document.getElementById("s-" + id).hidden = !parts[id];
       });
+      document.querySelectorAll(".sec-info").forEach(function (node) { node.innerHTML = parts[node.id] || ""; });
     }
+
+    // "i" boxes: one open at a time; a click elsewhere or Escape closes them.
+    function closeInfo(except) {
+      document.querySelectorAll("details.info[open]").forEach(function (box) { if (box !== except) box.removeAttribute("open"); });
+    }
+    document.addEventListener("click", function (e) {
+      var box = e.target && e.target.closest ? e.target.closest("details.info") : null;
+      closeInfo(box);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var open = document.querySelector("details.info[open]");
+      if (!open) return;
+      closeInfo(null);
+      var summary = open.querySelector("summary");
+      if (summary) summary.focus();
+    });
 
     function loadDictionary(code) {
       if (code === "en") { DICT = {}; return Promise.resolve(); }

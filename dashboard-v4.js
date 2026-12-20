@@ -225,6 +225,72 @@
     d_cases: "Cases",
     foot_data: "Data: digest.json from the ZRO Tracker, updated about every {h}\u00a0h. Not financial advice.",
     foot_raw: "Raw digest.json",
+    // ── "i" info boxes: what a card shows, where the data comes from, how often it updates ──
+    info_label: "About “{title}”: what it shows and where the data comes from",
+    info_what: "Shows",
+    info_src: "Source",
+    info_upd: "Updated",
+    info_note: "Keep in mind",
+    info_upd_run: "Every tracker run, about every {h}\u00a0h.",
+    sig_i_what: "The tracker's rule-based signal: buy, hold or reduce. Two scores drive it: buy readiness (trend or dip path; buying needs 60 or more and low sell risk) and sell risk (reduce from 60). Guards, such as an unlock in the next hours, can block buying. Below: how often each signal appeared in the last 30\u00a0days and the median ZRO price change 7 and 30\u00a0days after it.",
+    sig_i_src: "Decision engine zro_decision_v2 in the ZRO Tracker. Inputs: ZRO price and ZRO/BTC, Binance spot buying and selling, large-wallet flows, exchange balances, open interest and funding, unlocks against buybacks, and the unlock calendar. History from the tracker's decision log.",
+    sig_i_note: "Heuristic rules, not backtested. A score shown as a range means some inputs are uncertain.",
+    un_i_what: "The next or most recent scheduled ZRO vesting unlock: amount, time, share of circulating supply and the range reported by other trackers.",
+    un_i_src: "Unlock calendar in the tracker repository (unlock_schedule_v1.json), reviewed by hand. Amount and time as reported by DefiLlama.",
+    un_i_upd: "When the calendar is reviewed (date at the bottom); the countdown updates every run.",
+    un_i_note: "Amounts are aggregator figures, not confirmed by LayerZero, and sources disagree.",
+    pr_i_what: "ZRO price in USD and its change over 24\u00a0h, 7\u00a0d and 30\u00a0d; the ZRO/BTC ratio in satoshi and how far it is above its low of the last 12 runs; ZRO's 24\u00a0h change minus that of BTC and ETH, in percentage points. The line shows ZRO/BTC over the last 12 runs (about 4\u00a0days).",
+    pr_i_src: "CoinGecko public API (simple price; 7 and 30\u00a0days from coins/markets).",
+    dt_i_what: "Upcoming dates that can change ZRO supply or value, such as the stake unlock, governance votes and the end of vesting.",
+    dt_i_src: "Curated list in the tracker repository (dashboard_key_dates_v1.json). Each row links its source.",
+    dt_i_upd: "When the list is edited; dates that have passed drop out by themselves.",
+    cex_i_what: "ZRO held on tracked exchange wallets on Ethereum and its share of circulating supply; the change over 7 and 30\u00a0days, over 24\u00a0h (percentage points of circulating supply) and since the previous run.",
+    cex_i_src: "Balances read on-chain through Ethereum RPC; exchange wallets from the tracker's watchlist; circulating supply from CoinGecko. Trends compare with the tracker's history for the same set of wallets.",
+    cex_i_note: "Ethereum only: exchange balances on other chains and on Zero are not included. An inflow is supply risk, not a confirmed sale.",
+    t1_i_what: "Where ZRO leaving Tier 1 holders (the largest holders the tracker follows, including custody wallets) went in the last 7\u00a0days: an exchange, another Tier 1 address, a bridge to another chain, custody, or unknown.",
+    t1_i_src: "Ethereum ZRO transfers from the tracker's transfer ledger (Etherscan), followed forward transfer by transfer, first in first out, up to a hop limit.",
+    t1_i_note: "Report only, no effect on the signal yet. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
+    rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, the largest remaining balance, and how many have moved 95\u00a0% or more.",
+    rs_i_src: "Addresses the tracker detected sending ZRO to exchange wallets on Ethereum (10,000 ZRO or more in total); their balances are read on-chain every run.",
+    rs_i_note: "A deposit to an exchange is not a realised sale.",
+    wh_i_what: "Net balance change of the tracked large wallets on Ethereum over 24\u00a0h. The first row counts only flow backed by classified exchange transfers (including a forward to an exchange one hop later); flow without such evidence is shown as an uncertainty band. The last row counts wallets that grew and shrank.",
+    wh_i_src: "Tracker watchlist and its Ethereum transfer ledger (Etherscan), with counterparty classification.",
+    wh_i_note: "A balance change is not a confirmed buy or sale.",
+    bal_i_what: "An estimate of ZRO added to and removed from the market this month: vesting unlock, Zero staking issuance, Stargate buyback, ATLAS fee burn and interop fee burns, and the net change.",
+    bal_i_src: "Unlock: the unlock calendar. Staking issuance: 1\u00a0% a year target on an assumed 1\u00a0B base. Buyback: change of the LayerZero buyback wallet observed this month. ATLAS burn: the upper bound from the ATLAS card. Each row shows its basis.",
+    bal_i_note: "An estimate, not an audited supply figure. Bought-back ZRO is held, not burned.",
+    at_i_what: "Trading on ATLAS, LayerZero's exchange backend on Zero (live since 30\u00a0Nov 2026): volume over 30\u00a0days, 7\u00a0days and 24\u00a0h, current open interest, traders in the last 24\u00a0h and number of markets, and an upper bound for ZRO burned from fees.",
+    at_i_src: "ATLAS public market API (atlas.getPlatformStats at api.atlas.layerzero.network); DefiLlama if the API fails.",
+    at_i_note: "Burn upper bound = 30-day volume × 0.06\u00a0% base fee × 26–60\u00a0% burn share, at today's ZRO price. Fee discounts are ignored and the burn address is not published, so the real burn is lower or unknown. The weekly trend appears after 7\u00a0days of history.",
+    ze_i_what: "ZRO on the Zero chain: the 1\u00a0billion genesis allocation minus what the bridge reserve still holds, its share of total supply, and the change over 24\u00a0h, 7 and 30\u00a0days.",
+    ze_i_src: "Reserve contract read through LayerZero's public Zero RPC (chain 33002). Stake-lock date from the unlock calendar.",
+    ze_i_note: "Issuance and burns on Zero are not included. The whale and exchange cards cover Ethereum; balances of Tier 1 and exchange addresses on Zero are under Details.",
+    lz_i_what: "LayerZero network activity over 30\u00a0days (messages and transfer volume), Stargate revenue over 30\u00a0days with its trend, and fees apps paid for LayerZero messages over the last 24\u00a0h.",
+    lz_i_src: "Messages and volume: LayerZero Scan API. Stargate revenue: DefiLlama (fees, stargate-finance). App fees: LayerZero V2 send events on Ethereum, Arbitrum, Base, Optimism, Polygon, Avalanche and BNB Chain, read through public RPCs (Executor and DVN fees in USD).",
+    lz_i_note: "Activity is context for ZRO demand; it does not reach ZRO holders while the fee switch is off. App fees are incomplete when a chain fails.",
+    mk_lev_i_what: "Open interest in ZRO perpetual futures: its 24\u00a0h change weighted by size, total open interest in USD, and the latest funding rate. A change of 20\u00a0% or more is highlighted.",
+    mk_lev_i_src: "OKX and Gate public futures APIs; venues whose data fail validation (currently Binance and Coinbase) are left out. Funding from the first venue with data, in the order Binance, Bybit, OKX.",
+    mk_lev_i_note: "Not the whole market.",
+    mk_cvd_i_what: "Spot buying minus selling on Binance ZRO/USDT over the last 24\u00a0h, in USD (taker buys minus taker sells), and the buyers' share of traded volume.",
+    mk_cvd_i_src: "Binance public market data, 5-minute candles.",
+    mk_cvd_i_note: "One exchange only. Taker flow shows who crossed the spread, not who ends up holding.",
+    mk_reg_i_what: "A label for the current market state (for example spot selling, absorption or a leveraged rally) and how often past labels were followed by price moving the same way within 24\u00a0h.",
+    mk_reg_i_src: "Tracker rules on the 24\u00a0h price change, open interest, Binance spot flow over 2, 6 and 24\u00a0h, Gate liquidations and, for some labels, large-wallet flow and bid and ask depth. Hit rate from the tracker's evaluation log.",
+    mk_reg_i_note: "A hit rate near or below 50\u00a0% means the label has no proven predictive value.",
+    ev_i_what: "LayerZero and competitor news from the last 7\u00a0days (up to 10 items), with the area it concerns and the recorded impact on ZRO.",
+    ev_i_src: "The tracker's intelligence register: curated records, each linked to its primary source and validated before publishing.",
+    ev_i_upd: "When a record is added; the 7-day window moves every run.",
+    ev_i_note: "Impact is an assessment of direction and size, not a price forecast.",
+    d_mov_i_what: "Named wallets whose balance changed by 25,000 ZRO or more in the last 24\u00a0h, alerts the tracker raised on watchlist wallets, and addresses seen sending ZRO to exchanges.",
+    d_mov_i_src: "Tracker watchlist, on-chain balances and the Ethereum transfer ledger (Etherscan).",
+    d_t1_i_what: "Tier 1 entities whose balance is below their snapshot of {date}: the change and for how many runs it has held.",
+    d_t1_i_src: "On-chain balances of Tier 1 addresses compared with the stored snapshot.",
+    d_hold_i_what: "Tracked wallets grouped by type (institutions and custody, large private wallets, exchanges, market makers, treasuries) by share of the ZRO they hold, and ZRO supply per chain. The check confirms that all chains add up to 1\u00a0billion.",
+    d_hold_i_src: "Wallet types from on-chain contract code; chain supplies from LayerZero's official OFT contract list, read through public RPCs, and the Zero reserve contract.",
+    d_zero_i_what: "Native ZRO on Zero held by tracked Tier 1 and exchange addresses.",
+    d_zero_i_src: "LayerZero's public Zero RPC; addresses from the tracker's watchlist, up to 250 per run.",
+    d_ak_i_what: "Commits in the last 7\u00a0days to LayerZero-Labs/akita (the proving core of Zero) against its usual level, and how often each market-regime label was followed by a move the same way after 2, 6 and 24\u00a0h.",
+    d_ak_i_src: "GitHub API, fetched once a day, and the tracker's regime evaluation log.",
   };
 
   const SIGNALS = {
@@ -358,12 +424,25 @@
   // ── builders ──────────────────────────────────────────────────────────────
   const chip = (text, tone) => '<span class="chip ' + (tone || "") + '">' + esc(text) + "</span>";
   const row = (k, v, tone) => '<div class="row"><span class="k">' + esc(k) + '</span><span class="v ' + (tone || "") + '">' + v + "</span></div>";
+  // "i" box: a native disclosure, so it works by click, tap and keyboard without script.
+  const has = (key) => Object.prototype.hasOwnProperty.call(STRINGS, key);
+  function info(key, title, vars) {
+    if (!has(key + "_i_what")) return "";
+    const v = Object.assign({ h: EXPECTED_RUN_INTERVAL_H }, vars || {});
+    const line = (label, text) => (text ? "<p><b>" + esc(t(label)) + "</b> " + esc(text) + "</p>" : "");
+    return '<details class="info"><summary aria-label="' + esc(t("info_label", { title })) + '" title="' + esc(t("info_label", { title })) + '"><span aria-hidden="true">i</span></summary>'
+      + '<div class="info-pop" role="note">' + line("info_what", t(key + "_i_what", v)) + line("info_src", t(key + "_i_src", v))
+      + line("info_upd", has(key + "_i_upd") ? t(key + "_i_upd", v) : t("info_upd_run", v))
+      + line("info_note", has(key + "_i_note") ? t(key + "_i_note", v) : "") + "</div></details>";
+  }
   function card(title, body, opts) {
     const o = opts || {};
+    const tools = (o.badge ? chip(o.badge[0], o.badge[1]) : "") + (o.info ? info(o.info, title) : "");
     return '<article class="card ' + (o.cls || "") + '"' + (o.key ? ' data-card="' + o.key + '"' : "") + ">"
-      + '<header class="card-h"><h3>' + esc(title) + "</h3>" + (o.badge ? chip(o.badge[0], o.badge[1]) : "") + "</header>"
+      + '<header class="card-h"><h3>' + esc(title) + "</h3>" + (tools ? '<div class="card-tools">' + tools + "</div>" : "") + "</header>"
       + body + (o.note ? '<p class="note">' + esc(o.note) + "</p>" : "") + "</article>";
   }
+  const tileHead = (title, key) => '<div class="tile-h"><div class="tile-k">' + esc(title) + "</div>" + info(key, title) + "</div>";
   function table(head, rows, opts) {
     const o = opts || {};
     return '<div class="tbl-wrap"><table class="tbl' + (o.cls ? " " + o.cls : "") + '"><thead><tr>'
@@ -493,7 +572,7 @@
     }
     body += historyLine(d);
     return '<article class="tile tone-' + tone + '" data-tile="decision">'
-      + '<div class="tile-k">' + esc(t("sig_title")) + "</div>"
+      + tileHead(t("sig_title"), "sig")
       + '<div class="tile-v">' + esc(signalLabel(v.signal)) + "</div>" + body
       + '<p class="note">' + esc(t("sig_note")) + "</p></article>";
   }
@@ -527,7 +606,7 @@
     if (fnd && isNum(fnd.zro)) lines += row(t("un_foundation"), esc(t("un_terms_unknown", { zro: fmtZro(fnd.zro) })));
     if (u.schedule_last_reviewed_iso_utc) lines += '<p class="note">' + esc(t("un_reviewed", { date: fmtDay(u.schedule_last_reviewed_iso_utc) })) + "</p>";
     return '<article class="tile tone-' + tone + '" data-tile="unlock">'
-      + '<div class="tile-k">' + esc(title) + '</div><div class="tile-v">' + esc(value) + "</div>" + lines + "</article>";
+      + tileHead(title, "un") + '<div class="tile-v">' + esc(value) + "</div>" + lines + "</article>";
   }
 
   function priceTile(d) {
@@ -542,7 +621,7 @@
     lines += row("ZRO/BTC", esc(fmtNum(pr.zro_btc_sat) + "\u00a0sat") + (isNum(zb.off_floor_pct) ? ' <span class="muted">· ' + esc(t("pr_above_low", { pct: fmtPct(zb.off_floor_pct, 0) })) + "</span>" : ""));
     lines += row(t("pr_vs"), esc(fmtPp(pr.outperform_vs_btc_pp) + " / " + fmtPp(pr.outperform_vs_eth_pp)));
     return '<article class="tile tone-' + (tone || "neutral") + '" data-tile="price">'
-      + '<div class="tile-k">' + esc(t("pr_title")) + "</div>"
+      + tileHead(t("pr_title"), "pr")
       + '<div class="tile-v">' + esc(isNum(pr.zro_usd) ? "$" + fmtNum(pr.zro_usd, 4) : "—") + sparkline(series, tone, t("pr_spark", { n: series.length })) + "</div>" + lines + "</article>";
   }
 
@@ -578,14 +657,14 @@
     if (Object.keys(obj(cx.trend)).length) b += row(t("cex_trend"), trendPair(obj(cx.trend), (v) => fmtZro(v, true), true));
     b += row(t("cex_24h"), co.delta_vs_24h_status === "available" ? esc(fmtPp(co.delta_vs_24h_pp, 3)) : '<span class="muted">' + esc(t("cex_wait")) + "</span>", co.delta_vs_24h_status === "available" ? toneOf(co.delta_vs_24h_pp, true) : "");
     b += row(t("cex_flow"), esc(fmtZro(cx.net_flow_run, true)), toneOf(cx.net_flow_run, true));
-    return card(t("cex_title"), b, { key: "cex", note: t("cex_note") });
+    return card(t("cex_title"), b, { key: "cex", info: "cex", note: t("cex_note") });
   }
   const T1_CLASSES = [["cex", "t1_cex", "bad"], ["tier1_internal", "t1_internal", ""], ["bridge_out", "t1_bridge", ""], ["custody", "t1_custody", ""], ["unresolved", "t1_unresolved", "warn"]];
   function tier1Card(d) {
     const f = obj(d.tier1_flow);
     if (!f.status) return "";
     const w7 = obj(obj(obj(f.summary).windows)["7d"]), w30 = obj(obj(obj(f.summary).windows)["30d"]), by = obj(w7.by_class_zro);
-    if (f.status !== "active" || !isNum(w7.outflow_zro)) return card(t("t1_title"), "<p class=\"muted\">" + esc(t("t1_unavailable", { status: humanCode(f.error_code || f.status) })) + "</p>", { key: "tier1" });
+    if (f.status !== "active" || !isNum(w7.outflow_zro)) return card(t("t1_title"), "<p class=\"muted\">" + esc(t("t1_unavailable", { status: humanCode(f.error_code || f.status) })) + "</p>", { key: "tier1", info: "t1" });
     const total = w7.outflow_zro;
     const share = (v) => (isNum(v) && total > 0 ? v / total * 100 : null);
     let bar = '<div class="stack" aria-hidden="true">';
@@ -595,7 +674,7 @@
     rows.push('<tr class="total">' + td(esc(t("t1_total"))) + td(esc(compact(total)), "num") + td(esc(total > 0 ? "100%" : "—"), "num") + "</tr>");
     let b = bar + table([t("t1_dest"), "ZRO", t("t1_share")], rows, { num: [1, 2] });
     if (isNum(w30.outflow_zro)) b += '<p class="note">' + esc(t("t1_30d", { zro: fmtZro(w30.outflow_zro), n: fmtNum(w30.items) })) + "</p>";
-    return card(t("t1_title"), b, { cls: "wide", key: "tier1", note: t("t1_note") });
+    return card(t("t1_title"), b, { cls: "wide", key: "tier1", info: "t1", note: t("t1_note") });
   }
   function sellersCard(d) {
     const se = obj(obj(d.price_outlook).seller_exhaustion);
@@ -603,7 +682,7 @@
     let b = '<div class="big">' + esc(fmtZro(se.total_remaining_zro)) + '</div><p class="sub muted">' + esc(t("rs_sub", { pct: fmtPct(se.total_pct_distributed, 1) })) + "</p>";
     b += row(t("rs_largest"), esc(fmtZro(se.main_seller_remaining_zro)));
     b += row(t("rs_empty"), esc(fmtNum(se.sellers_near_empty)));
-    return card(t("rs_title"), b, { key: "sellers", note: t("rs_note") });
+    return card(t("rs_title"), b, { key: "sellers", info: "rs", note: t("rs_note") });
   }
   function whalesCard(d) {
     const fb = obj(d.flow_breadth), br = obj(fb.breadth_holders), wq = obj(obj(d.market_interpretation).whale_flow_quality);
@@ -617,7 +696,7 @@
       b += row(t("wh_breadth"), esc(t("wh_breadth_v", { up: fmtNum(br.accumulating), down: fmtNum(br.distributing), total: fmtNum(br.total) })));
       if (isNum(wq.classified_abs_flow_pct)) b += '<p class="note">' + esc(t("wh_explained", { pct: fmtPct(wq.classified_abs_flow_pct, 0) })) + "</p>";
     } else b = '<p class="muted">' + esc(t("wh_incomplete")) + "</p>";
-    return card(t("wh_title"), b, { key: "whales", note: t("wh_note") });
+    return card(t("wh_title"), b, { key: "whales", info: "wh", note: t("wh_note") });
   }
 
   // ── demand and value ──────────────────────────────────────────────────────
@@ -636,12 +715,12 @@
       rows.push('<tr class="total">' + td(esc(t("bal_net"))) + td(esc("≈\u00a0" + compact(net.zro, true)), "num") + td(net.zro > 0 ? '<span class="bad">' + esc(t("bal_up")) + "</span>" : '<span class="good">' + esc(t("bal_down")) + "</span>")
         + td(isNum(net.offset_pct) ? esc(t("bal_offset", { pct: fmtPct(net.offset_pct, 1) })) : "", "small") + "</tr>");
     }
-    return card(t("bal_title", { month: fmtMonth(m.month) }), table([t("bal_item"), t("bal_zro"), t("bal_effect"), t("bal_basis")], rows, { num: [1] }), { cls: "wide", key: "balance", note: m.note || null });
+    return card(t("bal_title", { month: fmtMonth(m.month) }), table([t("bal_item"), t("bal_zro"), t("bal_effect"), t("bal_basis")], rows, { num: [1] }), { cls: "wide", key: "balance", info: "bal", note: m.note || null });
   }
   function atlasCard(d) {
     const a = obj(d.atlas);
     if (!a.status) return "";
-    if (a.status === "unavailable") return card(t("at_title"), '<p class="muted">' + esc(t("at_unavailable", { reason: humanCode(a.error_code || a.reason || a.status) })) + "</p>", { key: "atlas" });
+    if (a.status === "unavailable") return card(t("at_title"), '<p class="muted">' + esc(t("at_unavailable", { reason: humanCode(a.error_code || a.reason || a.status) })) + "</p>", { key: "atlas", info: "at" });
     const v = obj(a.volume_usd);
     let b = '<div class="big">' + esc(fmtUsd(v.d30)) + '</div><p class="sub muted">' + esc(t("at_vol30")) + "</p>";
     b += row(t("at_7d24h"), esc(fmtUsd(v.d7) + " / " + fmtUsd(v.d1)));
@@ -651,7 +730,7 @@
     const burn = obj(a.burn_estimate_30d);
     if (isNum(burn.zro_low) && isNum(burn.zro_high)) b += row(t("at_burn"), esc(compact(burn.zro_low) + "–" + fmtZro(burn.zro_high)));
     b += '<p class="note">' + esc(t("at_source", { source: a.source_label || humanCode(a.source), time: fmtStamp(a.as_of_iso_utc) })) + "</p>";
-    return card(t("at_title"), b, { key: "atlas" });
+    return card(t("at_title"), b, { key: "atlas", info: "at" });
   }
   function zeroCard(d) {
     const z = obj(obj(obj(d.cross_chain_supply).chains).zero_native), u = obj(d.unlock_calendar);
@@ -662,7 +741,7 @@
     if (Object.keys(tr).length) b += row(t("ze_trend"), trendPair(tr, (v) => fmtZro(v, true), false));
     const stake = unscheduled(u, "zero_genesis_staking_release");
     if (stake && stake.release_at_iso_utc) b += row(t("ze_lock"), esc(fmtDay(stake.release_at_iso_utc)));
-    return card(t("ze_title"), b, { key: "zero", note: t("ze_note") });
+    return card(t("ze_title"), b, { key: "zero", info: "ze", note: t("ze_note") });
   }
   function lzCard(d) {
     const lz = obj(d.lz_network), m = obj(lz.messages), vol = obj(lz.volume_usd), cw = obj(obj(d.price_outlook).catalyst_watch), rev = obj(cw.stargate_revenue_usd);
@@ -677,7 +756,7 @@
     if (isNum(bb.mtd) && !(obj(d.zro_monthly_balance).status === "active")) b += row(t("lz_buyback"), esc(t("lz_buyback_v", { zro: fmtZro(bb.mtd), pct: fmtPct(fp.buyback_mtd_vs_ref_pct, 1, true) })));
     const fees = obj(d.lz_application_fees), w24 = obj(obj(fees.windows)["24h"]);
     if (fees.status) b += row(t("lz_fees"), w24.complete && isNum(w24.known_usd) ? esc(fmtUsd(w24.known_usd)) : '<span class="muted">' + esc(t("lz_fees_wait")) + "</span>");
-    return b ? card(t("lz_title"), b, { key: "lz" }) : "";
+    return b ? card(t("lz_title"), b, { key: "lz", info: "lz" }) : "";
   }
 
   // ── market (one card) ─────────────────────────────────────────────────────
@@ -701,8 +780,8 @@
       reg = '<div class="mid">' + esc(REGIMES[regime.regime] || humanCode(regime.regime)) + "</div>"
         + (isNum(h24.continuation_rate_pct) ? '<p class="sub muted">' + esc(t("mk_hit", { pct: fmtPct(h24.continuation_rate_pct, 0), n: fmtNum(h24.eligible_outcomes) })) + "</p>" : "");
     }
-    const col = (k, body) => '<div class="col"><div class="col-k">' + esc(k) + "</div>" + body + "</div>";
-    return '<article class="card wide" data-card="market"><div class="cols">' + col(t("mk_lev"), lev) + col(t("mk_cvd"), cvd) + col(t("mk_regime"), reg) + "</div></article>";
+    const col = (k, body, key) => '<div class="col"><div class="col-h"><div class="col-k">' + esc(k) + "</div>" + info(key, k) + "</div>" + body + "</div>";
+    return '<article class="card wide" data-card="market"><div class="cols">' + col(t("mk_lev"), lev, "mk_lev") + col(t("mk_cvd"), cvd, "mk_cvd") + col(t("mk_regime"), reg, "mk_reg") + "</div></article>";
   }
 
   // ── events ────────────────────────────────────────────────────────────────
@@ -738,45 +817,45 @@
       .sort((a, b) => Math.abs(b.delta || 0) - Math.abs(a.delta || 0)).slice(0, 15);
     const sellers = arr(d.new_sellers).filter((s) => isNum(obj(s).total_to_cex)).slice(0, 5);
     if (lines.length || sellers.length) {
-      out += "<details><summary>" + esc(t("d_movers", { n: fmtNum(lines.length) })) + "</summary>";
+      out += '<div class="drow"><details><summary>' + esc(t("d_movers", { n: fmtNum(lines.length) })) + "</summary>";
       if (lines.length) out += table([t("d_wallet"), t("d_kind"), t("d_change")], lines.map((m) => "<tr>" + td(esc(m.label) + '<br><span class="muted mono">' + esc(short(m.address)) + "</span>") + td(esc(m.kind)) + td(esc(fmtZro(m.delta, true)), "num " + toneOf(m.delta)) + "</tr>"), { num: [2] });
       if (sellers.length) out += '<p class="sub strong">' + esc(t("d_new_sellers")) + '</p><ul class="list">' + sellers.map((s) => '<li><span class="mono">' + esc(short(s.address)) + "</span> " + esc(t("d_to_cex", { zro: fmtZro(s.total_to_cex), n: fmtNum(s.num_txs) })) + "</li>").join("") + "</ul>";
-      out += "</details>";
+      out += "</details>" + info("d_mov", t("d_movers", { n: fmtNum(lines.length) })) + "</div>";
     }
     const t1 = obj(d.tier1_integrity), br = arr(t1.breached).slice().sort((a, b) => (a.drift_pct || 0) - (b.drift_pct || 0));
     if (br.length) {
-      out += "<details><summary>" + esc(t("d_t1", { date: localDate(t1.captured_at), n: fmtNum(br.length) })) + "</summary>"
+      out += '<div class="drow"><details><summary>' + esc(t("d_t1", { date: localDate(t1.captured_at), n: fmtNum(br.length) })) + "</summary>"
         + table([t("d_entity"), t("d_change"), t("d_runs")], br.map((x) => "<tr>" + td(esc(x.entity)) + td(esc(fmtPct(x.drift_pct, 1, true)), "num bad") + td(esc(fmtNum(x.stable_count)), "num") + "</tr>"), { num: [1, 2] })
-        + '<p class="note">' + esc(t("d_t1_note")) + "</p></details>";
+        + '<p class="note">' + esc(t("d_t1_note")) + "</p></details>" + info("d_t1", t("d_t1", { date: localDate(t1.captured_at), n: fmtNum(br.length) }), { date: localDate(t1.captured_at) }) + "</div>";
     }
     const hc = obj(d.holder_composition), bk = obj(hc.buckets), xs = obj(d.cross_chain_supply);
     const hrows = Object.keys(bk).map((k) => [k, obj(bk[k])]).filter(([, v]) => isNum(v.pct)).sort((a, b) => b[1].pct - a[1].pct);
     const chains = Object.keys(obj(xs.chains)).map((k) => [k, obj(xs.chains[k])]).map(([k, c]) => [k, isNum(c.total_supply_zro) ? c.total_supply_zro : c.supply_zro, c.status]).filter(([, v]) => isNum(v)).sort((a, b) => b[1] - a[1]);
     if (hrows.length || chains.length) {
       const ok = xs.supply_invariant_status === "consistent";
-      out += "<details><summary>" + esc(t("d_holders", { status: xs.supply_invariant_status ? (ok ? t("d_reconciles", { total: fmtZro(xs.global_supply_zro) }) : t("d_not_reconciled")) : "—" })) + "</summary>";
+      out += '<div class="drow"><details><summary>' + esc(t("d_holders", { status: xs.supply_invariant_status ? (ok ? t("d_reconciles", { total: fmtZro(xs.global_supply_zro) }) : t("d_not_reconciled")) : "—" })) + "</summary>";
       if (hrows.length) out += '<div class="bars">' + hrows.map(([k, v]) => '<div class="bar"><span>' + esc(BUCKETS[k] || humanCode(k)) + '</span><span class="bar-t"><i style="width:' + Math.max(0, Math.min(100, v.pct)).toFixed(1) + '%"></i></span><span class="num">' + esc(fmtPct(v.pct, 1)) + "</span></div>").join("") + "</div>";
       if (chains.length) out += '<ul class="list compact">' + chains.map(([k, v, s]) => "<li><span>" + esc(CHAINS[k] || humanCode(k)) + '</span><span class="' + (s === "ok" ? "muted" : "warn") + '">' + esc(fmtZro(v)) + "</span></li>").join("") + "</ul>";
-      out += '<p class="note">' + esc(t("d_holders_note")) + "</p></details>";
+      out += '<p class="note">' + esc(t("d_holders_note")) + "</p></details>" + info("d_hold", t("d_holders", { status: "" }).replace(/\s*\(\)$/, "")) + "</div>";
     }
     const zb = obj(d.zero_native_balances), groups = obj(zb.by_group_zro);
     if (zb.status) {
       const status = isNum(zb.addresses_read) && isNum(zb.addresses_total) && zb.addresses_read < zb.addresses_total
         ? t("d_zero_partial", { read: fmtNum(zb.addresses_read), total: fmtNum(zb.addresses_total) }) : t("d_zero_complete", { read: fmtNum(zb.addresses_read) });
-      out += "<details><summary>" + esc(t("d_zero", { status })) + "</summary>"
+      out += '<div class="drow"><details><summary>' + esc(t("d_zero", { status })) + "</summary>"
         + '<ul class="list compact">' + Object.keys(groups).map((k) => "<li><span>" + esc(ZERO_GROUPS[k] || humanCode(k)) + '</span><span>' + esc(fmtZro(groups[k])) + "</span></li>").join("") + "</ul>"
-        + '<p class="note">' + esc(t("d_zero_note")) + "</p></details>";
+        + '<p class="note">' + esc(t("d_zero_note")) + "</p></details>" + info("d_zero", t("d_zero", { status })) + "</div>";
     }
     const ak = obj(obj(d.github_core).akita), mi = obj(ak.momentum_info), hz = obj(obj(obj(d.market_regime_evaluation).aggregates).by_horizon);
     const horizons = ["2h", "6h", "24h"].filter((h) => isNum(obj(hz[h]).continuation_rate_pct));
     if (isNum(ak.commits_7d) || horizons.length) {
-      out += "<details><summary>" + esc(t("d_akita")) + "</summary>";
+      out += '<div class="drow"><details><summary>' + esc(t("d_akita")) + "</summary>";
       if (isNum(ak.commits_7d)) {
         out += row(t("d_commits"), esc(fmtNum(ak.commits_7d) + " (" + fmtNum(mi.baseline_7d) + ")"));
         if (isNum(ak.days_since_commit)) out += row(t("d_last_commit"), esc(t("d_days_ago", { n: fmtNum(ak.days_since_commit) })));
       }
       if (horizons.length) out += table([t("d_horizon"), t("d_continued"), t("d_cases")], horizons.map((h) => "<tr>" + td(esc(h)) + td(esc(fmtPct(hz[h].continuation_rate_pct, 1)), "num") + td(esc(fmtNum(hz[h].eligible_outcomes)), "num") + "</tr>"), { num: [1, 2] });
-      out += "</details>";
+      out += "</details>" + info("d_ak", t("d_akita")) + "</div>";
     }
     return out;
   }
@@ -788,6 +867,8 @@
       attention: attention(d, nowMs),
       now: decisionTile(d) + unlockTile(d) + priceTile(d),
       dates: keyDates(d),
+      info_dates: info("dt", t("sec_dates")),
+      info_events: info("ev", t("sec_events")),
       supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d),
       value: balanceCard(d) + atlasCard(d) + zeroCard(d) + lzCard(d),
       market: marketCard(d),

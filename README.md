@@ -31,6 +31,8 @@ Ak zlyhá `run-tracker`, job `publish-dashboard` sa preskočí a dashboard ostá
 8. **Events:** udalosti z registra trackera za 7 dní.
 9. **Details (zbalené):** pohyby nad prahom, odchýlky Tier 1 od baseline, štruktúra držiteľov a zásoba podľa reťazca, zostatky na Zero, Akita a úspešnosť režimov.
 
+**Ikona „i“:** každá dlaždica, karta, stĺpec trhovej karty, podsekcia Details a sekcie Key dates a Events majú ikonu „i“. Po kliknutí ukáže, čo karta zobrazuje (Shows), odkiaľ sú dáta (Source), ako často sa obnovujú (Updated) a na čo si dať pozor (Keep in mind). Texty sú v `STRINGS` pod kľúčmi `<karta>_i_what`, `_i_src`, `_i_upd`, `_i_note`, takže sa prekladajú ako ostatný text. Pri zmene zdroja dát v trackeri treba upraviť aj príslušný text. Otvorená je vždy najviac jedna; zatvorí ju klik mimo nej alebo Escape.
+
 Karta alebo sekcia, ktorej blok v digeste chýba, sa nezobrazí; chýbajúca hodnota v existujúcej karte sa ukáže ako „—“ alebo „not collected yet“, nikdy ako nula. Zero launch téza, šesť dimenzií posterioru, indikátor V1 a order booky sa od v4 nezobrazujú. Technický pohľad `legacy.html` bol odstránený; všetky údaje ostávajú v surovom `digest.json`.
 
 ## Zdroj pravdy a scoring
