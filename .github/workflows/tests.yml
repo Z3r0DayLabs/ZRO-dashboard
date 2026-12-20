@@ -5,7 +5,7 @@ on:
     paths:
       - "index.html"
       - "app.js"
-      - "dashboard-v4.js"
+      - "dashboard-v5.js"
       - "decision-support.js"
       - "i18n/**"
       - "layerzero_favicon_v1.svg"
@@ -17,7 +17,7 @@ on:
     paths:
       - "index.html"
       - "app.js"
-      - "dashboard-v4.js"
+      - "dashboard-v5.js"
       - "decision-support.js"
       - "i18n/**"
       - "layerzero_favicon_v1.svg"

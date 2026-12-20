@@ -1,4 +1,4 @@
-"""Contract tests for the v4 dashboard (index.html + app.js + dashboard-v4.js).
+"""Contract tests for the v5 dashboard (index.html + app.js + dashboard-v5.js).
 
 The page is presentation only: every value comes from digest.json. These tests run the
 render function in Node against the published digest and against small synthetic digests.
@@ -13,12 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 APP = (ROOT / "app.js").read_text(encoding="utf-8")
-SCRIPT = (ROOT / "dashboard-v4.js").read_text(encoding="utf-8")
+SCRIPT = (ROOT / "dashboard-v5.js").read_text(encoding="utf-8")
 FAVICON_PATH = ROOT / "layerzero_favicon_v1.svg"
 NODE = shutil.which("node")
 
 RUNNER = r"""
-const api = require(process.argv[1] + '/dashboard-v4.js');
+const api = require(process.argv[1] + '/dashboard-v5.js');
 let input = '';
 process.stdin.on('data', c => input += c);
 process.stdin.on('end', () => {
@@ -93,7 +93,7 @@ class PublishedDigestTests(unittest.TestCase):
         parts = self.out["parts"]
         for name in ("now", "supply", "value", "market", "details"):
             text = parts[name]
-            blocks = len(re.findall(r'<article class="(?:tile|card)\b', text)) if name != "market" else text.count('class="col"')
+            blocks = len(re.findall(r'<article class="(?:tile|card)\b', text))
             if name == "details":
                 blocks = text.count('class="drow"')
             infos = text.count('<details class="info">')
@@ -106,6 +106,13 @@ class PublishedDigestTests(unittest.TestCase):
             self.assertIn("<b>Source</b>", box)
             self.assertIn("<b>Updated</b>", box)
             self.assertRegex(box, r'<summary aria-label="About [^"]+"')
+
+    def test_every_chart_has_a_text_alternative(self):
+        text = html(self.out)
+        charts = re.findall(r'role="img"( aria-label="[^"]*")?', text)
+        self.assertGreater(len(charts), 5)
+        for label in charts:
+            self.assertRegex(label, r'aria-label="[^"]{3,}"')
 
     def test_info_texts_are_complete_pairs(self):
         keys = set(self.out["stringKeys"])
@@ -146,15 +153,19 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("30.2–45.2", now)
         self.assertIn("threshold 60", now)
         self.assertIn("reduce from 60", now)
-        self.assertIn("unresolved Tier 1 outflows", now)
+        self.assertIn('title="unresolved Tier 1 outflows (automated review, phase 2)"', now)
+        self.assertIn(">Tier 1 outflows<", now)
         self.assertIn("unlock 5\u00a0h ago", now)
+        self.assertIn("Buying blocked by", now)
+        self.assertIn("market: hold", now)
         self.assertNotIn("TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW", now)
 
     def test_unavailable_signal_explains_missing_inputs(self):
         d = {"meta": meta(), "decision_support": decision("SIGNAL_UNAVAILABLE", status="partial", data_gaps=["CEX_OVERHANG_UNAVAILABLE"])}
         out = run(d)
         self.assertIn("24-hour exchange balance comparison is missing", out["parts"]["now"])
-        self.assertIn("missing: the 24-hour exchange balance comparison is missing", out["parts"]["status"])
+        self.assertIn(">1 input missing<", out["parts"]["status"])
+        self.assertIn('title="missing: the 24-hour exchange balance comparison is missing"', out["parts"]["status"])
 
     def test_signal_of_another_run_is_not_shown(self):
         d = {"meta": meta(), "decision_support": decision("BUY", run_id="github-actions:0")}
@@ -168,11 +179,16 @@ class BehaviourTests(unittest.TestCase):
              "signal_history": {"status": "active", "window_days": 30, "counts": {"REVIEW_REQUIRED": 21, "HOLD": 40, "SELL": 0},
                                 "outcomes_since_iso_utc": "2026-10-14T07:00:00Z", "outcomes": {"HOLD": {"d7": {"n": 30, "median_pct": 1.24}, "d30": {"n": 0, "median_pct": None}},
                                              "REVIEW_REQUIRED": {"d7": {"n": 0}, "d30": {"n": 0}}}}}
-        now = run(d)["parts"]["now"]
+        out = run(d)
+        now, details = out["parts"]["now"], out["parts"]["details"]
         self.assertIn("Last 30\u00a0days: 40 × hold · 21 × review", now)
+        self.assertIn("Last 30\u00a0days · 61 runs", now)
+        self.assertIn('style="flex:65.574 1 0"', now)
         self.assertNotIn("× reduce", now)
-        self.assertIn("hold +1.2% / — (n\u00a030/0)", now)
-        self.assertNotIn("since —", now)
+        self.assertIn("Price after each signal (since Oct 14, 2026)", details)
+        self.assertIn("+1.2%", details)
+        self.assertIn("(n\u00a030)", details)
+        self.assertNotIn("since —", details)
 
     def test_attention_lists_only_actionable_items(self):
         calm = run({"meta": meta(), "decision_support": decision()})
@@ -209,11 +225,16 @@ class BehaviourTests(unittest.TestCase):
         now = run(d)["parts"]["now"]
         self.assertIn("Next unlock", now)
         self.assertIn("23.63M\u00a0ZRO", now)
-        self.assertIn("3.6% of circulating supply", now)
+        self.assertIn('aria-label="3.6% of circulating supply"', now)
         self.assertIn("Sources differ: 23.28M to 25.71M\u00a0ZRO", now)
-        self.assertIn("monthly until Jun 20, 2027 (6 incl. this one)", now)
+        self.assertIn("Monthly tranches until Jun 20, 2027 (6 incl. this one)", now)
+        self.assertEqual(re.findall(r'<div class="tranches"[^>]*>(.*?)</div>', now)[0].count("<span"), 6)
+        self.assertIn('<span class="next"><i></i>Jan</span>', now)
         self.assertIn("Mar 31, 2027", now)
-        self.assertIn("183M\u00a0ZRO, release terms unknown", now)
+        self.assertIn("183M\u00a0ZRO, terms unknown", now)
+        dates = out_dates = run(d)["parts"]["dates"]
+        self.assertIn("Monthly until Jun 20, 2027", out_dates)
+        self.assertEqual(dates.count('class="tl-tick"'), 6)
 
     def test_tier1_outflows_by_destination(self):
         d = {"meta": meta(), "tier1_flow": {"status": "active", "summary": {"windows": {
@@ -221,7 +242,9 @@ class BehaviourTests(unittest.TestCase):
             "30d": {"outflow_zro": 5000.0, "items": 9, "by_class_zro": {}}}}}}
         supply = run(d)["parts"]["supply"]
         self.assertIn("Exchange", supply)
-        self.assertIn("60%", supply)
+        self.assertIn("600 · 60%", supply)
+        self.assertIn('role="img" aria-label="Exchange 10%, Internal transfers 30%, Unknown 60%"', supply)
+        self.assertNotIn("Bridge to another chain", supply)
         self.assertIn("“Unknown” is not a sale", supply)
         self.assertIn("Last 30\u00a0days: 5K\u00a0ZRO in 9 transfers.", supply)
         down = run({"meta": meta(), "tier1_flow": {"status": "error", "error_code": "TIER1_FLOW_LEDGER_UNAVAILABLE"}})["parts"]["supply"]
@@ -244,17 +267,24 @@ class BehaviourTests(unittest.TestCase):
         now, supply, value = out["parts"]["now"], out["parts"]["supply"], out["parts"]["value"]
         self.assertIn("+4.2%", now)
         self.assertIn("−12.5%", now)
-        self.assertIn("+1.2M\u00a0ZRO", supply)
-        self.assertIn("collecting history", supply)
+        self.assertIn(">+1.2M<", supply)
+        self.assertIn('<span class="muted">collecting</span>', supply)
+        balance = out["parts"]["balance"]
         self.assertIn("$73.7M", value)
-        self.assertIn("16K–36K\u00a0ZRO", value)
-        self.assertIn("Monthly ZRO balance, December 2026 (estimate)", value)
-        self.assertIn("no data source yet", value)
-        self.assertIn("offset about 0.7% of new supply", value)
+        self.assertIn("≤\u00a016K–36K\u00a0ZRO", value)
+        self.assertIn("$2.46M", value)  # 30-day volume per day
+        self.assertIn("December 2026 · estimate", balance)
+        self.assertEqual(balance.count('<details class="info">'), 1)
+        self.assertIn("Interop Zone fee burn: no data source yet", balance)
+        self.assertIn("offset about 0.7% of new supply", balance)
+        self.assertIn("≈\u00a0+23.47M", balance)
+        self.assertIn("23.63M</span>", balance)  # added, not an estimate
         self.assertIn("After Mar 31, 2027", out["parts"]["dates"])
         self.assertIn('href="https://thedefiant.io/x"', out["parts"]["dates"])
+        self.assertIn('class="tl-band"', out["parts"]["dates"])
         self.assertIn("Competition", out["parts"]["events"])
-        self.assertIn("high · negative", out["parts"]["events"])
+        self.assertIn('<i class="dot bad" aria-hidden="true"></i><span class="sr">negative, high: </span>', out["parts"]["events"])
+        self.assertIn('<span class="tag hi" aria-hidden="true">high</span>', out["parts"]["events"])
 
     def test_market_card_shows_hit_rate_not_confidence(self):
         d = {"meta": meta(), "market_interpretation": {"price_regime": {"status": "active", "regime": "SPOT_ACCUMULATION", "confidence_pct": 82}},
@@ -262,9 +292,12 @@ class BehaviourTests(unittest.TestCase):
              "price_intelligence": {"derivatives_composite": {"status": "active", "oi_change_24h_pct": 25.0, "open_interest_usd_total": 11.2e6}}}
         market = run(d)["parts"]["market"]
         self.assertIn("Spot accumulation", market)
-        self.assertIn("38% of cases (n\u00a0=\u00a0269)", market)
-        self.assertNotIn("82", market)
+        self.assertIn('aria-label="24\u00a0h: continued in 38% of 269 cases"', market)
+        self.assertIn('class="ring-tick"', market)
+        self.assertNotIn("82%", market)
+        self.assertNotIn("confidence", market.lower())
         self.assertIn('class="mid warn"', market)
+        self.assertIn('class="g-dot warn" style="left:100.0%"', market)
 
     def test_untrusted_strings_are_escaped(self):
         hostile = '<img src=x onerror=alert(1)>'
@@ -295,7 +328,7 @@ class PageTests(unittest.TestCase):
 
     def test_single_digest_fetch_and_scripts(self):
         self.assertEqual((INDEX + APP + SCRIPT).count('fetch("./digest.json"'), 1)
-        for src in ("./app.js", "./decision-support.js", "./dashboard-v4.js"):
+        for src in ("./app.js", "./decision-support.js", "./dashboard-v5.js"):
             self.assertIn('<script src="' + src + '"></script>', INDEX)
         self.assertNotIn("<script>", INDEX, "inline scripts would need script-src 'unsafe-inline'")
         self.assertIn("script-src 'self'", INDEX)
@@ -303,7 +336,7 @@ class PageTests(unittest.TestCase):
         self.assertFalse((ROOT / "legacy.html").exists())
 
     def test_static_headings_have_keys(self):
-        for key in ("sec_now", "sec_supply", "sec_value", "sec_market", "sec_details", "foot_data", "foot_raw"):
+        for key in ("sec_now", "sec_balance", "sec_supply", "sec_value", "sec_market", "sec_dates", "sec_events", "sec_details", "foot_data", "foot_raw"):
             self.assertIn('data-i18n="' + key + '"', INDEX)
 
     def test_official_layerzero_favicon_is_local_and_safe(self):
@@ -316,7 +349,7 @@ class PageTests(unittest.TestCase):
 
     @unittest.skipIf(NODE is None, "node is not installed")
     def test_javascript_syntax(self):
-        for name in ("app.js", "dashboard-v4.js", "decision-support.js"):
+        for name in ("app.js", "dashboard-v5.js", "decision-support.js"):
             r = subprocess.run([NODE, "--check", str(ROOT / name)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, name + ": " + r.stderr)
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-20 — Dashboard v5: charts instead of text
+
+- Built from the v5 sketch the owner approved on 2026-12-20 (feedback: too much text, too few graphics). Same content as v4; text is replaced by charts and the explanations sit in the "i" boxes.
+- Now: score ranges against the thresholds, buy blockers as lock chips (full reason in the tooltip), a 30-day signal strip, price change pills with a ZRO/BTC area chart, an unlock ring (share of circulating supply) and a strip of the remaining monthly tranches.
+- New section "Supply vs demand this month": added and removed ZRO as two bars on one scale, net change and a legend; ranges count at their midpoint, like the tracker's net.
+- Selling pressure: exchange share meter, Tier 1 outflows as a stacked bar, repeat sellers as a ring, large-wallet flow around zero with the hatched uncertainty band.
+- Demand and value: ATLAS volume per day as bars with open interest, traders and markets; "Where ZRO sits" donut by chain (Ethereum, Zero, other chains) replaces the Zero card; Stargate revenue per day as bars.
+- Market: three cards (OI change on a ±20 % scale, spot buyers vs sellers, regime hit rate for 2, 6 and 24 h as rings with a 50 % tick). The regime hit-rate table left Details.
+- Key dates: timeline with monthly tranche ticks, linked labels and a dashed "after" band; a list below 700 px. Events: coloured impact dots, "high" tag, first 7 shown, the rest behind "N more".
+- Details: new "Price after each signal" row (7 d and 30 d medians with n) moved out of the decision tile.
+- Header: status chips next to the theme toggle; missing inputs as a count with the list in the tooltip; tracker version in the footer. Compact numbers use 3 significant digits below 10 million.
+- Every chart has a text alternative (`role="img"` with `aria-label`); the events list names the impact for screen readers.
+- `dashboard-v4.js` became `dashboard-v5.js`; `tests/test_dashboard_v4.py` became `tests/test_dashboard_v5.py` (29 tests, one new: every chart has a text alternative). 50 text keys that nothing used any more were removed.
+- Removed Python cache files (`tests/__pycache__/*.pyc`) that had been committed; `.gitignore` now keeps them out.
+- Checked locally with the published digest (run #1570) and a digest with the tracker v2.19.0 blocks, dark and light at 1280 px and dark at 390 px: no script errors, no horizontal overflow.
+
 ## 2026-12-20 — Runs every 4 hours
 
 - The tracker now runs every 4 hours from the GitHub Actions schedule of `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 and 23:17 UTC) instead of every 8 hours from cron-job.org. Asked for by the owner on 2026-12-20.

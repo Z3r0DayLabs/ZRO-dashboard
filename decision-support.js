@@ -1,6 +1,6 @@
 /* Decision v2 contract check. Presentation helper only: it decides whether the digest's
  * decision_support block belongs to this run and is a published v2 policy, and never
- * computes a signal itself. Used by dashboard-v4.js in the browser and in tests. */
+ * computes a signal itself. Used by dashboard-v5.js in the browser and in tests. */
 (function (root) {
   "use strict";
   const SIGNALS = ["BUY", "STRONG_BUY", "SELL", "STRONG_SELL", "HOLD", "BUY_BLOCKED", "REVIEW_REQUIRED", "CONFIRMATION_PENDING", "SIGNAL_UNAVAILABLE"];

@@ -16,7 +16,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var api = window.ZroDashboard;
-    var SECTIONS = ["attention", "now", "dates", "supply", "value", "market", "events", "details"];
+    var SECTIONS = ["attention", "now", "balance", "supply", "value", "market", "dates", "events", "details"];
     var DIGEST = null;
     var DICT = {};
     var enabled = api.LANGUAGES.map(function (l) { return l.code; });
@@ -52,6 +52,7 @@
         document.getElementById("s-" + id).hidden = !parts[id];
       });
       document.querySelectorAll(".sec-info").forEach(function (node) { node.innerHTML = parts[node.id] || ""; });
+      document.getElementById("version").innerHTML = parts.version || "";
     }
 
     // "i" boxes: one open at a time; a click elsewhere or Escape closes them.
