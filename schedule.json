@@ -2,7 +2,7 @@
   "schema": "zro_tracker_schedule_v1",
   "version": "1.0.0",
   "source": ".github/workflows/zro-tracker.yml",
-  "commit": "f7c4534cbebdff07c22f7aa10a3c7f98ffd08786",
+  "commit": "15d82f63a4a103e546e0589bae419bb698eda231",
   "primary_cron": "17 3,7,11,15,19,23 * * *",
   "catchup_cron": "47 3,7,11,15,19,23 * * *",
   "timezone": "UTC",
