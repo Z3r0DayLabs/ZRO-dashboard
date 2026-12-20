@@ -1,126 +1,126 @@
 # ZRO Dashboard
 
-Statický dashboard pre produkčný **ZRO Tracker**. Repo obsahuje iba prezentačnú vrstvu a najnovší publikovaný digest; analytické výpočty, scoring a zber dát vznikajú v zdrojovom repozitári **`Z3r0DayLabs/ZRO_monitoring`**.
+Static dashboard for the production **ZRO Tracker**. This repository holds only the presentation layer and the latest published digest; analytical calculations, scoring and data collection happen in the source repository **`Z3r0DayLabs/ZRO_monitoring`**.
 
-Dashboard je verejne publikovaný cez GitHub Pages z vetvy **`main`** na adrese <https://z3r0daylabs.github.io/ZRO-dashboard/>.
+The dashboard is published through GitHub Pages from the **`main`** branch at <https://z3r0daylabs.github.io/ZRO-dashboard/>.
 
-## Architektúra
+## Architecture
 
-- **Zdroj pravdy:** `Z3r0DayLabs/ZRO_monitoring`
-- **Produkčný vstup:** `analysis_digest.json`
-- **Publikovaný snapshot:** `digest.json`
-- **Stránka:** `index.html` (štruktúra a štýly) + `app.js` (téma, jazyk, jediné načítanie digestu) + `dashboard-v5.js` (vykreslenie) + `decision-support.js` (kontrola, či rozhodovací signál patrí k behu)
-- **Hosting:** GitHub Pages, vetva `main`
-- **Produkčný cyklus:** od 2026-12-20 každé **4 hodiny** cez GitHub Actions `schedule` v `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 a 23:17 UTC); predtým každých 8 hodín cez cron-job.org
-- **Jazyk UI:** angličtina; ďalšie jazyky až po kontrole prekladu (pozri Jazyky)
-- **Vzhľad:** tmavý predvolený, prepínač na svetlý
+- **Source of truth:** `Z3r0DayLabs/ZRO_monitoring`
+- **Production input:** `analysis_digest.json`
+- **Published snapshot:** `digest.json`
+- **Page:** `index.html` (structure and styles) + `app.js` (theme, language, a single digest load) + `dashboard-v5.js` (rendering) + `decision-support.js` (checks that the decision signal belongs to the run)
+- **Hosting:** GitHub Pages, branch `main`
+- **Production cycle:** since 2026-12-20 every **4 hours** through the GitHub Actions `schedule` in `ZRO_monitoring/zro-tracker.yml` (03:17, 07:17, 11:17, 15:17, 19:17 and 23:17 UTC); before that every 8 hours through cron-job.org
+- **UI language:** English; other languages only after their translation is reviewed (see Languages)
+- **Theme:** dark by default, with a switch to light
 
-Po úspešnom `run-tracker` jobe sa `analysis_digest.json` prenesie cez krátkodobý GitHub Actions artifact do samostatného `publish-dashboard` jobu, ktorý ho publikuje do tohto repozitára ako `digest.json`. Web zobrazuje iba hodnoty publikované trackerom; nevytvára vlastný paralelný scoring. Zlyhanie publish jobu neblokuje ďalší analytický `run-tracker`.
+After a successful `run-tracker` job, `analysis_digest.json` is passed through a short-lived GitHub Actions artifact to a separate `publish-dashboard` job, which publishes it to this repository as `digest.json`. The site shows only values published by the tracker; it does not build a parallel scoring of its own. A failed publish job does not block the next analytical `run-tracker`.
 
-Ak zlyhá `run-tracker`, job `publish-dashboard` sa preskočí a dashboard ostáva na poslednom úspešnom digeste, kým neprebehne ďalší úspešný beh. Zmeškané behy sa nedopĺňajú.
+If `run-tracker` fails, the `publish-dashboard` job is skipped and the dashboard stays on the last successful digest until the next successful run. Missed runs are not backfilled.
 
-## Čo dashboard zobrazuje (v5, od 2026-12-20)
+## What the dashboard shows (v5, since 2026-12-20)
 
-v5 má rovnaký obsah ako v4, ale namiesto textu ho ukazuje grafmi; vysvetlenia sú v ikonách „i“. Všetky grafy sú inline SVG alebo CSS, bez knižníc, a každý má textový popis pre čítačky obrazovky.
+v5 has the same content as v4 but shows it as charts instead of text; explanations are in the "i" icons. All charts are inline SVG or CSS, without libraries, and each has a text description for screen readers.
 
-1. **Hlavička:** čerstvosť, číslo a čas behu v časovom pásme čitateľa, počet chýbajúcich vstupov signálu (zoznam v tooltipe) a prepínač Dark | Light. Verzia trackera je v pätičke.
-2. **Needs attention:** iba položky, pri ktorých treba konať. Keď nie je nič, sekcia sa nezobrazí.
-3. **Now:** rozhodovací signál (pásma skóre proti prahom 60, blokátory nákupu ako štítky so zámkom, pruh signálov za 30 dní), cena (štítky 24 h, 7 d, 30 d a plošný graf ZRO/BTC za posledných 12 behov) a unlock (prstenec s podielom na obehu a pás zostávajúcich mesačných tranží).
-4. **Supply vs demand this month:** mesačná bilancia ZRO ako dva pruhy na jednej mierke (pridané a odobraté), čistá zmena a legenda položiek.
-5. **Selling pressure:** burzy (podiel na obehu), odlivy Tier 1 (skladaný pruh podľa cieľa), opakovaní predajcovia (prstenec), veľké peňaženky (tok okolo nuly s pásmom neistoty).
-6. **Demand and value:** ATLAS (denný objem ako pruhy, open interest, obchodníci, trhy, horná hranica spaľovania), rozdelenie ZRO podľa reťazcov (prstencový graf) a LayerZero so Stargate (denné tržby ako pruhy).
-7. **Market:** tri karty: páka (poloha zmeny OI na stupnici ±20 %), spotový tok (podiel kupujúcich a predávajúcich) a režim (úspešnosť za 2, 6 a 24 h ako prstence so značkou 50 %).
-8. **Key dates:** časová os so značkami mesačných tranží a dátumami z bloku `key_dates`; „after“ ako prerušované pásmo. Pod 700 px zoznam. Každý popis odkazuje na zdroj.
-9. **Events:** farebná bodka podľa dopadu, oblasť a „high“ pri vysokom dopade; prvých 7, zvyšok po rozbalení.
-10. **Details (zbalené):** pohyby nad prahom, cena po každom signáli (mediány 7 d a 30 d), odchýlky Tier 1 od baseline, štruktúra držiteľov a zásoba podľa reťazca, zostatky na Zero, Akita.
+1. **Header:** freshness, run number and run time in the reader's time zone, the number of missing signal inputs (listed in a tooltip) and the Dark | Light switch. The tracker version is in the footer.
+2. **Needs attention:** only items that need action. When there is nothing, the section is hidden.
+3. **Now:** the decision signal (score bands against the 60 thresholds, buy blockers as lock badges, a strip of signals over 30 days), price (24 h, 7 d and 30 d badges and an area chart of ZRO/BTC over the last 12 runs) and the unlock (a ring with the share of circulating supply and a strip of the remaining monthly tranches).
+4. **Supply vs demand this month:** the monthly ZRO balance as two bars on one scale (added and removed), the net change and a legend of the items.
+5. **Selling pressure:** exchanges (share of circulating supply), Tier 1 outflows (bar stacked by destination), repeat sellers (ring), large wallets (flow around zero with an uncertainty band).
+6. **Demand and value:** ATLAS (daily volume as bars, open interest, traders, markets, upper bound of the burn), ZRO by chain (ring chart) and LayerZero with Stargate (daily revenue as bars).
+7. **Market:** three cards: leverage (position of the OI change on a ±20 % scale), spot flow (share of buyers and sellers) and regime (hit rate at 2, 6 and 24 h as rings with a 50 % mark).
+8. **Key dates:** a timeline with marks for the monthly tranches and the dates from the `key_dates` block; "after" as a dashed band. Below 700 px a list. Each description links to its source.
+9. **Events:** a coloured dot by impact, the area and "high" for high impact; the first 7, the rest after expanding.
+10. **Details (collapsed):** movements above the threshold, price after each signal (7 d and 30 d medians), Tier 1 deviations from the baseline, holder structure and supply by chain, balances on Zero, Akita.
 
-**Ikona „i“:** každá dlaždica, karta, podsekcia Details a sekcie Key dates a Events majú ikonu „i“. Po kliknutí ukáže, čo karta zobrazuje (Shows), odkiaľ sú dáta (Source), ako často sa obnovujú (Updated) a na čo si dať pozor (Keep in mind). Texty sú v `STRINGS` pod kľúčmi `<karta>_i_what`, `_i_src`, `_i_upd`, `_i_note`, takže sa prekladajú ako ostatný text. Pri zmene zdroja dát v trackeri treba upraviť aj príslušný text. Otvorená je vždy najviac jedna; zatvorí ju klik mimo nej alebo Escape.
+**The "i" icon:** every tile, card, Details subsection and the Key dates and Events sections have an "i" icon. A click shows what the card shows (Shows), where the data comes from (Source), how often it is refreshed (Updated) and what to keep in mind (Keep in mind). The texts live in `STRINGS` under the keys `<card>_i_what`, `_i_src`, `_i_upd`, `_i_note`, so they are translated like the rest of the text. When a data source changes in the tracker, the matching text must be updated too. At most one is open at a time; a click outside it or Escape closes it.
 
-Karta alebo sekcia, ktorej blok v digeste chýba, sa nezobrazí; chýbajúca hodnota v existujúcej karte sa ukáže ako „—“ alebo „not collected yet“, nikdy ako nula. Zero launch téza, šesť dimenzií posterioru, indikátor V1, order booky a dôvera režimu sa od v4 nezobrazujú. Technický pohľad `legacy.html` bol odstránený; všetky údaje ostávajú v surovom `digest.json`.
+A card or section whose block is missing from the digest is not shown; a missing value in an existing card is shown as "—" or "not collected yet", never as zero. The Zero launch thesis, the six posterior dimensions, the V1 indicator, order books and regime confidence are not shown since v4. The technical view `legacy.html` was removed; all data remain in the raw `digest.json`.
 
-## Zdroj pravdy a scoring
+## Source of truth and scoring
 
-Web je **presentation-only** vrstva. Nevypočítava Buy Readiness, Sell Risk, klasifikácie peňaženiek, režim derivátov, stav Tier 1, kontrolu zásoby, režim ceny ani odhady ATLAS či mesačnej bilancie. Autoritatívne hodnoty sa čítajú z `digest.json`. Chýbajúci hlavný v2 signál sa nikdy nenahrádza HOLD.
+The site is a **presentation-only** layer. It does not calculate Buy Readiness, Sell Risk, wallet classifications, the derivatives regime, Tier 1 status, the supply check, the price regime or the ATLAS and monthly balance estimates. Authoritative values are read from `digest.json`. A missing primary v2 signal is never replaced with HOLD.
 
-Prahy 60 v karte signálu (`BUY_THRESHOLD`, `SELL_THRESHOLD` v `dashboard-v5.js`) sú iba popis pravidla v `zro_decision_v2.py`; pri zmene pravidla v trackeri ich treba upraviť.
+The 60 thresholds in the signal card (`BUY_THRESHOLD`, `SELL_THRESHOLD` in `dashboard-v5.js`) only describe the rule in `zro_decision_v2.py`; when the rule changes in the tracker, they must be updated.
 
-## Interpretačné guardraily
+## Interpretation guardrails
 
-- Zmena zostatku peňaženky nie je potvrdený nákup ani predaj.
-- Presun na burzu nie je potvrdený predaj.
-- Neklasifikovaný tok veľkých peňaženiek je pásmo neistoty, nie smer.
-- Odliv Tier 1 s cieľom „Unknown“ nie je predaj.
-- Odhad spaľovania z ATLAS je horná hranica, kým LayerZero nezverejní adresu spaľovania.
-- Čerstvosť dát sa vyhodnocuje podľa `meta.run_time_iso_utc`, nie podľa času načítania stránky.
+- A change in a wallet balance is not a confirmed buy or sale.
+- A transfer to an exchange is not a confirmed sale.
+- Unclassified large-wallet flow is an uncertainty band, not a direction.
+- A Tier 1 outflow with the destination "Unknown" is not a sale.
+- The ATLAS burn estimate is an upper bound until LayerZero publishes the burn address.
+- Data freshness is judged by `meta.run_time_iso_utc`, not by the time the page was loaded.
 
-### Indikátor čerstvosti
+### Freshness indicator
 
-`dashboard-v5.js` obsahuje konštantu `EXPECTED_RUN_INTERVAL_H` s očakávaným odstupom produkčných behov v hodinách (4) a toleranciu `SCHEDULE_TOLERANCE_H` (1 h), lebo GitHub Actions spúšťa plánované behy pri vysokej záťaži neskôr a niektoré môže vynechať. Počítajú sa z nich prahy aj text o intervale v pätičke:
+`dashboard-v5.js` contains the constant `EXPECTED_RUN_INTERVAL_H` with the expected gap between production runs in hours (4) and the tolerance `SCHEDULE_TOLERANCE_H` (1 h), because GitHub Actions starts scheduled runs late under high load and may skip some. Both the thresholds and the interval text in the footer are derived from them:
 
-| Vek posledného behu | Stav | Význam |
+| Age of the last run | State | Meaning |
 |---|---|---|
-| do `EXPECTED_RUN_INTERVAL_H` + tolerancia (5 h) | fresh | posledný plánovaný beh prebehol |
-| do 2 × `EXPECTED_RUN_INTERVAL_H` + tolerancia (9 h) | delayed | jeden beh chýba |
-| viac | stale | chýbajú aspoň dva behy |
+| up to `EXPECTED_RUN_INTERVAL_H` + tolerance (5 h) | fresh | the last scheduled run happened |
+| up to 2 × `EXPECTED_RUN_INTERVAL_H` + tolerance (9 h) | delayed | one run is missing |
+| more | stale | at least two runs are missing |
 
-Pri zmene rozvrhu v `zro-tracker.yml` uprav konštantu a očakávané hodnoty v `tests/test_dashboard_v5.py`.
+When the schedule in `zro-tracker.yml` changes, update the constant and the expected values in `tests/test_dashboard_v5.py`.
 
-## Vzhľad
+## Theme
 
-- Prvá návšteva sa otvorí v tmavom vzhľade bez ohľadu na nastavenie prehliadača.
-- Prepínač **Dark | Light** v hlavičke ukladá voľbu do `localStorage` pod kľúčom `zro-ui-theme`.
-- `app.js` sa načítava v `<head>`, takže uložený vzhľad platí ešte pred prvým vykreslením.
+- The first visit opens in the dark theme regardless of the browser setting.
+- The **Dark | Light** switch in the header stores the choice in `localStorage` under the key `zro-ui-theme`.
+- `app.js` loads in `<head>`, so the stored theme applies before the first render.
 
-## Jazyky
+## Languages
 
-- Prvá návšteva sa otvorí v angličtine bez ohľadu na jazyk prehliadača. Angličtina je vždy kompletná a slúži ako náhrada za každý chýbajúci preklad.
-- Texty sú v tabuľke `STRINGS` v `dashboard-v5.js`; statické nadpisy v `index.html` majú atribút `data-i18n` s kľúčom.
-- Preklady do 14 ďalších jazykov existujú mimo tohto repozitára a čakajú na kontrolu rodeným hovoriacim. Kým nie sú skontrolované, nezverejňujú sa.
-- Pridanie skontrolovaného jazyka:
-  1. ulož preklad ako `i18n/<kód>.json` s rovnakými kľúčmi ako `STRINGS` (chýbajúci kľúč sa zobrazí po anglicky);
-  2. pridaj jazyk do zoznamu `LANGUAGES` v `dashboard-v5.js` (kód, názov v danom jazyku, locale pre čísla a dátumy) v poradí podľa počtu hovoriacich;
-  3. uprav test `test_english_is_the_only_published_language`.
-- Keď je v `LANGUAGES` viac ako jeden jazyk, v hlavičke sa zobrazí výber jazyka. Voľba sa ukladá pod kľúčom `zro-ui-language`; odkaz `?lang=<kód>` otvorí daný jazyk, ak je zverejnený.
-- Adresy, tickery, vlastné názvy a strojové identifikátory sa neprekladajú.
+- The first visit opens in English regardless of the browser language. English is always complete and stands in for every missing translation.
+- The texts are in the `STRINGS` table in `dashboard-v5.js`; static headings in `index.html` carry a `data-i18n` attribute with the key.
+- Translations into 14 more languages exist outside this repository and wait for review by native speakers. Until they are reviewed they are not published.
+- Adding a reviewed language:
+  1. save the translation as `i18n/<code>.json` with the same keys as `STRINGS` (a missing key is shown in English);
+  2. add the language to the `LANGUAGES` list in `dashboard-v5.js` (code, name in that language, locale for numbers and dates) in order of number of speakers;
+  3. update the test `test_english_is_the_only_published_language`.
+- When `LANGUAGES` holds more than one language, a language picker appears in the header. The choice is stored under the key `zro-ui-language`; the link `?lang=<code>` opens that language if it is published.
+- Addresses, tickers, proper names and machine identifiers are not translated.
 
-## Publikovanie digestu
+## Digest publication
 
-Publikovanie vykonáva workflow v `Z3r0DayLabs/ZRO_monitoring` so secretom `ZRO_WEB_PAT`.
+Publication is done by the workflow in `Z3r0DayLabs/ZRO_monitoring` with the secret `ZRO_WEB_PAT`.
 
-Odporúčané minimálne oprávnenia fine-grained PAT:
+Recommended minimal permissions of the fine-grained PAT:
 
 - **Resource owner:** `Z3r0DayLabs`
-- **Repository access:** iba `Z3r0DayLabs/ZRO-dashboard`
+- **Repository access:** only `Z3r0DayLabs/ZRO-dashboard`
 - **Contents:** Read and write
 - **Metadata:** Read-only
 
-Token patrí do GitHub Actions secrets zdrojového tracker repozitára. Token ani iné secrets sa nesmú ukladať do tohto repozitára.
+The token belongs in the GitHub Actions secrets of the source tracker repository. Neither the token nor any other secret may be stored in this repository.
 
-Po produkčnom behu over:
+After a production run, check that:
 
-1. `run-tracker` job skončil úspešne;
-2. `publish-dashboard` job prešiel bez HTTP 403, clone alebo push chyby;
-3. `main` v tomto repozitári obsahuje nový `digest.json` s očakávaným `meta.run_number` a `meta.run_time_iso_utc`.
+1. the `run-tracker` job finished successfully;
+2. the `publish-dashboard` job passed without an HTTP 403, clone or push error;
+3. `main` in this repository contains a new `digest.json` with the expected `meta.run_number` and `meta.run_time_iso_utc`.
 
-## Súbory
+## Files
 
-- `index.html` — stránka, štýly tmavého a svetlého vzhľadu, Content-Security-Policy
-- `app.js` — vzhľad, jazyk, načítanie digestu, obnovenie čerstvosti každú minútu
-- `dashboard-v5.js` — vykreslenie všetkých sekcií z digestu, texty, testovateľné v Node
-- `decision-support.js` — kontrola identity behu a verzie pravidiel rozhodovacieho signálu v2
-- `digest.json` — posledný publikovaný produkčný digest
-- `layerzero_favicon_v1.svg` — lokálny favicon
-- `tests/` — kontraktové testy
-- `CHANGELOG.md` — história významných zmien
+- `index.html` — page, dark and light theme styles, Content-Security-Policy
+- `app.js` — theme, language, digest loading, freshness refresh every minute
+- `dashboard-v5.js` — renders every section from the digest, texts, testable in Node
+- `decision-support.js` — checks the run identity and the rule version of the v2 decision signal
+- `digest.json` — the last published production digest
+- `layerzero_favicon_v1.svg` — local favicon
+- `tests/` — contract tests
+- `CHANGELOG.md` — history of significant changes
 
-## Validácia
+## Validation
 
 ```bash
 python -m unittest discover -s tests
 ```
 
-Testy spúšťajú vykreslenie v Node nad publikovaným digestom aj nad syntetickými digestami. Pri zmene vzhľadu over stránku v prehliadači v tmavom aj svetlom vzhľade pri šírke 1280 a 390 px. Validácia produkčného publishu nie je ukončená iba tým, že tracker beh je zelený; treba potvrdiť aj nový `digest.json` v `ZRO-dashboard/main`.
+The tests run the rendering in Node on the published digest and on synthetic digests. When the look changes, check the page in a browser in both the dark and the light theme at widths of 1280 and 390 px. Validating a production publish does not end with a green tracker run; a new `digest.json` in `ZRO-dashboard/main` must be confirmed too.
 
 ## Hosting
 
-GitHub Pages: **Settings → Pages → Source: `main` (root)**. Statický hosting bez server-side vrstvy.
+GitHub Pages: **Settings → Pages → Source: `main` (root)**. Static hosting without a server-side layer.

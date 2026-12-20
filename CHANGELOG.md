@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 — README in English
+
+- README translated from Slovak to English at the owner's request (all project READMEs in English). Content unchanged; no code or data change.
+
 ## 2026-12-20 — Dashboard v5: charts instead of text
 
 - Built from the v5 sketch the owner approved on 2026-12-20 (feedback: too much text, too few graphics). Same content as v4; text is replaced by charts and the explanations sit in the "i" boxes.
