@@ -1,92 +1,116 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="dark light">
 <title>ZRO Monitor</title>
-<meta name="description" content="ZRO Monitor: Zero L1 launch thesis, decision support and market context from the ZRO Tracker digest.">
+<meta name="description" content="ZRO Monitor: supply, demand and decision support for ZRO from the ZRO Tracker digest.">
 <link rel="icon" type="image/svg+xml" href="./layerzero_favicon_v1.svg">
+<script src="./app.js"></script>
 <style>
-:root{
-  --bg:#f5f6f8;--card:#ffffff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--soft:#f3f4f6;
-  --accent:#0f766e;--accent-soft:#e6f4f2;--good:#15803d;--good-soft:#e8f5ec;--warn:#b45309;--warn-soft:#fdf3e6;--bad:#b91c1c;--bad-soft:#fdecec;--info:#1d4ed8;--info-soft:#e8effd;
-  --radius:14px;--shadow:0 1px 2px rgba(17,24,39,.05),0 4px 16px rgba(17,24,39,.04);
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+:root,[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d1117;--card:#161b22;--ink:#e6edf3;--ink2:#c9d1d9;--muted:#9ba5b0;--line:#2d333b;--soft:#22272e;
+  --accent:#3fb6a8;--link:#5fd3c4;--good:#7ee2a0;--good-bar:#46b36a;--good-soft:#12301d;--warn:#f0b955;--warn-bar:#d49a3a;--warn-soft:#33240c;
+  --bad:#f47067;--bad-soft:#3a1d1b;--info:#6e7681;--band-ready:#2f7d73;--band-risk:#9a5f3a;--btn-on:#e6edf3;--btn-on-ink:#0d1117;
+  --shadow:none;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0f1216;--card:#171b21;--ink:#e5e7eb;--muted:#9ca3af;--line:#262c35;--soft:#1e232b;
-  --accent:#2dd4bf;--accent-soft:#11302d;--good:#4ade80;--good-soft:#13291b;--warn:#fbbf24;--warn-soft:#2e2412;--bad:#f87171;--bad-soft:#341818;--info:#93c5fd;--info-soft:#16223a;
-  --shadow:none;}}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f5f6f8;--card:#ffffff;--ink:#111827;--ink2:#374151;--muted:#4b5563;--line:#e5e7eb;--soft:#f0f1f3;
+  --accent:#0f766e;--link:#0f766e;--good:#15803d;--good-bar:#15803d;--good-soft:#e8f5ec;--warn:#92400e;--warn-bar:#b45309;--warn-soft:#fdf3e6;
+  --bad:#b91c1c;--bad-soft:#fdecec;--info:#6b7280;--band-ready:#99d5cc;--band-risk:#f3c6a5;--btn-on:#0f766e;--btn-on-ink:#ffffff;
+  --shadow:0 1px 2px rgba(17,24,39,.05),0 4px 16px rgba(17,24,39,.04);
+}
+:root{--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-a{color:var(--accent)}
+a{color:var(--link)}
 .wrap{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;margin-bottom:6px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:28px;height:28px}
 .brand h1{font-size:19px;margin:0;letter-spacing:-.01em}
 .brand small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
-.lang button{border:0;background:transparent;color:var(--muted);font:600 12.5px system-ui;padding:6px 12px;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.controls{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 12.5px system-ui,sans-serif;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn-on);color:var(--btn-on-ink)}
+.seg button:focus-visible,.lang-select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lang-select{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 12.5px system-ui,sans-serif;padding:6px 10px}
 .status{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
 .chip{display:inline-block;font-size:12px;line-height:1.2;padding:5px 9px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
 .chip.good{background:var(--good-soft);color:var(--good);border-color:transparent}
-.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent;white-space:normal}
 .chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:28px 0 10px;font-weight:700}
+section[hidden]{display:none}
 .tiles{display:grid;gap:12px;grid-template-columns:1fr}
 @media (min-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}}
-.tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;border:1px solid var(--line);border-top:4px solid var(--line)}
-.tile.tone-good{border-top-color:var(--good)}.tile.tone-bad{border-top-color:var(--bad)}.tile.tone-warn{border-top-color:var(--warn)}.tile.tone-accent{border-top-color:var(--accent)}.tile.tone-neutral{border-top-color:var(--info)}.tile.tone-muted{border-top-color:var(--muted)}
+.tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;border:1px solid var(--line);border-top:4px solid var(--line);min-width:0}
+.tile.tone-good{border-top-color:var(--good-bar)}.tile.tone-bad{border-top-color:var(--bad)}.tile.tone-warn{border-top-color:var(--warn-bar)}.tile.tone-neutral{border-top-color:var(--info)}.tile.tone-muted{border-top-color:var(--muted)}
 .tile-k{font-size:12.5px;color:var(--muted);font-weight:600}
-.tile-v{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:30px;font-weight:750;letter-spacing:-.02em;margin:4px 0 8px;line-height:1.15}
+.tile-v{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:30px;font-weight:750;letter-spacing:-.02em;margin:4px 0 8px;line-height:1.15;font-variant-numeric:tabular-nums}
 .tile.tone-good .tile-v{color:var(--good)}.tile.tone-bad .tile-v{color:var(--bad)}.tile.tone-warn .tile-v{color:var(--warn)}.tile.tone-muted .tile-v{color:var(--muted)}
 .tile p{margin:6px 0 0}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
 @media (min-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.card.wide{grid-column:1/-1}}
-@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1040px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+.grid.dense{grid-auto-flow:row dense}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;border:1px solid var(--line);min-width:0}
 .card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
 .card h3{font-size:15px;margin:0;line-height:1.3}
 .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--soft);font-size:14px}
-.row:first-of-type{border-top:0}
 .row .k{color:var(--muted)}
 .row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted);font-weight:400}
 .warn-text{color:var(--warn);font-size:14px}
 .big{font-size:24px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mid{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.sub{font-size:13px;margin:2px 0 6px}
+.strong{font-weight:600}.small{font-size:12.5px}.nowrap{white-space:nowrap}.mono{font-family:var(--mono);font-size:12px}
 .note{color:var(--muted);font-size:12.5px;margin:10px 0 0;line-height:1.45}
 .attention{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .attention li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:10px 12px;font-size:14.5px}
-.attention li.warn{border-left-color:var(--warn)}.attention li.bad{border-left-color:var(--bad)}.attention li.good{border-left-color:var(--good)}.attention li.info{border-left-color:var(--info)}
-.calm{color:var(--muted);margin:0}
+.attention li.warn{border-left-color:var(--warn-bar)}.attention li.bad{border-left-color:var(--bad)}
+.scores{display:grid;gap:10px;margin:10px 0 4px}
+.score-h{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.score-h span:last-child{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.score-t{position:relative;height:8px;background:var(--soft);border-radius:999px}
+.score-t i{position:absolute;top:0;bottom:0;border-radius:999px}
+.score-t.ready i{background:var(--band-ready)}.score-t.risk i{background:var(--band-risk)}
+.score-t b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.stack{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--soft);margin:6px 0 10px}
+.stack i{display:block;height:100%}
+.stack i.bad{background:var(--bad)}.stack i.warn{background:var(--warn-bar)}.stack i.plain{background:var(--info)}
+.stack i+i{border-left:2px solid var(--card)}
+.tbl-wrap{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}
-.tbl td{padding:7px 6px 7px 0;border-bottom:1px solid var(--soft);vertical-align:top;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 8px 7px 0;border-bottom:1px solid var(--soft);vertical-align:top;font-variant-numeric:tabular-nums}
+.tbl .num{text-align:right;white-space:nowrap}
+.tbl tr.total td{font-weight:700;border-bottom:0;border-top:1px solid var(--line)}
+.cols{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:760px){.cols{grid-template-columns:repeat(3,1fr)}.cols .col+.col{border-left:1px solid var(--soft);padding-left:14px}}
+.col-k{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.col p{margin:2px 0 0}
 .list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
-.list li.good::before{content:"▲ ";color:var(--good)}.list li.bad::before{content:"▼ ";color:var(--bad)}
 .list.compact{gap:2px;font-size:13.5px}
 .list.compact li{display:flex;justify-content:space-between;gap:8px}
-.drivers{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14px}
-.drivers .dir{display:inline-block;width:1.4em}
 .spark{width:120px;height:32px;flex:none}
 .spark path{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .spark.good path{stroke:var(--good)}.spark.bad path{stroke:var(--bad)}
-.card .spark{display:block;width:100%;height:36px;margin:6px 0}
-.bars{display:grid;gap:7px}
+.bars{display:grid;gap:7px;margin:4px 0 10px}
 .bar{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;gap:10px;align-items:center;font-size:13.5px}
 .bar-t{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}
 .bar-t i{display:block;height:100%;background:var(--accent);border-radius:999px}
-.bar-v{font-variant-numeric:tabular-nums;font-weight:600;min-width:52px;text-align:right}
+.bar .num{font-variant-numeric:tabular-nums;font-weight:600;min-width:52px;text-align:right}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px}
 details[open]{padding-bottom:12px}
 summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14.5px}
-.card details{border:0;padding:0;background:transparent;margin:0}
-.pre{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin:4px 0 0}
-.mono-s{font-family:var(--mono);font-size:12px}
-.nowrap{white-space:nowrap}
 .err{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:12px 14px;margin:12px 0}
 footer{margin-top:32px;color:var(--muted);font-size:12.5px;display:grid;gap:6px}
 </style>
@@ -94,66 +118,32 @@ footer{margin-top:32px;color:var(--muted);font-size:12.5px;display:grid;gap:6px}
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><img src="./layerzero_favicon_v1.svg" alt=""><h1>ZRO Monitor<small data-sk="Zero L1 téza · rozhodovanie · trh" data-en="Zero L1 thesis · decisions · market">Zero L1 téza · rozhodovanie · trh</small></h1></div>
-    <div class="lang" role="group" aria-label="Jazyk / Language"><button type="button" data-lang="sk" aria-pressed="true">SK</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <div class="brand"><img src="./layerzero_favicon_v1.svg" alt=""><h1>ZRO Monitor<small data-i18n="app_sub">Supply · demand · decision</small></h1></div>
+    <div class="controls">
+      <select class="lang-select" id="lang" aria-label="Language" data-i18n-label="lang_label" hidden></select>
+      <div class="seg" role="group" aria-label="Theme" data-i18n-label="theme_label" id="theme">
+        <button type="button" data-theme-choice="dark" aria-pressed="true" data-i18n="theme_dark">Dark</button><button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme_light">Light</button>
+      </div>
+    </div>
   </div>
   <div class="status" id="status"></div>
   <div id="err"></div>
 
-  <section aria-labelledby="h-overview"><h2 id="h-overview" data-sk="Prehľad" data-en="Overview">Prehľad</h2><div class="tiles" id="overview"></div></section>
-  <section aria-labelledby="h-attention"><h2 id="h-attention" data-sk="Čo vyžaduje pozornosť" data-en="Needs attention">Čo vyžaduje pozornosť</h2><div id="attention"></div></section>
-  <section aria-labelledby="h-thesis"><h2 id="h-thesis" data-sk="Zero launch téza" data-en="Zero launch thesis">Zero launch téza</h2><div class="grid" id="thesis"></div></section>
-  <section aria-labelledby="h-market"><h2 id="h-market" data-sk="Trh · kontext, nemení tézu" data-en="Market · context, does not move the thesis">Trh · kontext, nemení tézu</h2><div class="grid" id="market"></div></section>
-  <section aria-labelledby="h-network"><h2 id="h-network" data-sk="Sieť a hodnota pre ZRO" data-en="Network and value for ZRO">Sieť a hodnota pre ZRO</h2><div class="grid" id="network"></div></section>
-  <section aria-labelledby="h-details"><h2 id="h-details" data-sk="Podrobnosti" data-en="Details">Podrobnosti</h2><div id="details"></div></section>
+  <section id="s-attention" aria-labelledby="h-attention" hidden><h2 id="h-attention" data-i18n="sec_attention">Needs attention</h2><div id="attention"></div></section>
+  <section id="s-now" aria-labelledby="h-now"><h2 id="h-now" data-i18n="sec_now">Now</h2><div class="tiles" id="now"></div></section>
+  <section id="s-dates" aria-labelledby="h-dates" hidden><h2 id="h-dates" data-i18n="sec_dates">Key dates</h2><div id="dates"></div></section>
+  <section id="s-supply" aria-labelledby="h-supply" hidden><h2 id="h-supply" data-i18n="sec_supply">Supply and selling pressure</h2><div class="grid three dense" id="supply"></div></section>
+  <section id="s-value" aria-labelledby="h-value" hidden><h2 id="h-value" data-i18n="sec_value">Demand and value for ZRO</h2><div class="grid three" id="value"></div></section>
+  <section id="s-market" aria-labelledby="h-market" hidden><h2 id="h-market" data-i18n="sec_market">Market · context without proven predictive value</h2><div id="market"></div></section>
+  <section id="s-events" aria-labelledby="h-events" hidden><h2 id="h-events" data-i18n="sec_events">Events, last 7 days</h2><div id="events"></div></section>
+  <section id="s-details" aria-labelledby="h-details" hidden><h2 id="h-details" data-i18n="sec_details">Details</h2><div id="details"></div></section>
 
   <footer>
-    <div data-sk="Dáta: digest.json zo ZRO Trackera, aktualizácia približne raz za 8 h. Nie je to finančné poradenstvo." data-en="Data: digest.json from the ZRO Tracker, updated about every 8 h. Not financial advice.">Dáta: digest.json zo ZRO Trackera, aktualizácia približne raz za 8 h. Nie je to finančné poradenstvo.</div>
-    <div><a href="./legacy.html" data-sk="Technický pohľad so všetkými kartami" data-en="Technical view with every card">Technický pohľad so všetkými kartami</a> · <a href="./digest.json" data-sk="Surový digest.json" data-en="Raw digest.json">Surový digest.json</a></div>
+    <div data-i18n="foot_data">Data: digest.json from the ZRO Tracker, updated about every 8 h. Not financial advice.</div>
+    <div><a href="./digest.json" data-i18n="foot_raw">Raw digest.json</a></div>
   </footer>
 </div>
 <script src="./decision-support.js"></script>
-<script src="./dashboard-v3.js"></script>
-<script>
-(function () {
-  "use strict";
-  var DIGEST = null;
-  var ids = ["status", "overview", "attention", "thesis", "market", "network", "details"];
-  function savedLanguage() { try { return localStorage.getItem("zro-ui-language") === "en" ? "en" : "sk"; } catch (_) { return "sk"; } }
-  var lang = savedLanguage();
-  function applyStatic() {
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-sk]").forEach(function (node) {
-      var text = node.getAttribute("data-" + lang);
-      if (node.firstChild && node.firstChild.nodeType === 3 && node.children.length) node.firstChild.nodeValue = text;
-      else node.textContent = text;
-    });
-    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
-  }
-  function draw() {
-    applyStatic();
-    if (!DIGEST) return;
-    var parts = window.ZroDashboard.render(DIGEST, lang);
-    ids.forEach(function (id) { document.getElementById(id).innerHTML = parts[id]; });
-  }
-  document.querySelectorAll(".lang button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      lang = b.getAttribute("data-lang") === "en" ? "en" : "sk";
-      try { localStorage.setItem("zro-ui-language", lang); } catch (_) {}
-      draw();
-    });
-  });
-  applyStatic();
-  fetch("./digest.json", { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (d) { DIGEST = d; draw(); })
-    .catch(function (e) {
-      var box = document.getElementById("err");
-      box.className = "err";
-      box.textContent = (lang === "en" ? "Unable to load digest.json (" : "Nepodarilo sa načítať digest.json (") + e.message + ").";
-    });
-  setInterval(function () { if (DIGEST) document.getElementById("status").innerHTML = window.ZroDashboard.render(DIGEST, lang).status; }, 60000);
-})();
-</script>
+<script src="./dashboard-v4.js"></script>
 </body>
 </html>

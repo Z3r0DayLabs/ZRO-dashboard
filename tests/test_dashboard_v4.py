@@ -1,0 +1,307 @@
+"""Contract tests for the v4 dashboard (index.html + app.js + dashboard-v4.js).
+
+The page is presentation only: every value comes from digest.json. These tests run the
+render function in Node against the published digest and against small synthetic digests.
+"""
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
+APP = (ROOT / "app.js").read_text(encoding="utf-8")
+SCRIPT = (ROOT / "dashboard-v4.js").read_text(encoding="utf-8")
+FAVICON_PATH = ROOT / "layerzero_favicon_v1.svg"
+NODE = shutil.which("node")
+
+RUNNER = r"""
+const api = require(process.argv[1] + '/dashboard-v4.js');
+let input = '';
+process.stdin.on('data', c => input += c);
+process.stdin.on('end', () => {
+  const job = JSON.parse(input);
+  const out = {
+    parts: api.render(job.digest, job.lang || 'en', job.now),
+    attention: api.attentionItems(job.digest, job.now, 'en'),
+    freshness: job.ages.map(h => api.freshness(new Date(job.now - h * 3.6e6).toISOString(), job.now, 'en').tone),
+    future: api.freshness(new Date(job.now + 3.6e6).toISOString(), job.now, 'en').tone,
+    blank: api.freshness('', job.now, 'en').tone,
+    constants: [api.EXPECTED_RUN_INTERVAL_H, api.FRESH_MAX_AGE_H, api.DELAYED_MAX_AGE_H, api.BUY_THRESHOLD, api.SELL_THRESHOLD],
+    languages: api.LANGUAGES.map(l => l.code),
+    stringKeys: Object.keys(api.STRINGS),
+    staticText: api.staticText('en'),
+  };
+  process.stdout.write(JSON.stringify(out));
+});
+"""
+
+NOW = 1797757200000  # 2026-12-20T09:00:00Z
+
+
+def run(digest, ages=(0.1,), lang="en"):
+    result = subprocess.run([NODE, "-e", RUNNER, str(ROOT)], input=json.dumps({"digest": digest, "now": NOW, "ages": list(ages), "lang": lang}),
+                            text=True, capture_output=True, check=False)
+    if result.returncode != 0:
+        raise AssertionError(result.stderr)
+    return json.loads(result.stdout)
+
+
+def html(out):
+    return "".join(out["parts"].values())
+
+
+def meta(run_time="2026-12-20T07:01:31Z"):
+    return {"run_id": "github-actions:1", "run_number": 1570, "run_time_iso_utc": run_time, "tracker_version": "2.19.0",
+            "wallets_ok": 975, "wallets_total": 975, "github_workflow_run_attempt": 1}
+
+
+def decision(signal="REVIEW_REQUIRED", **extra):
+    value = {"schema_version": 2, "policy_id": "zro_decision_v2_20261219_whale_evidence_interval", "status": "active", "signal": signal,
+             "market_signal": "HOLD", "raw_candidate_signal": signal, "run_id": "github-actions:1", "run_attempt": 1,
+             "captured_at_iso_utc": "2026-12-20T07:01:31Z", "guardrails": {"buy_blockers": []}, "data_gaps": []}
+    value.update(extra)
+    return value
+
+
+LEAKS = ("undefined", "NaN", "[object", "null", "Infinity")
+
+
+@unittest.skipIf(NODE is None, "node is not installed")
+class PublishedDigestTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.digest = json.loads((ROOT / "digest.json").read_text(encoding="utf-8"))
+        cls.out = run(cls.digest)
+
+    def test_every_section_renders_without_leaks(self):
+        text = html(self.out)
+        for leak in LEAKS:
+            self.assertNotIn(leak, text)
+        self.assertIsNone(re.search(r"\{[a-z_0-9]+\}", text), "unfilled placeholder")
+        for part in ("status", "now", "supply", "value", "market", "details"):
+            self.assertTrue(self.out["parts"][part], part)
+
+    def test_retired_content_is_gone(self):
+        text = html(self.out)
+        for retired in ("Zero launch", "posterior", "confidence", "Legacy", "order book"):
+            self.assertNotIn(retired, text)
+
+    def test_every_text_key_used_exists_in_english(self):
+        used = set(re.findall(r'\bt\("([a-z0-9_]+)"[,)]', SCRIPT))
+        used |= {k for k in re.findall(r'data-i18n(?:-label)?="([a-z0-9_]+)"', INDEX)}
+        missing = sorted(k for k in used if k not in self.out["stringKeys"])
+        self.assertEqual(missing, [])
+
+
+@unittest.skipIf(NODE is None, "node is not installed")
+class BehaviourTests(unittest.TestCase):
+    def test_freshness_follows_the_eight_hour_cycle(self):
+        out = run({"meta": meta()}, ages=(0.1, 7.9, 8.4, 8.6, 16.4, 16.6, 27.2))
+        self.assertEqual(out["constants"][:3], [8, 8.5, 16.5])
+        self.assertEqual(out["freshness"], ["good", "good", "good", "warn", "warn", "bad", "bad"])
+        self.assertEqual([out["future"], out["blank"]], ["warn", "warn"])
+
+    def test_english_is_the_only_published_language(self):
+        out = run({"meta": meta()})
+        self.assertEqual(out["languages"], ["en"])
+        self.assertFalse((ROOT / "i18n").exists(), "translations stay unpublished until a native speaker reviews them")
+
+    def test_footer_uses_the_interval_constant(self):
+        out = run({"meta": meta()})
+        self.assertIn("about every 8\u00a0h", out["staticText"]["foot_data"])
+
+    def test_active_signal_shows_score_bands_thresholds_and_blockers(self):
+        d = {"meta": meta(), "unlock_calendar": {"status": "scheduled", "hours_to": -5, "zro": 23.63e6, "occurred": True, "days_to": 0},
+             "decision_support": decision("REVIEW_REQUIRED", guardrails={"buy_blockers": ["TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW", "NEAR_TERM_KNOWN_AMOUNT_UNLOCK"]},
+                                          scores={"trend_readiness": {"lower": 30.2, "upper": 45.2}, "dip_readiness": {"score": 12.0},
+                                                  "market_sell_risk": {"lower": 28.0, "upper": 43.0}})}
+        now = run(d)["parts"]["now"]
+        self.assertIn("Review required", now)
+        self.assertIn("30.2–45.2", now)
+        self.assertIn("threshold 60", now)
+        self.assertIn("reduce from 60", now)
+        self.assertIn("unresolved Tier 1 outflows", now)
+        self.assertIn("unlock 5\u00a0h ago", now)
+        self.assertNotIn("TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW", now)
+
+    def test_unavailable_signal_explains_missing_inputs(self):
+        d = {"meta": meta(), "decision_support": decision("SIGNAL_UNAVAILABLE", status="partial", data_gaps=["CEX_OVERHANG_UNAVAILABLE"])}
+        out = run(d)
+        self.assertIn("24-hour exchange balance comparison is missing", out["parts"]["now"])
+        self.assertIn("missing: the 24-hour exchange balance comparison is missing", out["parts"]["status"])
+
+    def test_signal_of_another_run_is_not_shown(self):
+        d = {"meta": meta(), "decision_support": decision("BUY", run_id="github-actions:0")}
+        out = run(d)
+        self.assertIn("Unavailable", out["parts"]["now"])
+        self.assertNotIn(">Buy<", out["parts"]["now"])
+        self.assertIn("does not belong to this run", out["parts"]["attention"])
+
+    def test_signal_history_and_outcomes(self):
+        d = {"meta": meta(), "decision_support": decision(),
+             "signal_history": {"status": "active", "window_days": 30, "counts": {"REVIEW_REQUIRED": 21, "HOLD": 40, "SELL": 0},
+                                "outcomes": {"HOLD": {"d7": {"n": 30, "median_pct": 1.24}, "d30": {"n": 0, "median_pct": None}},
+                                             "REVIEW_REQUIRED": {"d7": {"n": 0}, "d30": {"n": 0}}}}}
+        now = run(d)["parts"]["now"]
+        self.assertIn("Last 30\u00a0days: 40 × hold · 21 × review", now)
+        self.assertNotIn("× reduce", now)
+        self.assertIn("hold +1.2% / — (n\u00a030/0)", now)
+
+    def test_attention_lists_only_actionable_items(self):
+        calm = run({"meta": meta(), "decision_support": decision()})
+        self.assertEqual(calm["attention"], [])
+        self.assertEqual(calm["parts"]["attention"], "")
+        d = {"meta": meta("2026-12-19T15:01:00Z"), "cross_chain_supply": {"supply_invariant_status": "discrepancy"},
+             "unlock_calendar": {"status": "schedule_unavailable", "reason": "schedule_review_overdue", "review_status": "overdue"}}
+        texts = [i["text"] for i in run(d)["attention"]]
+        self.assertEqual(len(texts), 3)
+        self.assertIn("Data is not current", texts[0])
+        self.assertIn("does not reconcile", texts[1])
+        self.assertIn("review overdue", texts[2])
+
+    def test_missing_sections_render_as_missing_not_zero(self):
+        out = run({"meta": meta()})
+        text = html(out)
+        for leak in LEAKS:
+            self.assertNotIn(leak, text)
+        self.assertNotIn("$0.0000", out["parts"]["now"])
+        self.assertIn("not collected yet", out["parts"]["now"])
+        for part in ("dates", "events"):
+            self.assertEqual(out["parts"][part], "")
+        self.assertNotIn("data-card=\"cex\"", text)
+        self.assertNotIn("data-card=\"atlas\"", text)
+        self.assertNotIn("data-card=\"balance\"", text)
+
+    def test_unlock_tile(self):
+        d = {"meta": meta(), "price": {"circulating_supply": 655.09e6},
+             "unlock_calendar": {"status": "scheduled", "date": "2027-01-20", "unlock_at_iso_utc": "2027-01-20T02:31:00Z", "days_to": 31, "hours_to": 737.5,
+                                 "occurred": False, "zro": 23.63e6, "zro_low": 23.28e6, "zro_high": 25.71e6, "remaining_scheduled_events": 6,
+                                 "schedule_last_event_iso_utc": "2027-06-20T02:31:00Z", "schedule_last_reviewed_iso_utc": "2026-12-19T10:00:00Z",
+                                 "unscheduled_supply": [{"id": "foundation_locked_until_zero_mainnet", "zro": 183e6},
+                                                        {"id": "zero_genesis_staking_release", "zro": None, "release_at_iso_utc": "2027-03-31T00:00:00Z"}]}}
+        now = run(d)["parts"]["now"]
+        self.assertIn("Next unlock", now)
+        self.assertIn("23.63M\u00a0ZRO", now)
+        self.assertIn("3.6% of circulating supply", now)
+        self.assertIn("Sources differ: 23.28M to 25.71M\u00a0ZRO", now)
+        self.assertIn("monthly until Jun 20, 2027 (6 incl. this one)", now)
+        self.assertIn("Mar 31, 2027", now)
+        self.assertIn("183M\u00a0ZRO, release terms unknown", now)
+
+    def test_tier1_outflows_by_destination(self):
+        d = {"meta": meta(), "tier1_flow": {"status": "active", "summary": {"windows": {
+            "7d": {"outflow_zro": 1000.0, "items": 3, "by_class_zro": {"cex": 100.0, "tier1_internal": 300.0, "bridge_out": 0.0, "custody": 0.0, "unresolved": 600.0}},
+            "30d": {"outflow_zro": 5000.0, "items": 9, "by_class_zro": {}}}}}}
+        supply = run(d)["parts"]["supply"]
+        self.assertIn("Exchange", supply)
+        self.assertIn("60%", supply)
+        self.assertIn("“Unknown” is not a sale", supply)
+        self.assertIn("Last 30\u00a0days: 5K\u00a0ZRO in 9 transfers.", supply)
+        down = run({"meta": meta(), "tier1_flow": {"status": "error", "error_code": "TIER1_FLOW_LEDGER_UNAVAILABLE"}})["parts"]["supply"]
+        self.assertIn("unavailable in this run (tier1 flow ledger unavailable)", down)
+
+    def test_new_tracker_blocks_render_when_published(self):
+        d = {"meta": meta(), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
+             "cex_aggregate": {"total_zro": 49.9e6, "pct_circulating": 7.62, "tracked_hot_wallets": 65, "net_flow_run": -2133.6,
+                               "trend": {"d7": {"status": "available", "delta_zro": 1.2e6}, "d30": {"status": "collecting"}}},
+             "atlas": {"status": "active", "source": "atlas_rpc", "source_label": "ATLAS API", "as_of_iso_utc": "2026-12-20T07:00:00Z",
+                       "volume_usd": {"d1": 2.1e6, "d7": 15.4e6, "d30": 73.7e6}, "volume_change_7d_vs_prev_pct": -8.0,
+                       "open_interest_usd": 4.4e6, "traders_24h": 812, "markets": 41, "burn_estimate_30d": {"zro_low": 16000, "zro_high": 36000}},
+             "zro_monthly_balance": {"status": "active", "month": "2026-12", "items": [
+                 {"id": "unlock", "effect": "increase", "zro": 23.63e6, "basis": "unlock calendar"},
+                 {"id": "stargate_buyback", "effect": "decrease", "zro": 153785.0, "basis": "month to date"},
+                 {"id": "interop_burn", "effect": "decrease", "zro": None}], "net": {"zro": 23.47e6, "offset_pct": 0.7}},
+             "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
+             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["COMPETITIVE_LOSS"], "sentiment": "NEGATIVE", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
+        out = run(d)
+        now, supply, value = out["parts"]["now"], out["parts"]["supply"], out["parts"]["value"]
+        self.assertIn("+4.2%", now)
+        self.assertIn("−12.5%", now)
+        self.assertIn("+1.2M\u00a0ZRO", supply)
+        self.assertIn("collecting history", supply)
+        self.assertIn("$73.7M", value)
+        self.assertIn("16K–36K\u00a0ZRO", value)
+        self.assertIn("Monthly ZRO balance, December 2026 (estimate)", value)
+        self.assertIn("no data source yet", value)
+        self.assertIn("offset about 0.7% of new supply", value)
+        self.assertIn("After Mar 31, 2027", out["parts"]["dates"])
+        self.assertIn('href="https://thedefiant.io/x"', out["parts"]["dates"])
+        self.assertIn("Competition", out["parts"]["events"])
+        self.assertIn("high · negative", out["parts"]["events"])
+
+    def test_market_card_shows_hit_rate_not_confidence(self):
+        d = {"meta": meta(), "market_interpretation": {"price_regime": {"status": "active", "regime": "SPOT_ACCUMULATION", "confidence_pct": 82}},
+             "market_regime_evaluation": {"aggregates": {"by_horizon": {"24h": {"continuation_rate_pct": 37.5, "eligible_outcomes": 269}}}},
+             "price_intelligence": {"derivatives_composite": {"status": "active", "oi_change_24h_pct": 25.0, "open_interest_usd_total": 11.2e6}}}
+        market = run(d)["parts"]["market"]
+        self.assertIn("Spot accumulation", market)
+        self.assertIn("38% of cases (n\u00a0=\u00a0269)", market)
+        self.assertNotIn("82", market)
+        self.assertIn('class="mid warn"', market)
+
+    def test_untrusted_strings_are_escaped(self):
+        hostile = '<img src=x onerror=alert(1)>'
+        d = {"meta": meta(), "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
+             "alerts_detail": [{"severity": "LOW", "label": hostile, "direction": "IN", "zro": 5}],
+             "key_dates": {"items": [{"date": "2027-01-01", "title": hostile, "source": hostile, "source_url": "javascript:alert(1)"}]},
+             "intelligence_events": {"items": [{"event_date": "2026-12-18", "title": hostile, "types": [hostile], "primary_source": "javascript:alert(1)"}]},
+             "zro_monthly_balance": {"status": "active", "month": "2026-12", "items": [{"id": hostile, "label": hostile, "basis": hostile, "zro": 1}]}}
+        text = html(run(d))
+        self.assertNotIn("<img", text)
+        self.assertIn("&lt;img", text)
+        self.assertNotIn('href="javascript:', text)
+
+
+class PageTests(unittest.TestCase):
+    def test_english_and_dark_are_the_defaults(self):
+        self.assertIn('<html lang="en" data-theme="dark">', INDEX)
+        self.assertIn('return value === "light" ? "light" : "dark";', APP)
+        self.assertIn('var lang = enabled.indexOf(asked) >= 0 ? asked : "en";', APP)
+        self.assertNotIn("prefers-color-scheme", INDEX + APP)
+        self.assertNotIn("navigator.language", APP)
+
+    def test_theme_toggle_is_persisted_and_accessible(self):
+        self.assertIn('data-theme-choice="dark" aria-pressed="true"', INDEX)
+        self.assertIn('data-theme-choice="light" aria-pressed="false"', INDEX)
+        self.assertIn('"zro-ui-theme"', APP)
+        self.assertIn('[data-theme="light"]{', INDEX)
+
+    def test_single_digest_fetch_and_scripts(self):
+        self.assertEqual((INDEX + APP + SCRIPT).count('fetch("./digest.json"'), 1)
+        for src in ("./app.js", "./decision-support.js", "./dashboard-v4.js"):
+            self.assertIn('<script src="' + src + '"></script>', INDEX)
+        self.assertNotIn("<script>", INDEX, "inline scripts would need script-src 'unsafe-inline'")
+        self.assertIn("script-src 'self'", INDEX)
+        self.assertNotIn("legacy.html", INDEX)
+        self.assertFalse((ROOT / "legacy.html").exists())
+
+    def test_static_headings_have_keys(self):
+        for key in ("sec_now", "sec_supply", "sec_value", "sec_market", "sec_details", "foot_data", "foot_raw"):
+            self.assertIn('data-i18n="' + key + '"', INDEX)
+
+    def test_official_layerzero_favicon_is_local_and_safe(self):
+        favicon = FAVICON_PATH.read_text(encoding="utf-8")
+        self.assertIn('<link rel="icon" type="image/svg+xml" href="./layerzero_favicon_v1.svg">', INDEX)
+        self.assertIn('<title id="title">LayerZero</title>', favicon)
+        self.assertNotIn("<script", favicon.lower())
+        self.assertNotIn("javascript:", favicon.lower())
+        self.assertNotIn("href=", favicon.lower())
+
+    @unittest.skipIf(NODE is None, "node is not installed")
+    def test_javascript_syntax(self):
+        for name in ("app.js", "dashboard-v4.js", "decision-support.js"):
+            r = subprocess.run([NODE, "--check", str(ROOT / name)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, name + ": " + r.stderr)
+
+    def test_script_states_presentation_only_and_constants(self):
+        self.assertIn("const EXPECTED_RUN_INTERVAL_H = 8;", SCRIPT)
+        self.assertIn("presentation only", SCRIPT)
+        self.assertIn("const BUY_THRESHOLD = 60;", SCRIPT)
+        self.assertIn("const SELL_THRESHOLD = 60;", SCRIPT)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-20 — Dashboard v4
+
+- New page built from the approved v4 proposal: `index.html` + `app.js` + `dashboard-v4.js`. Order: status line, items that need action, Now (decision signal, next unlock, price), key dates, supply and selling pressure, demand and value for ZRO, one market context card, events, collapsed details.
+- English is the default and the only published language. Translations into 14 more languages wait for native-speaker review and are not in this repository; `LANGUAGES` and `i18n/<code>.json` add a reviewed language without code changes elsewhere. A first visit opens in English whatever the browser language.
+- Dark theme by default with a Dark/Light toggle stored under `zro-ui-theme`; the stored theme applies before the first paint. The page no longer follows `prefers-color-scheme`.
+- Decision tile: score intervals drawn against the policy thresholds (60), buy blockers in words, signal counts and price outcomes over 30 days when the tracker publishes `signal_history`.
+- Shown for the first time: Tier 1 outflows by destination (`tier1_flow`), ZRO on Zero with its 24 h change and staking lock date, Zero Tier 1 and exchange balances (`zero_native_balances`, partial), unscheduled supply (Foundation 183M, staking release).
+- Ready for tracker v2.19.0 blocks, shown only when present: `atlas`, `zro_monthly_balance`, `signal_history`, `intelligence_events`, `key_dates`, `price.zro_change_7d_pct` / `zro_change_30d_pct`, `cex_aggregate.trend`, `cross_chain_supply.zero_native_trend`.
+- Removed: Zero launch thesis and posterior dimensions, regime confidence, V1 indicator, order books, reading guide, and the technical view `legacy.html` with `market-intelligence.js` and `market-intelligence-ui-v1.js`. `dashboard-v3.js` replaced by `dashboard-v4.js`. `decision-support.js` keeps only the run and policy check.
+- Timestamps in the reader's time zone with the zone named; numbers in compact form.
+- Content-Security-Policy: scripts only from this site, no inline scripts.
+- Tests: `tests/test_dashboard_v4.py` and a reduced `tests/test_decision_support_ui.py` (26 tests) replace the v3, legacy and market add-on tests. Local render of the published run #1570 digest in dark and light at 1280 and 390 px: no script errors; page height 2 191 px on desktop (v3: 4 228 px) and 3 907 px on mobile (v3: 6 905 px).
+
 ## 2026-12-18 — Redesigned overview
 
 - `index.html` is a new overview built on `dashboard-v3.js`: decision signal, Zero launch probability and price first; a list of what needs attention; then the thesis, market, network and value capture; details collapsed. Mobile first, SK/EN, light and dark mode.

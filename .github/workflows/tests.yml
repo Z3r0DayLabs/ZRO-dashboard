@@ -3,12 +3,11 @@ name: Web UI tests
 on:
   pull_request:
     paths:
-      - "legacy.html"
-      - "dashboard-v3.js"
       - "index.html"
-      - "market-intelligence.js"
-      - "market-intelligence-ui-v1.js"
+      - "app.js"
+      - "dashboard-v4.js"
       - "decision-support.js"
+      - "i18n/**"
       - "layerzero_favicon_v1.svg"
       - "README.md"
       - "tests/**"
@@ -16,12 +15,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "legacy.html"
-      - "dashboard-v3.js"
       - "index.html"
-      - "market-intelligence.js"
-      - "market-intelligence-ui-v1.js"
+      - "app.js"
+      - "dashboard-v4.js"
       - "decision-support.js"
+      - "i18n/**"
       - "layerzero_favicon_v1.svg"
       - "tests/**"
       - ".github/workflows/tests.yml"
@@ -57,7 +55,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: decision-ui-reviewed-source
+          name: dashboard-reviewed-source
           path: reviewed-source.zip
           retention-days: 3
           if-no-files-found: error
