@@ -114,7 +114,14 @@
       });
     });
 
-    loadDictionary(lang).then(function () {
+    // schedule.json: the run schedule from ZRO_monitoring's zro-tracker.yml, published with every
+    // production run. Without it the page still renders and the freshness chip says "schedule unknown".
+    var scheduleLoad = fetch("./schedule.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (s) { api.setSchedule(s); })
+      .catch(function () { api.setSchedule(null); });
+
+    Promise.all([loadDictionary(lang), scheduleLoad]).then(function () {
       applyStatic();
       return fetch("./digest.json", { cache: "no-store" });
     }).then(function (r) {

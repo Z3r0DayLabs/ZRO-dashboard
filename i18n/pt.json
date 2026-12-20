@@ -9,6 +9,7 @@
  "delayed": "atrasado · {age}",
  "stale": "desatualizado · {age}",
  "run_time_unknown": "horário da execução desconhecido",
+ "schedule_unknown": "agendamento desconhecido · {age}",
  "run_time_future": "o horário da execução está no futuro",
  "wallets": "carteiras {ok}/{total}",
  "missing_inputs": "faltando: {list}",

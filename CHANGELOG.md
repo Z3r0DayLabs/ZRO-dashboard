@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Run interval from schedule.json
+
+- The owner wants the run schedule recorded only in code. It now lives in `ZRO_monitoring/.github/workflows/zro-tracker.yml` (every 4 hours at minute 17 UTC, with a catch-up check at minute 47), and every production run publishes it here as `schedule.json`. This commit adds the first `schedule.json`, generated from ZRO_monitoring commit f7c4534.
+- `dashboard-v5.js` no longer has `EXPECTED_RUN_INTERVAL_H`; `setSchedule()` takes `interval_hours` from `schedule.json`, and the fresh, delayed and stale limits, the footer and the "i" texts follow it. `SCHEDULE_TOLERANCE_H` (1 h) stays. Without a valid `schedule.json` the chip says "schedule unknown" (new text in all 15 languages) instead of guessing.
+- `app.js` loads `schedule.json` together with the language file, before `digest.json`. The static footer in `index.html` no longer names an interval.
+- Tests: the published `schedule.json` drives the freshness test; new tests for a 6-hour schedule and for missing or invalid files.
+
 ## 2026-12-20 — Runs come from cron-job.org again
 
 - GitHub Actions did not start the first slot of its schedule, so cron-job.org starts the tracker again, now every 4 hours (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 Europe/Bratislava). Owner's choice on 2026-12-20. `EXPECTED_RUN_INTERVAL_H` (4) and `SCHEDULE_TOLERANCE_H` (1 h) stay; only comments and README describe the scheduler.

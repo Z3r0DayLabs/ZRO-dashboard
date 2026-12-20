@@ -9,6 +9,7 @@
  "delayed": "延迟 · {age}",
  "stale": "过时 · {age}",
  "run_time_unknown": "运行时间未知",
+ "schedule_unknown": "运行计划未知 · {age}",
  "run_time_future": "运行时间在未来",
  "wallets": "钱包 {ok}/{total}",
  "missing_inputs": "缺少：{list}",

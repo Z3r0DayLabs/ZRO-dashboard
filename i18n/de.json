@@ -9,6 +9,7 @@
  "delayed": "verzögert · {age}",
  "stale": "veraltet · {age}",
  "run_time_unknown": "Zeitpunkt des Laufs unbekannt",
+ "schedule_unknown": "Zeitplan unbekannt · {age}",
  "run_time_future": "Zeitpunkt des Laufs liegt in der Zukunft",
  "wallets": "Wallets {ok}/{total}",
  "missing_inputs": "fehlt: {list}",

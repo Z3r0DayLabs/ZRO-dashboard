@@ -11,14 +11,29 @@
 (function (root) {
   "use strict";
 
-  // Expected spacing of production runs (hours). Since 2026-12-20 the external scheduler cron-job.org
-  // starts the tracker every 4 h (00/04/08/12/16/20 Europe/Bratislava); change this value when that
-  // schedule changes. (A GitHub Actions schedule was tried the same day and dropped its first slot.)
-  const EXPECTED_RUN_INTERVAL_H = 4;
-  // A run that starts up to an hour late (queued runner, manual re-run) still counts as on time.
+  // Spacing of production runs. The schedule is defined only in Z3r0DayLabs/ZRO_monitoring
+  // .github/workflows/zro-tracker.yml; every production run publishes it next to digest.json as
+  // schedule.json (scripts/tracker_schedule.py) and app.js passes it to setSchedule(). There is no
+  // built-in interval: without a valid schedule.json the freshness chip says the schedule is unknown.
+  const SCHEDULE_SCHEMA = "zro_tracker_schedule_v1";
+  let runIntervalH = null;
+  let scheduleInfo = null;
+  // A run up to an hour late still counts as on time: GitHub queues scheduled runs, and the
+  // catch-up check starts a dropped slot's run 30 minutes later.
   const SCHEDULE_TOLERANCE_H = 1;
-  const FRESH_MAX_AGE_H = EXPECTED_RUN_INTERVAL_H + SCHEDULE_TOLERANCE_H;
-  const DELAYED_MAX_AGE_H = 2 * EXPECTED_RUN_INTERVAL_H + SCHEDULE_TOLERANCE_H;
+  function freshMaxAgeH() { return runIntervalH == null ? null : runIntervalH + SCHEDULE_TOLERANCE_H; }
+  function delayedMaxAgeH() { return runIntervalH == null ? null : 2 * runIntervalH + SCHEDULE_TOLERANCE_H; }
+  function setSchedule(info) {
+    const ok = !!info && typeof info === "object" && info.schema === SCHEDULE_SCHEMA
+      && typeof info.interval_hours === "number" && Number.isFinite(info.interval_hours)
+      && info.interval_hours > 0 && info.interval_hours <= 24;
+    scheduleInfo = ok ? info : null;
+    runIntervalH = ok ? info.interval_hours : null;
+    return ok;
+  }
+  function intervalVars() {
+    return runIntervalH == null ? { h: "?", span12: "?" } : { h: runIntervalH, span12: fmtNum(12 * runIntervalH / 24) };
+  }
   // Decision v2 selection rule (Z3r0DayLabs/ZRO_monitoring zro_decision_v2.py): BUY needs
   // readiness lower >= 60 with risk upper < 40; SELL needs risk lower >= 60.
   const BUY_THRESHOLD = 60;
@@ -64,6 +79,7 @@
     delayed: "delayed · {age}",
     stale: "stale · {age}",
     run_time_unknown: "run time unknown",
+    schedule_unknown: "schedule unknown · {age}",
     run_time_future: "run time is in the future",
     wallets: "wallets {ok}/{total}",
     missing_inputs: "missing: {list}",
@@ -526,7 +542,7 @@
   function info(key, title, vars) {
     if (!has(key + "_i_what")) return "";
     // h = hours between runs; span12 = days covered by the last 12 runs at that schedule.
-    const v = Object.assign({ h: EXPECTED_RUN_INTERVAL_H, span12: fmtNum(12 * EXPECTED_RUN_INTERVAL_H / 24) }, vars || {});
+    const v = Object.assign(intervalVars(), vars || {});
     const line = (label, text) => (text ? "<p><b>" + esc(t(label)) + "</b> " + esc(text) + "</p>" : "");
     return '<details class="info"><summary aria-label="' + esc(t("info_label", { title })) + '" title="' + esc(t("info_label", { title })) + '"><span aria-hidden="true">i</span></summary>'
       + '<div class="info-pop" role="note">' + line("info_what", t(key + "_i_what", v)) + line("info_src", t(key + "_i_src", v))
@@ -633,8 +649,9 @@
     const ageH = ((nowMs == null ? Date.now() : nowMs) - ms) / 36e5;
     if (ageH < -0.1) return { tone: "warn", label: t("run_time_future"), ageH };
     const age = fmtHours(Math.max(ageH, 0), 1);
-    if (ageH > DELAYED_MAX_AGE_H) return { tone: "bad", label: t("stale", { age }), ageH };
-    if (ageH > FRESH_MAX_AGE_H) return { tone: "warn", label: t("delayed", { age }), ageH };
+    if (runIntervalH == null) return { tone: "warn", label: t("schedule_unknown", { age }), ageH };
+    if (ageH > delayedMaxAgeH()) return { tone: "bad", label: t("stale", { age }), ageH };
+    if (ageH > freshMaxAgeH()) return { tone: "warn", label: t("delayed", { age }), ageH };
     return { tone: "good", label: t("fresh", { age }), ageH };
   }
 
@@ -1149,7 +1166,7 @@
   function staticText(language, dict) {
     setLanguage(language, dict);
     const out = {};
-    for (const k of Object.keys(STRINGS)) out[k] = t(k, { h: EXPECTED_RUN_INTERVAL_H });
+    for (const k of Object.keys(STRINGS)) out[k] = t(k, intervalVars());
     return out;
   }
 
@@ -1157,7 +1174,9 @@
     render, staticText, LANGUAGES, STRINGS,
     freshness: (iso, nowMs, language) => { setLanguage(language); return freshness(iso, nowMs); },
     attentionItems: (d, nowMs, language) => { setLanguage(language); return attentionItems(d || {}, nowMs); },
-    EXPECTED_RUN_INTERVAL_H, FRESH_MAX_AGE_H, DELAYED_MAX_AGE_H, BUY_THRESHOLD, SELL_THRESHOLD,
+    setSchedule,
+    schedule: () => ({ intervalH: runIntervalH, freshMaxAgeH: freshMaxAgeH(), delayedMaxAgeH: delayedMaxAgeH(), info: scheduleInfo }),
+    BUY_THRESHOLD, SELL_THRESHOLD,
   };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.ZroDashboard = api;

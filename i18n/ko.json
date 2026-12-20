@@ -9,6 +9,7 @@
  "delayed": "지연 · {age}",
  "stale": "오래됨 · {age}",
  "run_time_unknown": "실행 시각 알 수 없음",
+ "schedule_unknown": "일정 알 수 없음 · {age}",
  "run_time_future": "실행 시각이 미래로 되어 있음",
  "wallets": "지갑 {ok}/{total}",
  "missing_inputs": "누락: {list}",

@@ -9,6 +9,7 @@
  "delayed": "in ritardo · {age}",
  "stale": "non aggiornato · {age}",
  "run_time_unknown": "orario dell’esecuzione sconosciuto",
+ "schedule_unknown": "pianificazione sconosciuta · {age}",
  "run_time_future": "l’orario dell’esecuzione è nel futuro",
  "wallets": "wallet {ok}/{total}",
  "missing_inputs": "mancano: {list}",

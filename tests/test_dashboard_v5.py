@@ -15,6 +15,8 @@ INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 APP = (ROOT / "app.js").read_text(encoding="utf-8")
 SCRIPT = (ROOT / "dashboard-v5.js").read_text(encoding="utf-8")
 FAVICON_PATH = ROOT / "layerzero_favicon_v1.svg"
+# Published by ZRO_monitoring with every production run (scripts/tracker_schedule.py).
+SCHEDULE = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
 NODE = shutil.which("node")
 
 RUNNER = r"""
@@ -23,13 +25,16 @@ let input = '';
 process.stdin.on('data', c => input += c);
 process.stdin.on('end', () => {
   const job = JSON.parse(input);
+  api.setSchedule(job.schedule);
   const out = {
     parts: api.render(job.digest, job.lang || 'en', job.now),
     attention: api.attentionItems(job.digest, job.now, 'en'),
     freshness: job.ages.map(h => api.freshness(new Date(job.now - h * 3.6e6).toISOString(), job.now, 'en').tone),
+    freshLabel: api.freshness(new Date(job.now - 3.6e6).toISOString(), job.now, 'en').label,
+    schedule: api.schedule(),
     future: api.freshness(new Date(job.now + 3.6e6).toISOString(), job.now, 'en').tone,
     blank: api.freshness('', job.now, 'en').tone,
-    constants: [api.EXPECTED_RUN_INTERVAL_H, api.FRESH_MAX_AGE_H, api.DELAYED_MAX_AGE_H, api.BUY_THRESHOLD, api.SELL_THRESHOLD],
+    constants: [api.BUY_THRESHOLD, api.SELL_THRESHOLD],
     languages: api.LANGUAGES.map(l => l.code),
     stringKeys: Object.keys(api.STRINGS),
     staticText: api.staticText('en'),
@@ -41,8 +46,9 @@ process.stdin.on('end', () => {
 NOW = 1797757200000  # 2026-12-20T09:00:00Z
 
 
-def run(digest, ages=(0.1,), lang="en"):
-    result = subprocess.run([NODE, "-e", RUNNER, str(ROOT)], input=json.dumps({"digest": digest, "now": NOW, "ages": list(ages), "lang": lang}),
+def run(digest, ages=(0.1,), lang="en", schedule=SCHEDULE):
+    job = {"digest": digest, "now": NOW, "ages": list(ages), "lang": lang, "schedule": schedule}
+    result = subprocess.run([NODE, "-e", RUNNER, str(ROOT)], input=json.dumps(job),
                             text=True, capture_output=True, check=False)
     if result.returncode != 0:
         raise AssertionError(result.stderr)
@@ -95,6 +101,7 @@ let input = '';
 process.stdin.on('data', c => input += c);
 process.stdin.on('end', () => {
   const job = JSON.parse(input);
+  api.setSchedule(JSON.parse(fs.readFileSync(process.argv[1] + '/schedule.json', 'utf8')));
   const out = {};
   for (const l of api.LANGUAGES) {
     const dict = l.code === 'en' ? {} : JSON.parse(fs.readFileSync(process.argv[1] + '/i18n/' + l.code + '.json', 'utf8'));
@@ -164,17 +171,36 @@ class PublishedDigestTests(unittest.TestCase):
 
 @unittest.skipIf(NODE is None, "node is not installed")
 class BehaviourTests(unittest.TestCase):
-    def test_freshness_follows_the_four_hour_cycle_with_schedule_tolerance(self):
+    def test_freshness_follows_the_published_schedule_with_tolerance(self):
+        self.assertEqual(SCHEDULE["schema"], "zro_tracker_schedule_v1")
+        self.assertEqual(SCHEDULE["source"], ".github/workflows/zro-tracker.yml")
         out = run({"meta": meta()}, ages=(0.1, 3.9, 4.9, 5.1, 8.9, 9.1, 27.2))
-        self.assertEqual(out["constants"][:3], [4, 5, 9])
+        self.assertEqual(out["schedule"]["intervalH"], SCHEDULE["interval_hours"])
+        self.assertEqual([out["schedule"]["freshMaxAgeH"], out["schedule"]["delayedMaxAgeH"]], [5, 9])
         self.assertEqual(out["freshness"], ["good", "good", "good", "warn", "warn", "bad", "bad"])
         self.assertEqual([out["future"], out["blank"]], ["warn", "warn"])
+        self.assertEqual(out["constants"], [60, 60])
+
+    def test_interval_comes_from_schedule_json_not_from_the_page(self):
+        six = dict(SCHEDULE, interval_hours=6, slot_hours_utc=[3, 9, 15, 21])
+        out = run({"meta": meta()}, ages=(5.9, 6.9, 7.1, 13.1), schedule=six)
+        self.assertEqual(out["freshness"], ["good", "good", "warn", "bad"])
+        self.assertIn("about every 6\u00a0h", out["staticText"]["foot_data"])
+
+    def test_missing_or_invalid_schedule_says_so(self):
+        for bad in (None, {}, dict(SCHEDULE, schema="other"), dict(SCHEDULE, interval_hours=0),
+                    dict(SCHEDULE, interval_hours="4")):
+            out = run({"meta": meta()}, ages=(0.1, 27.2), schedule=bad)
+            self.assertIsNone(out["schedule"]["intervalH"], bad)
+            self.assertEqual(out["freshness"], ["warn", "warn"])
+            self.assertTrue(out["freshLabel"].startswith("schedule unknown"), out["freshLabel"])
+            self.assertIn("about every ?\u00a0h", out["staticText"]["foot_data"])
 
     def test_language_order_is_english_then_ethnologue(self):
         out = run({"meta": meta()})
         self.assertEqual(out["languages"], LANGUAGE_ORDER)
 
-    def test_footer_uses_the_interval_constant(self):
+    def test_footer_uses_the_published_interval(self):
         out = run({"meta": meta()})
         self.assertIn("about every 4\u00a0h", out["staticText"]["foot_data"])
 
@@ -453,7 +479,9 @@ class PageTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, name + ": " + r.stderr)
 
     def test_script_states_presentation_only_and_constants(self):
-        self.assertIn("const EXPECTED_RUN_INTERVAL_H = 4;", SCRIPT)
+        # No run interval is hard-coded in the page: it comes from schedule.json.
+        self.assertNotIn("EXPECTED_RUN_INTERVAL_H", SCRIPT)
+        self.assertIn('fetch("./schedule.json", { cache: "no-store" })', APP)
         self.assertIn("const SCHEDULE_TOLERANCE_H = 1;", SCRIPT)
         self.assertIn("presentation only", SCRIPT)
         self.assertIn("const BUY_THRESHOLD = 60;", SCRIPT)

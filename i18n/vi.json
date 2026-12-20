@@ -9,6 +9,7 @@
  "delayed": "chậm · {age}",
  "stale": "cũ · {age}",
  "run_time_unknown": "không rõ thời điểm chạy",
+ "schedule_unknown": "không rõ lịch chạy · {age}",
  "run_time_future": "thời điểm chạy nằm ở tương lai",
  "wallets": "ví {ok}/{total}",
  "missing_inputs": "thiếu: {list}",

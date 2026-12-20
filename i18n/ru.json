@@ -9,6 +9,7 @@
  "delayed": "с задержкой · {age}",
  "stale": "устарело · {age}",
  "run_time_unknown": "время запуска неизвестно",
+ "schedule_unknown": "расписание неизвестно · {age}",
  "run_time_future": "время запуска в будущем",
  "wallets": "кошельки {ok}/{total}",
  "missing_inputs": "нет данных: {list}",

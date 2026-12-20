@@ -9,6 +9,7 @@
  "delayed": "gecikmeli · {age}",
  "stale": "eski · {age}",
  "run_time_unknown": "çalıştırma zamanı bilinmiyor",
+ "schedule_unknown": "zamanlama bilinmiyor · {age}",
  "run_time_future": "çalıştırma zamanı gelecekte",
  "wallets": "cüzdanlar {ok}/{total}",
  "missing_inputs": "eksik: {list}",

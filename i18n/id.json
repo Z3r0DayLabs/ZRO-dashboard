@@ -9,6 +9,7 @@
  "delayed": "tertunda · {age}",
  "stale": "kedaluwarsa · {age}",
  "run_time_unknown": "waktu proses tidak diketahui",
+ "schedule_unknown": "jadwal tidak diketahui · {age}",
  "run_time_future": "waktu proses ada di masa depan",
  "wallets": "dompet {ok}/{total}",
  "missing_inputs": "kurang: {list}",

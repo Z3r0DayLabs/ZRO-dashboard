@@ -55,15 +55,15 @@ The 60 thresholds in the signal card (`BUY_THRESHOLD`, `SELL_THRESHOLD` in `dash
 
 ### Freshness indicator
 
-`dashboard-v5.js` contains the constant `EXPECTED_RUN_INTERVAL_H` with the expected gap between production runs in hours (4) and the tolerance `SCHEDULE_TOLERANCE_H` (1 h), so a run that starts up to an hour late (queued runner, manual re-run) still counts as on time. Both the thresholds and the interval text in the footer are derived from them:
+The run schedule is defined only in `Z3r0DayLabs/ZRO_monitoring`, in `.github/workflows/zro-tracker.yml` (two cron lines: the production run every 4 hours and a catch-up check 30 minutes later). Every production run publishes it here as `schedule.json` (schema `zro_tracker_schedule_v1`: both cron lines, slot hours in UTC, `interval_hours` and the source commit). `app.js` loads it with `digest.json`, and `dashboard-v5.js` takes the interval from it; the page has no interval of its own. The tolerance `SCHEDULE_TOLERANCE_H` (1 h) lets a run that starts up to an hour late (GitHub queues scheduled runs; the catch-up starts a dropped slot 30 minutes later) count as on time. With `interval_hours` = 4:
 
 | Age of the last run | State | Meaning |
 |---|---|---|
-| up to `EXPECTED_RUN_INTERVAL_H` + tolerance (5 h) | fresh | the last scheduled run happened |
-| up to 2 × `EXPECTED_RUN_INTERVAL_H` + tolerance (9 h) | delayed | one run is missing |
+| up to interval + tolerance (5 h) | fresh | the last scheduled run happened |
+| up to 2 × interval + tolerance (9 h) | delayed | one run is missing |
 | more | stale | at least two runs are missing |
 
-When the cron-job.org schedule changes, update the constant and the expected values in `tests/test_dashboard_v5.py`.
+If `schedule.json` is missing or invalid, the chip shows "schedule unknown" with the age of the last run, and texts that mention the interval show "?". Changing the run times needs no change here: the next production run publishes the new `schedule.json`.
 
 ## Theme
 

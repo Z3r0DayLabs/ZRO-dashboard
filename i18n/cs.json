@@ -9,6 +9,7 @@
  "delayed": "opožděné · {age}",
  "stale": "zastaralé · {age}",
  "run_time_unknown": "čas běhu není znám",
+ "schedule_unknown": "rozvrh není znám · {age}",
  "run_time_future": "čas běhu je v budoucnosti",
  "wallets": "peněženky {ok}/{total}",
  "missing_inputs": "chybí: {list}",

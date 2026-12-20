@@ -9,6 +9,7 @@
  "delayed": "遅延 · {age}",
  "stale": "古いデータ · {age}",
  "run_time_unknown": "実行時刻が不明",
+ "schedule_unknown": "スケジュール不明 · {age}",
  "run_time_future": "実行時刻が未来になっています",
  "wallets": "ウォレット {ok}/{total}",
  "missing_inputs": "不足：{list}",
