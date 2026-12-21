@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} ({pct} vůči běžnému měsíci)",
  "lz_fees": "Poplatky aplikací, 24\u00a0h",
  "lz_fees_wait": "sbírají se, okna jsou neúplná",
+ "lz_fees_failing": "neúplné, zdroj selhává: {chains}",
  "trend_softening": "slábne",
  "trend_stable": "stabilní",
  "trend_rising": "roste",

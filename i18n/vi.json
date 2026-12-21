@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} ({pct} so với một tháng thông thường)",
  "lz_fees": "Phí ứng dụng, 24 giờ",
  "lz_fees_wait": "đang thu thập, cửa sổ chưa đầy đủ",
+ "lz_fees_failing": "chưa đầy đủ, nguồn bị lỗi: {chains}",
  "trend_softening": "đang yếu đi",
  "trend_stable": "ổn định",
  "trend_rising": "đang tăng",

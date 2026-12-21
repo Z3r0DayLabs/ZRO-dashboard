@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro}（通常月比 {pct}）",
  "lz_fees": "アプリ手数料、24時間",
  "lz_fees_wait": "収集中、集計期間が不完全",
+ "lz_fees_failing": "不完全、取得失敗: {chains}",
  "trend_softening": "弱含み",
  "trend_stable": "横ばい",
  "trend_rising": "上昇",

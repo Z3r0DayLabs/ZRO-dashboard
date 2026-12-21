@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} (tipik bir aya göre {pct})",
  "lz_fees": "Uygulama ücretleri, 24 sa",
  "lz_fees_wait": "toplanıyor, pencereler eksik",
+ "lz_fees_failing": "eksik, kaynak hatası: {chains}",
  "trend_softening": "zayıflıyor",
  "trend_stable": "sabit",
  "trend_rising": "yükseliyor",

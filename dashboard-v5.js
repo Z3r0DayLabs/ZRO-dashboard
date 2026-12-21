@@ -21,6 +21,9 @@
   // A run up to an hour late still counts as on time: GitHub queues scheduled runs, and the
   // catch-up check starts a dropped slot's run 30 minutes later.
   const SCHEDULE_TOLERANCE_H = 1;
+  // Chains of the LayerZero application-fee reader (ZRO_monitoring zro_lz_sources.py NETWORKS).
+  const CHAIN_NAMES = { ethereum: "Ethereum", arbitrum: "Arbitrum", optimism: "Optimism", base: "Base",
+    polygon: "Polygon", avalanche: "Avalanche", bsc: "BNB Smart Chain" };
   function freshMaxAgeH() { return runIntervalH == null ? null : runIntervalH + SCHEDULE_TOLERANCE_H; }
   function delayedMaxAgeH() { return runIntervalH == null ? null : 2 * runIntervalH + SCHEDULE_TOLERANCE_H; }
   function setSchedule(info) {
@@ -172,6 +175,7 @@
     lz_buyback_v: "{zro} ({pct} vs a typical month)",
     lz_fees: "App fees, 24\u00a0h",
     lz_fees_wait: "being collected, windows incomplete",
+    lz_fees_failing: "incomplete, source failing: {chains}",
     trend_softening: "softening",
     trend_stable: "stable",
     trend_rising: "rising",
@@ -952,7 +956,13 @@
     let kvs = "";
     if (isNum(bb.mtd) && !(obj(d.zro_monthly_balance).status === "active")) kvs += kv(t("lz_buyback"), esc(t("lz_buyback_v", { zro: fmtZro(bb.mtd), pct: fmtPct(fp.buyback_mtd_vs_ref_pct, 1, true) })));
     const fees = obj(d.lz_application_fees), w24 = obj(obj(fees.windows)["24h"]);
-    if (fees.status) kvs += kv(t("lz_fees"), w24.complete && isNum(w24.known_usd) ? esc(fmtUsd(w24.known_usd)) : '<span class="muted">' + esc(t("lz_fees_wait")) + "</span>");
+    // A chain whose read failed in the latest run (not just unfinished at the cut-off) keeps every
+    // window incomplete; say so instead of "being collected" (audit 2026-12-21, P4: BSC in every run).
+    const feeErrors = obj(fees.errors);
+    const failing = Object.keys(feeErrors).filter((k) => feeErrors[k] !== "pending_at_cutoff").sort()
+      .map((k) => CHAIN_NAMES[k] || k);
+    const feesNote = failing.length ? t("lz_fees_failing", { chains: failing.join(", ") }) : t("lz_fees_wait");
+    if (fees.status) kvs += kv(t("lz_fees"), w24.complete && isNum(w24.known_usd) ? esc(fmtUsd(w24.known_usd)) : '<span class="muted">' + esc(feesNote) + "</span>");
     if (kvs) b += '<div class="kvs">' + kvs + "</div>";
     return b ? card(t("lz_title"), b, { key: "lz", info: "lz" }) : "";
   }

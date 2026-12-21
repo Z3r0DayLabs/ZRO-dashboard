@@ -336,6 +336,19 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn('<i class="dot bad" aria-hidden="true"></i><span class="sr">negative, high: </span>', out["parts"]["events"])
         self.assertIn('<span class="tag hi" aria-hidden="true">high</span>', out["parts"]["events"])
 
+    def test_app_fees_say_when_a_source_fails(self):
+        # Audit 2026-12-21 (P4): BSC failed in every run, so the 24 h window can never complete.
+        def fees(errors):
+            return {"meta": meta(), "lz_network": {"messages": {"d30": 1.2e6}},
+                    "lz_application_fees": {"status": "partial", "errors": errors,
+                                            "windows": {"24h": {"complete": False, "known_usd": 1234.0}}}}
+        page = html(run(fees({"bsc": "ValueError: http_403", "base": "pending_at_cutoff"})))
+        self.assertIn('<span class="muted">incomplete, source failing: BNB Smart Chain</span>', page)
+        self.assertNotIn("Base", page.split("source failing", 1)[1].split("</span>", 1)[0])
+        self.assertIn('<span class="muted">being collected, windows incomplete</span>',
+                      html(run(fees({"base": "pending_at_cutoff"}))))
+        self.assertIn("&lt;b&gt;", html(run(fees({"<b>": "ValueError"}))))
+
     def test_market_card_shows_hit_rate_not_confidence(self):
         d = {"meta": meta(), "market_interpretation": {"price_regime": {"status": "active", "regime": "SPOT_ACCUMULATION", "confidence_pct": 82}},
              "market_regime_evaluation": {"aggregates": {"by_horizon": {"24h": {"continuation_rate_pct": 37.5, "eligible_outcomes": 269}}}},

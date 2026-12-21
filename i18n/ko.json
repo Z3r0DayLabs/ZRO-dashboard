@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro}(평소 한 달 대비 {pct})",
  "lz_fees": "앱 수수료, 24시간",
  "lz_fees_wait": "수집 중, 집계 구간 불완전",
+ "lz_fees_failing": "불완전, 소스 오류: {chains}",
  "trend_softening": "약화",
  "trend_stable": "보합",
  "trend_rising": "상승",

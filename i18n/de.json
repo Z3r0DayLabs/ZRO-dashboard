@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} ({pct} ggü. einem typischen Monat)",
  "lz_fees": "App-Gebühren, 24 Std.",
  "lz_fees_wait": "wird erfasst, Zeitfenster unvollständig",
+ "lz_fees_failing": "unvollständig, Quelle fällt aus: {chains}",
  "trend_softening": "nachlassend",
  "trend_stable": "stabil",
  "trend_rising": "steigend",

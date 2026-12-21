@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} ({pct} к обычному месяцу)",
  "lz_fees": "Комиссии приложений, 24 ч",
  "lz_fees_wait": "идёт сбор, окна неполные",
+ "lz_fees_failing": "неполные, сбой источника: {chains}",
  "trend_softening": "ослабевает",
  "trend_stable": "стабильно",
  "trend_rising": "растёт",

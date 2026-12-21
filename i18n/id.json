@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} ({pct} vs bulan biasa)",
  "lz_fees": "Biaya aplikasi, 24 jam",
  "lz_fees_wait": "sedang dikumpulkan, jendela belum lengkap",
+ "lz_fees_failing": "belum lengkap, sumber gagal: {chains}",
  "trend_softening": "melemah",
  "trend_stable": "stabil",
  "trend_rising": "naik",

@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro}（较典型月份 {pct}）",
  "lz_fees": "应用费用，24小时",
  "lz_fees_wait": "收集中，窗口不完整",
+ "lz_fees_failing": "不完整，数据源出错：{chains}",
  "trend_softening": "走弱",
  "trend_stable": "稳定",
  "trend_rising": "上升",

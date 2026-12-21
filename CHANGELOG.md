@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 — App fees name a failing source
+
+- Audit of 2026-12-21 (P4): the LayerZero application-fee reader in ZRO_monitoring failed on BNB Smart Chain in all 15 published digests (#1560 to #1585), so the 24-hour window can never be complete. The row "App fees, 24 h" said "being collected, windows incomplete" every time. It now says "incomplete, source failing: BNB Smart Chain" when the latest run reports an error for a chain other than an unfinished read at the cut-off (`pending_at_cutoff`), and keeps "being collected" otherwise. New text `lz_fees_failing` in all 15 languages; chain keys from the digest map to names (`CHAIN_NAMES`), unknown keys are shown escaped.
+- Test: a failing chain, a chain still pending, and an escaped unknown key.
+
 ## 2026-12-20 — Run interval from schedule.json
 
 - The owner wants the run schedule recorded only in code. It now lives in `ZRO_monitoring/.github/workflows/zro-tracker.yml` (every 4 hours at minute 17 UTC, with a catch-up check at minute 47), and every production run publishes it here as `schedule.json`. This commit adds the first `schedule.json`, generated from ZRO_monitoring commit f7c4534.

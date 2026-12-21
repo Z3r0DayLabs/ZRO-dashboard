@@ -102,6 +102,7 @@
  "lz_buyback_v": "{zro} ({pct} vs. un mes típico)",
  "lz_fees": "Comisiones de apps, 24 h",
  "lz_fees_wait": "recopilando, ventanas incompletas",
+ "lz_fees_failing": "incompleto, falla la fuente: {chains}",
  "trend_softening": "debilitándose",
  "trend_stable": "estable",
  "trend_rising": "en alza",
