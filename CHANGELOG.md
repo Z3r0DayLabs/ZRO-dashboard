@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21 — Runs started by cron-job.org again
+
+- The owner switched the cron-job.org job back on (every 4 hours, 00, 04, 08, 12, 16 and 20 h Bratislava time, first run 2026-12-21 16:00) and had GitHub's schedule removed from ZRO_monitoring (v2.19.1). The run times are now declared in `ZRO_monitoring/scripts/tracker_schedule.py`; `schedule.json` keeps schema `zro_tracker_schedule_v1` and `interval_hours`, so the page needs no code change. README updated.
+
 ## 2026-12-21 — App fees without BNB Smart Chain
 
 - Owner's decision (audit P4): the tracker leaves BNB Smart Chain out of the application fees from ZRO_monitoring v2.19.1 on, because its keyless public RPC returns logs for only about the last hour and an 8-hour slot never completes. The digest names the left-out chain in `lz_application_fees.excluded_chains`; when the 24-hour window is complete the row "App fees, 24 h" shows the total followed by "without BNB Smart Chain" (new key `lz_fees_excl`, 15 languages). The "i" source text (`lz_i_src`) lists six chains and says why BNB Chain is not included.

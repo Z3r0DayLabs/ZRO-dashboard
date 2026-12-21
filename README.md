@@ -11,7 +11,7 @@ The dashboard is published through GitHub Pages from the **`main`** branch at <h
 - **Published snapshot:** `digest.json`
 - **Page:** `index.html` (structure and styles) + `app.js` (theme, language, a single digest load) + `dashboard-v5.js` (rendering) + `decision-support.js` (checks that the decision signal belongs to the run)
 - **Hosting:** GitHub Pages, branch `main`
-- **Production cycle:** set by the external scheduler cron-job.org; since 2026-12-20 every **4 hours** (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00 `Europe/Bratislava`), before that every 8 hours
+- **Production cycle:** started by the external scheduler cron-job.org every **4 hours** (00:00, 04:00, 08:00, 12:00, 16:00 and 20:00 `Europe/Bratislava`) since 2026-12-21 16:00 Bratislava time; GitHub's own schedule was tried on 2026-12-20/21 and removed (events hours late or missing); before 2026-12-20 every 8 hours
 - **UI languages:** 15; English first and the default (see Languages)
 - **Theme:** dark by default, with a switch to light
 
@@ -55,11 +55,11 @@ The 60 thresholds in the signal card (`BUY_THRESHOLD`, `SELL_THRESHOLD` in `dash
 
 ### Freshness indicator
 
-The run schedule is defined only in `Z3r0DayLabs/ZRO_monitoring`, in `.github/workflows/zro-tracker.yml` (two cron lines: the production run every 4 hours and a catch-up check 30 minutes later). Every production run publishes it here as `schedule.json` (schema `zro_tracker_schedule_v1`: both cron lines, slot hours in UTC, `interval_hours` and the source commit). `app.js` loads it with `digest.json`, and `dashboard-v5.js` takes the interval from it; the page has no interval of its own. The tolerance `SCHEDULE_TOLERANCE_H` (1 h) lets a run that starts up to an hour late (GitHub queues scheduled runs; the catch-up starts a dropped slot 30 minutes later) count as on time. With `interval_hours` = 4:
+The production runs are started by a cron-job.org job; its times are declared in `Z3r0DayLabs/ZRO_monitoring`, in `scripts/tracker_schedule.py` (`DECLARED`). Every production run publishes them here as `schedule.json` (schema `zro_tracker_schedule_v1`: trigger, time zone, local slot hours, minute, the UTC hours of the publishing day, `interval_hours` and the source commit). `app.js` loads it with `digest.json`, and `dashboard-v5.js` takes the interval from it; the page has no interval of its own. The tolerance `SCHEDULE_TOLERANCE_H` (1 h) lets a run that starts up to an hour late count as on time. With `interval_hours` = 4:
 
 | Age of the last run | State | Meaning |
 |---|---|---|
-| up to interval + tolerance (5 h) | fresh | the last scheduled run happened |
+| up to interval + tolerance (5 h) | fresh | the last expected run happened |
 | up to 2 × interval + tolerance (9 h) | delayed | one run is missing |
 | more | stale | at least two runs are missing |
 
