@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 — App fees without BNB Smart Chain
+
+- Owner's decision (audit P4): the tracker leaves BNB Smart Chain out of the application fees from ZRO_monitoring v2.19.1 on, because its keyless public RPC returns logs for only about the last hour and an 8-hour slot never completes. The digest names the left-out chain in `lz_application_fees.excluded_chains`; when the 24-hour window is complete the row "App fees, 24 h" shows the total followed by "without BNB Smart Chain" (new key `lz_fees_excl`, 15 languages). The "i" source text (`lz_i_src`) lists six chains and says why BNB Chain is not included.
+- Test: the label appears with `excluded_chains` and not without it. Checked in Chromium with a mock digest (en, de, vi, ja at 390 px, sk at 1280 px): no page errors, no horizontal overflow.
+
 ## 2026-12-21 — App fees name a failing source
 
 - Audit of 2026-12-21 (P4): the LayerZero application-fee reader in ZRO_monitoring failed on BNB Smart Chain in all 15 published digests (#1560 to #1585), so the 24-hour window can never be complete. The row "App fees, 24 h" said "being collected, windows incomplete" every time. It now says "incomplete, source failing: BNB Smart Chain" when the latest run reports an error for a chain other than an unfinished read at the cut-off (`pending_at_cutoff`), and keeps "being collected" otherwise. New text `lz_fees_failing` in all 15 languages; chain keys from the digest map to names (`CHAIN_NAMES`), unknown keys are shown escaped.

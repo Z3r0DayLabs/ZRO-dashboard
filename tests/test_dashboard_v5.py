@@ -349,6 +349,17 @@ class BehaviourTests(unittest.TestCase):
                       html(run(fees({"base": "pending_at_cutoff"}))))
         self.assertIn("&lt;b&gt;", html(run(fees({"<b>": "ValueError"}))))
 
+    def test_app_fees_name_the_excluded_chain_next_to_the_total(self):
+        # Owner's decision 2026-12-21 (audit P4): the tracker reads six chains and names BSC as excluded.
+        d = {"meta": meta(), "lz_network": {"messages": {"d30": 1.2e6}},
+             "lz_application_fees": {"status": "ok", "errors": {}, "excluded_chains": {"bsc": "no_keyless_log_history"},
+                                     "windows": {"24h": {"complete": True, "known_usd": 1234.0}}}}
+        page = html(run(d))
+        self.assertIn('<span class="muted">without BNB Smart Chain</span>', page)
+        self.assertNotIn("being collected", page)
+        del d["lz_application_fees"]["excluded_chains"]
+        self.assertNotIn('<span class="muted">without', html(run(d)))
+
     def test_market_card_shows_hit_rate_not_confidence(self):
         d = {"meta": meta(), "market_interpretation": {"price_regime": {"status": "active", "regime": "SPOT_ACCUMULATION", "confidence_pct": 82}},
              "market_regime_evaluation": {"aggregates": {"by_horizon": {"24h": {"continuation_rate_pct": 37.5, "eligible_outcomes": 269}}}},

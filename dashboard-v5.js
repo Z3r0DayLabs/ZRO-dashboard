@@ -176,6 +176,7 @@
     lz_fees: "App fees, 24\u00a0h",
     lz_fees_wait: "being collected, windows incomplete",
     lz_fees_failing: "incomplete, source failing: {chains}",
+    lz_fees_excl: "without {chains}",
     trend_softening: "softening",
     trend_stable: "stable",
     trend_rising: "rising",
@@ -319,7 +320,7 @@
     ze_i_src: "Chain supplies from LayerZero's official OFT contract list, read through public RPCs; Zero from the reserve contract through LayerZero's public Zero RPC (chain 33002). Stake-lock date from the unlock calendar.",
     ze_i_note: "Issuance and burns on Zero are not included. The whale and exchange cards cover Ethereum; balances of Tier 1 and exchange addresses on Zero are under Details.",
     lz_i_what: "LayerZero network activity over 30\u00a0days (messages and transfer volume), Stargate revenue per day (30-day and 7-day averages and the last 24\u00a0h) with its trend, and fees apps paid for LayerZero messages over the last 24\u00a0h.",
-    lz_i_src: "Messages and volume: LayerZero Scan API. Stargate revenue: DefiLlama (fees, stargate-finance). App fees: LayerZero V2 send events on Ethereum, Arbitrum, Base, Optimism, Polygon, Avalanche and BNB Chain, read through public RPCs (Executor and DVN fees in USD).",
+    lz_i_src: "Messages and volume: LayerZero Scan API. Stargate revenue: DefiLlama (fees, stargate-finance). App fees: LayerZero V2 send events on Ethereum, Arbitrum, Base, Optimism, Polygon and Avalanche, read through public RPCs (Executor and DVN fees in USD). BNB Chain is not included: its public RPC without an API key returns logs for only about the last hour.",
     lz_i_note: "Activity is context for ZRO demand; it does not reach ZRO holders while the fee switch is off. App fees are incomplete when a chain fails.",
     mk_lev_i_what: "Open interest in ZRO perpetual futures: its 24\u00a0h change weighted by size (the dot, on a scale of ±20\u00a0%; a change of 20\u00a0% or more is highlighted), total open interest in USD, and the latest funding rate.",
     mk_lev_i_src: "OKX and Gate public futures APIs; venues whose data fail validation (currently Binance and Coinbase) are left out. Funding from the first venue with data, in the order Binance, Bybit, OKX.",
@@ -962,7 +963,10 @@
     const failing = Object.keys(feeErrors).filter((k) => feeErrors[k] !== "pending_at_cutoff").sort()
       .map((k) => CHAIN_NAMES[k] || k);
     const feesNote = failing.length ? t("lz_fees_failing", { chains: failing.join(", ") }) : t("lz_fees_wait");
-    if (fees.status) kvs += kv(t("lz_fees"), w24.complete && isNum(w24.known_usd) ? esc(fmtUsd(w24.known_usd)) : '<span class="muted">' + esc(feesNote) + "</span>");
+    // Chains the tracker leaves out on purpose (BNB Smart Chain since 2026-12-21): the total omits them.
+    const excluded = Object.keys(obj(fees.excluded_chains)).sort().map((k) => CHAIN_NAMES[k] || k);
+    const feesValue = esc(fmtUsd(w24.known_usd)) + (excluded.length ? ' <span class="muted">' + esc(t("lz_fees_excl", { chains: excluded.join(", ") })) + "</span>" : "");
+    if (fees.status) kvs += kv(t("lz_fees"), w24.complete && isNum(w24.known_usd) ? feesValue : '<span class="muted">' + esc(feesNote) + "</span>");
     if (kvs) b += '<div class="kvs">' + kvs + "</div>";
     return b ? card(t("lz_title"), b, { key: "lz", info: "lz" }) : "";
   }
