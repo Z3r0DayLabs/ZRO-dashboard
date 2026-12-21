@@ -1,11 +1,20 @@
 {
   "schema": "zro_tracker_schedule_v1",
-  "version": "1.1.0",
-  "source": ".github/workflows/zro-tracker.yml",
-  "commit": "19b5758837c701f0bcb26bfdf1958546ef316334",
-  "primary_cron": "17 3,7,11,15,19,23 * * *",
-  "catchup_cron": "47 3,7,11,15,19,23 * * *",
-  "timezone": "UTC",
+  "version": "2.0.0",
+  "source": "scripts/tracker_schedule.py (DECLARED)",
+  "commit": "79293464d23bcc6987290a8b6e4d5bc935cb499b",
+  "trigger": "cron-job.org",
+  "method": "workflow_dispatch of zro-tracker.yml on main through the GitHub API",
+  "timezone": "Europe/Bratislava",
+  "slot_hours_local": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "minute": 0,
   "slot_hours_utc": [
     3,
     7,
@@ -14,7 +23,6 @@
     19,
     23
   ],
-  "minute": 17,
-  "catchup_minute": 47,
+  "slot_hours_utc_date": "2026-12-21",
   "interval_hours": 4.0
 }
