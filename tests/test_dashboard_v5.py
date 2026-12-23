@@ -173,7 +173,7 @@ class PublishedDigestTests(unittest.TestCase):
 class BehaviourTests(unittest.TestCase):
     def test_freshness_follows_the_published_schedule_with_tolerance(self):
         self.assertEqual(SCHEDULE["schema"], "zro_tracker_schedule_v1")
-        self.assertEqual(SCHEDULE["source"], ".github/workflows/zro-tracker.yml")
+        self.assertEqual(SCHEDULE["source"], "scripts/tracker_schedule.py (DECLARED)")
         out = run({"meta": meta()}, ages=(0.1, 3.9, 4.9, 5.1, 8.9, 9.1, 27.2))
         self.assertEqual(out["schedule"]["intervalH"], SCHEDULE["interval_hours"])
         self.assertEqual([out["schedule"]["freshMaxAgeH"], out["schedule"]["delayedMaxAgeH"]], [5, 9])
@@ -220,6 +220,19 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("Buying blocked by", now)
         self.assertIn("market: hold", now)
         self.assertNotIn("TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW", now)
+
+    def test_tier1_exchange_rule_blockers_and_amount(self):
+        rule = {"confirmed_cex_7d_zro": 1068724.0, "blocking_zro": 1068724.0, "block_from_zro": 1000000.0, "accepted_entities": []}
+        flow = {"status": "active", "summary": {"windows": {"7d": {"outflow_zro": 0.0}}}}
+        d = {"meta": meta(), "tier1_flow": flow, "decision_support": decision("BUY_BLOCKED", guardrails={
+            "buy_blockers": ["TIER1_CONFIRMED_CEX_OUTFLOW", "TIER1_FLOW_UNAVAILABLE"], "tier1_cex_rule": rule})}
+        parts = run(d)["parts"]
+        self.assertIn('title="Tier 1 outflow to exchanges in 7\u00a0days is above the limit"', parts["now"])
+        self.assertIn(">Tier 1 to exchanges<", parts["now"])
+        self.assertIn(">Tier 1 register<", parts["now"])
+        self.assertIn("Arrived on exchanges in 7\u00a0days: 1.07M\u00a0ZRO. Buying is blocked from 1M\u00a0ZRO.", parts["supply"])
+        old = run({"meta": meta(), "tier1_flow": flow, "decision_support": decision("HOLD")})["parts"]["supply"]
+        self.assertNotIn("Buying is blocked from", old)
 
     def test_unavailable_signal_explains_missing_inputs(self):
         d = {"meta": meta(), "decision_support": decision("SIGNAL_UNAVAILABLE", status="partial", data_gaps=["CEX_OVERHANG_UNAVAILABLE"])}

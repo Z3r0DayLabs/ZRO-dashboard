@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Tier 1 outflow rule for buying
+
+- ZRO_monitoring v2.20.0 replaces the manual Tier 1 review: confirmed arrivals on exchanges within 7 days add to sell risk and block buying from the tracker's limit; outflow with an unknown destination only widens the risk range. The "Now" card names the two new blockers (`TIER1_CONFIRMED_CEX_OUTFLOW`, `TIER1_FLOW_UNAVAILABLE`), and the "i" text of the Tier 1 card no longer says "report only" (15 languages). The text for the former blocker stays for older digests.
+- The Tier 1 card adds one line with the amount the rule counts and its limit, read from `decision_support.guardrails.tier1_cex_rule` (new key `t1_rule`). The rule counts by arrival on an exchange, the bar by departure from Tier 1, so the two amounts can differ. Without the field, or without a valid signal of the same run, the line is left out.
+- Tests: both blockers, the amount line, and its absence with an older digest. Checked in Chromium with a mock digest (en, sk, de, fr, vi, ja at 390 px, sk at 1280 px): no page errors, no horizontal overflow. The schedule test expected the source file name used before ZRO_monitoring v2.19.1 and failed on the published `schedule.json`; it now expects the current one.
+
 ## 2026-12-21 — Runs started by cron-job.org again
 
 - The owner switched the cron-job.org job back on (every 4 hours, 00, 04, 08, 12, 16 and 20 h Bratislava time, first run 2026-12-21 16:00) and had GitHub's schedule removed from ZRO_monitoring (v2.19.1). The run times are now declared in `ZRO_monitoring/scripts/tracker_schedule.py`; `schedule.json` keeps schema `zro_tracker_schedule_v1` and `interval_hours`, so the page needs no code change. README updated.

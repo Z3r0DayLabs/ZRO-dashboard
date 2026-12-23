@@ -147,6 +147,7 @@
     t1_custody: "Custody",
     t1_unresolved: "Unknown",
     t1_30d: "Last 30\u00a0days: {zro} in {n} transfers.",
+    t1_rule: "Arrived on exchanges in 7\u00a0days: {zro}. Buying is blocked from {limit}.",
     t1_unavailable: "Tier 1 outflow data is unavailable in this run ({status}).",
     rs_title: "Repeat sellers",
     wh_title: "Large wallets · 24\u00a0h",
@@ -303,7 +304,7 @@
     cex_i_note: "Ethereum only: exchange balances on other chains and on Zero are not included. An inflow is supply risk, not a confirmed sale.",
     t1_i_what: "Where ZRO leaving Tier 1 holders (the largest holders the tracker follows, including custody wallets) went in the last 7\u00a0days: an exchange, another Tier 1 address, a bridge to another chain, custody, or unknown.",
     t1_i_src: "Ethereum ZRO transfers from the tracker's transfer ledger (Etherscan), followed forward transfer by transfer, first in first out, up to a hop limit.",
-    t1_i_note: "Report only, no effect on the signal yet. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
+    t1_i_note: "Outflow to exchanges in 7\u00a0days adds to sell risk and blocks buying from the tracker's limit; outflow with an unknown destination only widens the risk range. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
     rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, the largest remaining balance, and how many have moved 95\u00a0% or more.",
     rs_i_src: "Addresses the tracker detected sending ZRO to exchange wallets on Ethereum (10,000 ZRO or more in total); their balances are read on-chain every run.",
     rs_i_note: "A deposit to an exchange is not a realised sale.",
@@ -376,6 +377,8 @@
     reason_decision_history_write_failed: "the decision history could not be saved",
     reason_decision_evaluation_failed: "the decision evaluation failed",
     reason_tier1_negative_breach_requires_review: "unresolved Tier 1 outflows (automated review, phase 2)",
+    reason_tier1_confirmed_cex_outflow: "Tier 1 outflow to exchanges in 7\u00a0days is above the limit",
+    reason_tier1_flow_unavailable: "the Tier 1 outflow register is unavailable",
     reason_tier1_telemetry_or_persistence_incomplete: "incomplete Tier 1 data",
     reason_review_register_unavailable: "the review register is unavailable",
     reason_tier1_breach_count_unavailable: "the Tier 1 breach count is unavailable",
@@ -388,6 +391,8 @@
     reason_schedule_review_overdue: "review overdue",
     reason_schedule_unavailable: "schedule unavailable",
     blk_tier1_negative_breach_requires_review: "Tier 1 outflows",
+    blk_tier1_confirmed_cex_outflow: "Tier 1 to exchanges",
+    blk_tier1_flow_unavailable: "Tier 1 register",
     blk_tier1_telemetry_or_persistence_incomplete: "Tier 1 data",
     blk_near_term_unlock_amount_unknown: "unlock, size unknown",
     blk_unlock_calendar_unavailable: "unlock calendar",
@@ -873,6 +878,12 @@
       b += '<div class="lrows">' + shown.map(([k, label, tone]) => '<div class="lrow"><span>' + sw(tone) + esc(t(label)) + '</span><span class="v">' + esc(compact(by[k]) + " · " + fmtPct(share(by[k]), 0)) + "</span></div>").join("") + "</div>";
     }
     if (isNum(w30.outflow_zro)) b += '<p class="note">' + esc(t("t1_30d", { zro: fmtZro(w30.outflow_zro), n: fmtNum(w30.items) })) + "</p>";
+    // The buy rule counts by arrival on an exchange, the bar above by departure, so the amounts can differ.
+    const signal = decisionApi ? decisionApi.view(d) : { missing: true };
+    const rule = obj(obj(obj(d.decision_support).guardrails).tier1_cex_rule);
+    if (!signal.missing && isNum(rule.confirmed_cex_7d_zro) && isNum(rule.block_from_zro)) {
+      b += '<p class="note">' + esc(t("t1_rule", { zro: fmtZro(rule.confirmed_cex_7d_zro), limit: fmtZro(rule.block_from_zro) })) + "</p>";
+    }
     return card(t("t1_title"), b, { key: "tier1", info: "t1" });
   }
   function sellersCard(d) {

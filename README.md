@@ -27,7 +27,7 @@ v5 has the same content as v4 but shows it as charts instead of text; explanatio
 2. **Needs attention:** only items that need action. When there is nothing, the section is hidden.
 3. **Now:** the decision signal (score bands against the 60 thresholds, buy blockers as lock badges, a strip of signals over 30 days), price (24 h, 7 d and 30 d badges and an area chart of ZRO/BTC over the last 12 runs) and the unlock (a ring with the share of circulating supply and a strip of the remaining monthly tranches).
 4. **Supply vs demand this month:** the monthly ZRO balance as two bars on one scale (added and removed), the net change and a legend of the items.
-5. **Selling pressure:** exchanges (share of circulating supply), Tier 1 outflows (bar stacked by destination), repeat sellers (ring), large wallets (flow around zero with an uncertainty band).
+5. **Selling pressure:** exchanges (share of circulating supply), Tier 1 outflows (bar stacked by destination, amount counted by the buy rule and its limit), repeat sellers (ring), large wallets (flow around zero with an uncertainty band).
 6. **Demand and value:** ATLAS (daily volume as bars, open interest, traders, markets, upper bound of the burn), ZRO by chain (ring chart) and LayerZero with Stargate (daily revenue as bars).
 7. **Market:** three cards: leverage (position of the OI change on a ±20 % scale), spot flow (share of buyers and sellers) and regime (hit rate at 2, 6 and 24 h as rings with a 50 % mark).
 8. **Key dates:** a timeline with marks for the monthly tranches and the dates from the `key_dates` block; "after" as a dashed band. Below 700 px a list. Each description links to its source.
