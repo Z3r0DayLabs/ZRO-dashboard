@@ -230,7 +230,7 @@
  "cex_i_note": "Solo Ethereum: no se incluyen saldos de exchanges en otras cadenas ni en Zero. Una entrada es un riesgo de oferta, no una venta confirmada.",
  "t1_i_what": "A dónde fue en los últimos 7 días el ZRO que salió de los tenedores Tier 1 (los mayores tenedores que sigue el tracker, incluidas billeteras de custodia): a un exchange, a otra dirección Tier 1, por un puente a otra red, a custodia o a un destino desconocido.",
  "t1_i_src": "Transferencias de ZRO en Ethereum del registro de transferencias del tracker (Etherscan), seguidas hacia adelante una a una, en orden FIFO, hasta un límite de saltos.",
- "t1_i_note": "Las salidas hacia exchanges en 7 días aumentan el riesgo de venta y, a partir del límite del tracker, bloquean la compra; las salidas con destino desconocido solo amplían el rango de riesgo. «Puente» significa que los tokens salieron de Ethereum; no se sabe la red de destino. «Desconocido» no es una venta.",
+ "t1_i_note": "Las salidas hacia exchanges en 7 días bloquean la compra a partir del límite del tracker, pero no aumentan el riesgo de venta; las salidas con destino desconocido solo amplían el rango de riesgo. «Puente» significa que los tokens salieron de Ethereum; no se sabe la red de destino. «Desconocido» no es una venta.",
  "rs_i_what": "El ZRO que aún tienen las direcciones que ya enviaron ZRO a exchanges, la parte de sus tenencias originales que ya movieron, el mayor saldo restante y cuántas movieron el 95% o más.",
  "rs_i_src": "Direcciones que el tracker detectó enviando ZRO a billeteras de exchanges en Ethereum (10,000 ZRO o más en total); sus saldos se leen on-chain en cada ejecución.",
  "rs_i_note": "Un depósito en un exchange no es una venta realizada.",

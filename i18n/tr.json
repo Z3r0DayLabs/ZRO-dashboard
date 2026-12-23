@@ -230,7 +230,7 @@
  "cex_i_note": "Yalnızca Ethereum: diğer zincirlerdeki ve Zero'daki borsa bakiyeleri dahil değildir. Giriş bir arz riskidir, doğrulanmış satış değildir.",
  "t1_i_what": "Tier 1 sahiplerinden (tracker'ın izlediği en büyük sahipler, saklama cüzdanları dahil) çıkan ZRO'nun son 7 günde nereye gittiği: bir borsaya, başka bir Tier 1 adresine, köprüyle başka bir ağa, saklamaya veya bilinmeyen bir yere.",
  "t1_i_src": "Tracker'ın transfer defterindeki (Etherscan) Ethereum ZRO transferleri, transfer transfer ileriye doğru, FIFO yöntemiyle, bir atlama sınırına kadar izlenir.",
- "t1_i_note": "7 günde borsalara giden çıkışlar satış riskini artırır ve tracker sınırından itibaren alımı engeller; hedefi bilinmeyen çıkışlar yalnızca risk aralığını genişletir. “Köprü”, tokenların Ethereum'dan çıktığı anlamına gelir; hedef zincir bilinmiyor. “Bilinmiyor” satış değildir.",
+ "t1_i_note": "7 günde borsalara giden çıkışlar tracker sınırından itibaren alımı engeller, ancak satış riskini artırmaz; hedefi bilinmeyen çıkışlar yalnızca risk aralığını genişletir. “Köprü”, tokenların Ethereum'dan çıktığı anlamına gelir; hedef zincir bilinmiyor. “Bilinmiyor” satış değildir.",
  "rs_i_what": "Daha önce borsalara ZRO göndermiş adreslerin hâlâ tuttuğu ZRO, başlangıçtaki varlıklarının şimdiye kadar taşıdıkları payı, kalan en büyük bakiye ve %95 veya daha fazlasını taşımış olanların sayısı.",
  "rs_i_src": "Tracker'ın Ethereum'da borsa cüzdanlarına ZRO gönderirken tespit ettiği adresler (toplam 10.000 ZRO veya daha fazla); bakiyeleri her çalıştırmada zincir üstünde okunur.",
  "rs_i_note": "Borsaya yatırma gerçekleşmiş bir satış değildir.",

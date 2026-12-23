@@ -304,7 +304,7 @@
     cex_i_note: "Ethereum only: exchange balances on other chains and on Zero are not included. An inflow is supply risk, not a confirmed sale.",
     t1_i_what: "Where ZRO leaving Tier 1 holders (the largest holders the tracker follows, including custody wallets) went in the last 7\u00a0days: an exchange, another Tier 1 address, a bridge to another chain, custody, or unknown.",
     t1_i_src: "Ethereum ZRO transfers from the tracker's transfer ledger (Etherscan), followed forward transfer by transfer, first in first out, up to a hop limit.",
-    t1_i_note: "Outflow to exchanges in 7\u00a0days adds to sell risk and blocks buying from the tracker's limit; outflow with an unknown destination only widens the risk range. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
+    t1_i_note: "Outflow to exchanges in 7\u00a0days blocks buying from the tracker's limit but does not add to sell risk; outflow with an unknown destination only widens the risk range. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
     rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, the largest remaining balance, and how many have moved 95\u00a0% or more.",
     rs_i_src: "Addresses the tracker detected sending ZRO to exchange wallets on Ethereum (10,000 ZRO or more in total); their balances are read on-chain every run.",
     rs_i_note: "A deposit to an exchange is not a realised sale.",

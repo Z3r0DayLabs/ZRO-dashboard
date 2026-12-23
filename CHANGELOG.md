@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 — Exchange outflow no longer adds to sell risk
+
+- Owner's decision, ZRO_monitoring v2.20.1: confirmed Tier 1 arrivals on exchanges only block buying from the tracker's limit; they do not raise sell risk. The "i" text of the Tier 1 card says so in all 15 languages. Outflow with an unknown destination still only widens the risk range. This replaces the first sentence of the entry below.
+
 ## 2026-12-23 — Tier 1 outflow rule for buying
 
 - ZRO_monitoring v2.20.0 replaces the manual Tier 1 review: confirmed arrivals on exchanges within 7 days add to sell risk and block buying from the tracker's limit; outflow with an unknown destination only widens the risk range. The "Now" card names the two new blockers (`TIER1_CONFIRMED_CEX_OUTFLOW`, `TIER1_FLOW_UNAVAILABLE`), and the "i" text of the Tier 1 card no longer says "report only" (15 languages). The text for the former blocker stays for older digests.

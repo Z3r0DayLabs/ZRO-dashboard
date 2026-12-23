@@ -230,7 +230,7 @@
  "cex_i_note": "Jen Ethereum: zůstatky burz na jiných sítích a na Zero nejsou zahrnuty. Příliv je riziko nabídky, ne potvrzený prodej.",
  "t1_i_what": "Kam za posledních 7\u00a0dní odešlo ZRO od držitelů Tier 1 (největších držitelů, které tracker sleduje, včetně úschovních peněženek): na burzu, na jinou adresu Tier 1, přes most do jiné sítě, do úschovy, nebo neznámo kam.",
  "t1_i_src": "Převody ZRO na Ethereu z evidence převodů trackeru (Etherscan), sledované dopředu převod po převodu metodou FIFO, až po limit počtu skoků.",
- "t1_i_note": "Odliv na burzy za 7 dní zvyšuje riziko prodeje a od limitu trackeru blokuje nákup; odliv s neznámým cílem jen rozšiřuje pásmo rizika. „Most“ znamená, že tokeny opustily Ethereum; cílová síť není známa. „Neznámé“ není prodej.",
+ "t1_i_note": "Odliv na burzy za 7 dní blokuje nákup od limitu trackeru, ale riziko prodeje nezvyšuje; odliv s neznámým cílem jen rozšiřuje pásmo rizika. „Most“ znamená, že tokeny opustily Ethereum; cílová síť není známa. „Neznámé“ není prodej.",
  "rs_i_what": "ZRO, které ještě drží adresy, jež už posílaly ZRO na burzy, podíl původních zásob, který už přesunuly, největší zbývající zůstatek a kolik z nich přesunulo 95\u00a0% nebo víc.",
  "rs_i_src": "Adresy, které tracker zachytil při posílání ZRO na burzovní peněženky na Ethereu (celkem 10\u00a0000 ZRO nebo víc); jejich zůstatky se načítají on-chain při každém běhu.",
  "rs_i_note": "Vklad na burzu není uskutečněný prodej.",

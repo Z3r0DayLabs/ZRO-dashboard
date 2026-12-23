@@ -230,7 +230,7 @@
  "cex_i_note": "Chỉ Ethereum: không gồm số dư của sàn trên các chuỗi khác và trên Zero. Dòng vào là rủi ro nguồn cung, không phải giao dịch bán đã xác nhận.",
  "t1_i_what": "ZRO rời khỏi các holder Tier 1 (những holder lớn nhất mà tracker theo dõi, gồm cả ví lưu ký) trong 7 ngày qua đã đi đâu: lên sàn, sang một địa chỉ Tier 1 khác, qua bridge sang mạng khác, vào lưu ký hay không rõ.",
  "t1_i_src": "Các giao dịch chuyển ZRO trên Ethereum từ sổ chuyển khoản của tracker (Etherscan), được lần theo từng giao dịch, theo phương pháp FIFO, đến giới hạn số bước.",
- "t1_i_note": "Dòng ra tới sàn trong 7 ngày làm tăng rủi ro bán và chặn mua khi đạt giới hạn của tracker; dòng ra không rõ đích chỉ mở rộng khoảng rủi ro. “Bridge” nghĩa là token đã rời Ethereum; chưa rõ chuỗi đích. “Không rõ” không phải là bán.",
+ "t1_i_note": "Dòng ra tới sàn trong 7 ngày chặn mua khi đạt giới hạn của tracker nhưng không làm tăng rủi ro bán; dòng ra không rõ đích chỉ mở rộng khoảng rủi ro. “Bridge” nghĩa là token đã rời Ethereum; chưa rõ chuỗi đích. “Không rõ” không phải là bán.",
  "rs_i_what": "Lượng ZRO vẫn còn trong các địa chỉ từng gửi ZRO lên sàn, phần lượng nắm giữ ban đầu mà họ đã chuyển đi, số dư còn lại lớn nhất và số địa chỉ đã chuyển từ 95% trở lên.",
  "rs_i_src": "Các địa chỉ mà tracker phát hiện gửi ZRO tới ví sàn trên Ethereum (tổng cộng từ 10.000 ZRO trở lên); số dư của họ được đọc on-chain mỗi lần chạy.",
  "rs_i_note": "Nạp lên sàn không phải là đã bán.",
