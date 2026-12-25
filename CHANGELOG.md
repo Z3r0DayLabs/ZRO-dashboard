@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — Balance changes on Zero
+
+- The Zero row in "Details" lists the largest balance changes of tracked addresses on Zero in the last 7 days, read from `zero_native_balances.movements` (ZRO_monitoring v2.21.0). They are differences between two runs, single transfers are not visible, and the row says since when it tracks while the 7 days are not complete. Older digests without the field show the row as before.
+- The group `bridge_beneficiary` has a name in all 15 languages (it was shown as raw text), and the source text gives the current limit of 500 addresses per run (it said 250).
+- Tests: a change, an empty complete window, and a digest without the field.
+
 ## 2026-12-23 — Exchange outflow no longer adds to sell risk
 
 - Owner's decision, ZRO_monitoring v2.20.1: confirmed Tier 1 arrivals on exchanges only block buying from the tracker's limit; they do not raise sell risk. The "i" text of the Tier 1 card says so in all 15 languages. Outflow with an unknown destination still only widens the risk range. This replaces the first sentence of the entry below.

@@ -215,6 +215,10 @@
     d_zero_partial: "partial, {read} of {total} addresses",
     d_zero_complete: "{read} addresses",
     d_zero_note: "A zero balance on Zero is not proof: a contract may not exist there. An incomplete read is not zero.",
+    d_zero_mv: "Balance changes on Zero, last 7 days",
+    d_zero_mv_since: "Tracked since {date}, so the 7 days are not complete yet.",
+    d_zero_mv_none: "No change of 1 ZRO or more.",
+    d_zero_mv_note: "Difference of balances between two runs. Single transfers are not visible.",
     d_akita: "Akita progress",
     d_commits: "Commits in 7\u00a0days (reference)",
     d_last_commit: "Last commit",
@@ -343,7 +347,7 @@
     d_hold_i_what: "Tracked wallets grouped by type (institutions and custody, large private wallets, exchanges, market makers, treasuries) by share of the ZRO they hold, and ZRO supply per chain. The check confirms that all chains add up to 1\u00a0billion.",
     d_hold_i_src: "Wallet types from on-chain contract code; chain supplies from LayerZero's official OFT contract list, read through public RPCs, and the Zero reserve contract.",
     d_zero_i_what: "Native ZRO on Zero held by tracked Tier 1 and exchange addresses.",
-    d_zero_i_src: "LayerZero's public Zero RPC; addresses from the tracker's watchlist, up to 250 per run.",
+    d_zero_i_src: "LayerZero's public Zero RPC; addresses from the tracker's watchlist, up to 500 per run.",
     d_ak_i_what: "Commits in the last 7\u00a0days to LayerZero-Labs/akita (the proving core of Zero) against its usual level, and days since the last commit.",
     d_ak_i_src: "GitHub API, fetched once a day.",
     // ── labels for codes in the digest (looked up with label(prefix, code)) ──
@@ -421,6 +425,7 @@
     zgroup_cex: "Exchanges",
     zgroup_tier1_bitgo: "Tier 1, BitGo custody",
     zgroup_tier1_cluster: "Tier 1, other wallets",
+    zgroup_bridge_beneficiary: "Receivers of confirmed bridge transfers",
     balitem_unlock: "Unlock",
     balitem_staking_issuance: "Zero staking issuance",
     balitem_stargate_buyback: "Stargate buyback (not burned)",
@@ -1100,6 +1105,17 @@
   // ── details (collapsed) ───────────────────────────────────────────────────
   const short = (a) => (typeof a === "string" && a.length > 12 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "");
   const drow = (summary, body, infoKey, infoTitle, vars) => '<div class="drow"><details><summary>' + esc(summary) + "</summary>" + body + "</details>" + info(infoKey, infoTitle || summary, vars) + "</div>";
+  // Net balance changes between runs; the tracker cannot see single transfers on Zero.
+  function zeroMovements(zb) {
+    const mv = obj(zb.movements), w = obj(obj(mv.windows)["7d"]);
+    if (!isNum(w.movements)) return "";
+    const rows = (Array.isArray(w.largest) ? w.largest : []).map(obj).filter((m) => isNum(m.delta_zro)).slice(0, 5);
+    let b = '<div class="cap gap">' + esc(t("d_zero_mv")) + "</div>";
+    b += rows.length ? '<ul class="list compact">' + rows.map((m) => "<li><span>" + esc((label("zgroup_", m.group) || humanCode(m.group)) + " · " + short(m.address)) + "</span><span>" + esc(fmtZro(m.delta_zro, true)) + "</span></li>").join("") + "</ul>"
+      : '<p class="muted">' + esc(t("d_zero_mv_none")) + "</p>";
+    if (w.window_covered !== true && mv.tracking_since_iso_utc) b += '<p class="note">' + esc(t("d_zero_mv_since", { date: localDate(mv.tracking_since_iso_utc) })) + "</p>";
+    return b + '<p class="note">' + esc(t("d_zero_mv_note")) + "</p>";
+  }
   function details(d) {
     let out = "";
     const nm = obj(d.named_movers_rolling_24h), movers = arr(nm.reducing).concat(arr(nm.adding)).filter((m) => isNum(obj(m).delta));
@@ -1149,7 +1165,7 @@
       const status = isNum(zb.addresses_read) && isNum(zb.addresses_total) && zb.addresses_read < zb.addresses_total
         ? t("d_zero_partial", { read: fmtNum(zb.addresses_read), total: fmtNum(zb.addresses_total) }) : t("d_zero_complete", { read: fmtNum(zb.addresses_read) });
       out += drow(t("d_zero", { status }), '<ul class="list compact">' + Object.keys(groups).map((k) => "<li><span>" + esc(label("zgroup_", k) || humanCode(k)) + "</span><span>" + esc(fmtZro(groups[k])) + "</span></li>").join("") + "</ul>"
-        + '<p class="note">' + esc(t("d_zero_note")) + "</p>", "d_zero");
+        + '<p class="note">' + esc(t("d_zero_note")) + "</p>" + zeroMovements(zb), "d_zero");
     }
     const ak = obj(obj(d.github_core).akita), mi = obj(ak.momentum_info);
     if (isNum(ak.commits_7d)) {

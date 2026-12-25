@@ -86,6 +86,12 @@ def new_blocks():
                 {"id": "unlock", "effect": "increase", "zro": 23.63e6, "basis": "unlock calendar"},
                 {"id": "stargate_buyback", "effect": "decrease", "zro": 153785.0, "basis": "month to date"},
                 {"id": "interop_burn", "effect": "decrease", "zro": None}], "net": {"zro": 23.47e6, "offset_pct": 0.7}},
+            "zero_native_balances": {"status": "ok", "addresses_read": 334, "addresses_total": 334, "by_group_zro": {"cex": 0.0, "bridge_beneficiary": 1950.8},
+                "movements": {"status": "active", "tracking_since_iso_utc": "2026-12-19T23:02:00Z", "windows": {
+                    "24h": {"window_covered": True, "movements": 0, "net_by_group_zro": {}, "largest": []},
+                    "7d": {"window_covered": False, "movements": 1, "net_by_group_zro": {"tier1_cluster": -1500.5}, "largest": [
+                        {"address": "0x" + "ab" * 20, "group": "tier1_cluster", "label": "x", "from_iso_utc": "2026-12-19T23:02:00Z",
+                         "to_iso_utc": "2026-12-20T03:02:00Z", "delta_zro": -1500.5, "balance_zro": 10.0}]}}}},
             "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
 
@@ -323,6 +329,20 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("Last 30\u00a0days: 5K\u00a0ZRO in 9 transfers.", supply)
         down = run({"meta": meta(), "tier1_flow": {"status": "error", "error_code": "TIER1_FLOW_LEDGER_UNAVAILABLE"}})["parts"]["supply"]
         self.assertIn("unavailable in this run (tier1 flow ledger unavailable)", down)
+
+    def test_balance_changes_on_zero(self):
+        d = new_blocks()
+        details = run(d)["parts"]["details"]
+        self.assertIn("<li><span>Tier 1, other wallets · 0xabab…abab</span><span>−1.5K\u00a0ZRO</span></li>", details)
+        self.assertIn("Tracked since Dec 19", details)
+        self.assertIn("Receivers of confirmed bridge transfers", details)
+        week = d["zero_native_balances"]["movements"]["windows"]["7d"]
+        week.update(window_covered=True, movements=0, largest=[])
+        details = run(d)["parts"]["details"]
+        self.assertIn("No change of 1 ZRO or more.", details)
+        self.assertNotIn("Tracked since", details)
+        del d["zero_native_balances"]["movements"]  # digest older than ZRO_monitoring v2.21.0
+        self.assertNotIn("Balance changes on Zero", run(d)["parts"]["details"])
 
     def test_new_tracker_blocks_render_when_published(self):
         d = new_blocks()
