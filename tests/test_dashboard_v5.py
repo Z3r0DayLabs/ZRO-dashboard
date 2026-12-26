@@ -233,10 +233,15 @@ class BehaviourTests(unittest.TestCase):
         d = {"meta": meta(), "tier1_flow": flow, "decision_support": decision("BUY_BLOCKED", guardrails={
             "buy_blockers": ["TIER1_CONFIRMED_CEX_OUTFLOW", "TIER1_FLOW_UNAVAILABLE"], "tier1_cex_rule": rule})}
         parts = run(d)["parts"]
-        self.assertIn('title="Tier 1 outflow to exchanges in 7\u00a0days is above the limit"', parts["now"])
+        self.assertIn('title="Tier 1 outflow to exchanges and DEX in 7\u00a0days is above the limit"', parts["now"])
         self.assertIn(">Tier 1 to exchanges<", parts["now"])
         self.assertIn(">Tier 1 register<", parts["now"])
         self.assertIn("Arrived on exchanges in 7\u00a0days: 1.07M\u00a0ZRO. Buying is blocked from 1M\u00a0ZRO.", parts["supply"])
+        rule["confirmed_dex_7d_zro"] = 163500.0  # ZRO_monitoring v2.22.0
+        flow["summary"]["windows"]["7d"] = {"outflow_zro": 1000.0, "by_class_zro": {"cex": 600.0, "dex": 400.0}}
+        both = run(d)["parts"]["supply"]
+        self.assertIn("Arrived on exchanges and DEX in 7\u00a0days: 1.23M\u00a0ZRO. Buying is blocked from 1M\u00a0ZRO.", both)
+        self.assertIn('aria-label="Exchange 60%, DEX 40%"', both)
         old = run({"meta": meta(), "tier1_flow": flow, "decision_support": decision("HOLD")})["parts"]["supply"]
         self.assertNotIn("Buying is blocked from", old)
 

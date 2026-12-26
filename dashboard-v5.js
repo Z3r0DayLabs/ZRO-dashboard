@@ -142,12 +142,14 @@
     collecting: "collecting",
     t1_title: "Tier 1 outflows · 7\u00a0d",
     t1_cex: "Exchange",
+    t1_dex: "DEX",
     t1_internal: "Internal transfers",
     t1_bridge: "Bridge to another chain",
     t1_custody: "Custody",
     t1_unresolved: "Unknown",
     t1_30d: "Last 30\u00a0days: {zro} in {n} transfers.",
     t1_rule: "Arrived on exchanges in 7\u00a0days: {zro}. Buying is blocked from {limit}.",
+    t1_rule_dex: "Arrived on exchanges and DEX in 7\u00a0days: {zro}. Buying is blocked from {limit}.",
     t1_unavailable: "Tier 1 outflow data is unavailable in this run ({status}).",
     rs_title: "Repeat sellers",
     wh_title: "Large wallets · 24\u00a0h",
@@ -304,11 +306,11 @@
     dt_i_src: "Curated list in the tracker repository (dashboard_key_dates_v1.json); monthly tranches from the unlock calendar. Each label links its source.",
     dt_i_upd: "When the list is edited; dates that have passed drop out by themselves.",
     cex_i_what: "ZRO held on tracked exchange wallets on Ethereum and its share of circulating supply; the change over 7 and 30\u00a0days, over 24\u00a0h (percentage points of circulating supply) and since the previous run.",
-    cex_i_src: "Balances read on-chain through Ethereum RPC; exchange wallets from the tracker's watchlist; circulating supply from CoinGecko. Trends compare with the tracker's history for the same set of wallets.",
+    cex_i_src: "Balances read on-chain through Ethereum RPC; exchange wallets from the tracker's address lists; circulating supply from CoinGecko. Trends compare with the tracker's history for the same set of wallets.",
     cex_i_note: "Ethereum only: exchange balances on other chains and on Zero are not included. An inflow is supply risk, not a confirmed sale.",
-    t1_i_what: "Where ZRO leaving Tier 1 holders (the largest holders the tracker follows, including custody wallets) went in the last 7\u00a0days: an exchange, another Tier 1 address, a bridge to another chain, custody, or unknown.",
+    t1_i_what: "Where ZRO leaving Tier 1 holders (the largest holders the tracker follows, including custody wallets) went in the last 7\u00a0days: an exchange, a DEX, another Tier 1 address, a bridge to another chain, custody, or unknown.",
     t1_i_src: "Ethereum ZRO transfers from the tracker's transfer ledger (Etherscan), followed forward transfer by transfer, first in first out, up to a hop limit.",
-    t1_i_note: "Outflow to exchanges in 7\u00a0days blocks buying from the tracker's limit but does not add to sell risk; outflow with an unknown destination only widens the risk range. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
+    t1_i_note: "Outflow to exchanges and DEX in 7\u00a0days blocks buying from the tracker's limit but does not add to sell risk; outflow with an unknown destination only widens the risk range. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
     rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, the largest remaining balance, and how many have moved 95\u00a0% or more.",
     rs_i_src: "Addresses the tracker detected sending ZRO to exchange wallets on Ethereum (10,000 ZRO or more in total); their balances are read on-chain every run.",
     rs_i_note: "A deposit to an exchange is not a realised sale.",
@@ -381,7 +383,7 @@
     reason_decision_history_write_failed: "the decision history could not be saved",
     reason_decision_evaluation_failed: "the decision evaluation failed",
     reason_tier1_negative_breach_requires_review: "unresolved Tier 1 outflows (automated review, phase 2)",
-    reason_tier1_confirmed_cex_outflow: "Tier 1 outflow to exchanges in 7\u00a0days is above the limit",
+    reason_tier1_confirmed_cex_outflow: "Tier 1 outflow to exchanges and DEX in 7\u00a0days is above the limit",
     reason_tier1_flow_unavailable: "the Tier 1 outflow register is unavailable",
     reason_tier1_telemetry_or_persistence_incomplete: "incomplete Tier 1 data",
     reason_review_register_unavailable: "the review register is unavailable",
@@ -868,7 +870,7 @@
     if (Object.keys(obj(cx.trend)).length) b += kv(t("cex_trend"), trendPair(obj(cx.trend), (v) => compact(v, true), true));
     return card(t("cex_title"), b + "</div>", { key: "cex", info: "cex" });
   }
-  const T1_CLASSES = [["cex", "t1_cex", "bad"], ["tier1_internal", "t1_internal", "blue"], ["bridge_out", "t1_bridge", "accent"], ["custody", "t1_custody", "ink"], ["unresolved", "t1_unresolved", "grey"]];
+  const T1_CLASSES = [["cex", "t1_cex", "bad"], ["dex", "t1_dex", "warn"], ["tier1_internal", "t1_internal", "blue"], ["bridge_out", "t1_bridge", "accent"], ["custody", "t1_custody", "ink"], ["unresolved", "t1_unresolved", "grey"]];
   function tier1Card(d) {
     const f = obj(d.tier1_flow);
     if (!f.status) return "";
@@ -887,7 +889,9 @@
     const signal = decisionApi ? decisionApi.view(d) : { missing: true };
     const rule = obj(obj(obj(d.decision_support).guardrails).tier1_cex_rule);
     if (!signal.missing && isNum(rule.confirmed_cex_7d_zro) && isNum(rule.block_from_zro)) {
-      b += '<p class="note">' + esc(t("t1_rule", { zro: fmtZro(rule.confirmed_cex_7d_zro), limit: fmtZro(rule.block_from_zro) })) + "</p>";
+      // Since ZRO_monitoring v2.22.0 the limit applies to exchanges and DEX contracts together.
+      const both = isNum(rule.confirmed_dex_7d_zro);
+      b += '<p class="note">' + esc(t(both ? "t1_rule_dex" : "t1_rule", { zro: fmtZro(rule.confirmed_cex_7d_zro + (both ? rule.confirmed_dex_7d_zro : 0)), limit: fmtZro(rule.block_from_zro) })) + "</p>";
     }
     return card(t("t1_title"), b, { key: "tier1", info: "t1" });
   }

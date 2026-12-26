@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Complete exchange set and DEX in the Tier 1 card
+
+- Owner's decision, ZRO_monitoring v2.22.0: 64 more exchange wallets are tracked, and Tier 1 outflow to DEX contracts counts together with exchanges towards the limit that blocks buying. The Tier 1 card shows the class "DEX" and one line with the sum of both (new keys `t1_dex`, `t1_rule_dex`; older digests keep the exchange-only line). The "i" texts and the blocker text name DEX, and the source text of the exchange card says that wallets come from the tracker's address lists (15 languages).
+- The jump of the exchange balance in run #1626 or later comes from the larger wallet set, not from deposits. Trends are computed on the same set, because the tracker restates earlier runs.
+
 ## 2026-12-25 — Balance changes on Zero
 
 - The Zero row in "Details" lists the largest balance changes of tracked addresses on Zero in the last 7 days, read from `zero_native_balances.movements` (ZRO_monitoring v2.21.0). They are differences between two runs, single transfers are not visible, and the row says since when it tracks while the 7 days are not complete. Older digests without the field show the row as before.
