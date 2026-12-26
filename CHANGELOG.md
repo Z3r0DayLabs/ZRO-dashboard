@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — Warnings about suspicious inputs
+
+- ZRO_monitoring v2.25.0 adds warnings to `digest.input_coverage`. "Needs attention" reports a transfer of 1M ZRO or more from a followed wallet to one that is not followed, a move split among several such wallets, an exchange whose open interest is missing, and an input that has not changed for unusually long.
+- The "Data completeness" card lists what adds no information right now: inputs known to stand still, the number of runs with a BUY block, and the rule that cannot fire in the current version. It also shows the total moved to wallets that are not followed and how often the set of open interest exchanges changed.
+- The market share of open interest now compares amounts counted the same way (one side of each position, nine large exchanges). Values with a date are measured every week and expire after 10 days.
+- 14 new texts and two changed texts in 15 languages; `cov_oi_changed` is gone.
+
 ## 2026-12-26 — Data completeness and official unlock amounts
 
 - ZRO_monitoring v2.24.0 publishes `digest.input_coverage`. A new section "Data completeness" shows what share of each input the tracker sees: the 100 largest wallets, ZRO on exchanges, open interest, spot buying and selling, and the circulating supply figure next to LayerZero's own schedule. A table lists the largest wallets on Ethereum that the tracker does not follow. An input that could not be checked says "not checked" and has no bar. Report only, the decision signal does not use it; digests without the field show no section.

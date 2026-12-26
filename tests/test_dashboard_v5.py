@@ -96,7 +96,7 @@ NEW_HOLDER = "0x" + "c1" * 20
 
 
 def input_coverage(**changes):
-    """digest.input_coverage as published by ZRO_monitoring v2.24.0, shortened."""
+    """digest.input_coverage as published by ZRO_monitoring v2.25.0, shortened."""
     holder = lambda address, zro, sender=None: {"address": address, "zro": zro, "received_from": sender}
     new = holder(NEW_HOLDER, 29e6, {"address": "0x" + "d2" * 20, "label": "LayerZero 1", "zro": 29e6})
     block = {"status": "active", "decision_effect": "none", "inputs": {
@@ -106,9 +106,13 @@ def input_coverage(**changes):
                           "wider_check": {"measured": "2026-12-26", "holders_checked": 300, "untracked": 160, "untracked_zro": 126.03e6, "untracked_pct_of_ethereum": 17.4}},
         "exchanges": {"status": "active", "covered_pct": 81.7, "visible_zro": 100.2e6, "other_chains_zro": 22.4e6, "other_chains_measured": "2026-12-26"},
         "circulating_supply": {"status": "active", "zro": 655.6e6, "official_unlocked_zro": 812.25e6, "difference_pct": -19.3, "jump": None},
-        "open_interest": {"status": "active", "venues": ["gate", "okx"], "covered_pct": 16.8, "market_usd": 42.5e6, "market_measured": "2026-12-26",
-                          "previous_venues": ["okx"], "venues_changed": True},
+        "open_interest": {"status": "active", "venues": ["gate", "okx"], "covered_pct": 12.1, "market_usd": 39.3e6, "market_venues": 9, "market_measured": "2026-12-26",
+                          "source_changes": 15, "runs_compared": 42, "missing_sources": []},
         "spot_cvd": {"status": "active", "venue": "binance", "symbol": "ZROUSDT", "covered_pct": 8.5, "market_volume_24h_usd": 25.7e6}},
+        "transfers": {"status": "active", "window_hours": 47.9, "threshold_zro": 1e6, "part_zro": 1e5, "recipients": 10, "total_zro": 3.33e6, "to_untracked": []},
+        "constant_inputs": [{"input": "tier1_panel", "runs": 120, "missing": False, "known": True}, {"input": "price_btc", "runs": 8, "missing": True, "known": False},
+                            {"input": "buy_block", "runs": 232, "missing": False, "known": True}],
+        "unreachable_rules": ["TIER1_CRITICAL_STRONG_SELL"],
         "warnings": [{"code": "NEW_LARGE_HOLDER", **new}]}
     block.update(changes)
     return block
@@ -118,7 +122,10 @@ def new_blocks():
     return {"meta": meta(), "indicator_vote": indicator_vote(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
                 {"code": "CIRCULATING_SUPPLY_JUMP", "from_zro": 399.9e6, "to_zro": 655.3e6, "change_pct": 63.9, "at_iso_utc": "2026-12-19T07:00:00Z"},
-                {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"}]), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
+                {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"},
+                {"code": "LARGE_TRANSFER_TO_UNTRACKED", "address": NEW_HOLDER, "zro": 2.05e6, "received_from": {"address": "0x" + "d2" * 20, "label": "BitGo 7", "zro": 2.05e6}},
+                {"code": "SPLIT_TRANSFER_TO_UNTRACKED", "recipients": 8, "zro": 2.86e6}, {"code": "SOURCE_MISSING", "input": "open_interest", "source": "okx"},
+                {"code": "CONSTANT_INPUT", "input": "price_usd", "runs": 9}, {"code": "CONSTANT_INPUT", "input": "spot_cvd", "runs": 7}]), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
             "cex_aggregate": {"total_zro": 49.9e6, "pct_circulating": 7.62, "tracked_hot_wallets": 65, "net_flow_run": -2133.6,
                               "trend": {"d7": {"status": "available", "delta_zro": 1.2e6}, "d30": {"status": "collecting"}}},
             "atlas": {"status": "active", "source": "atlas_rpc", "source_label": "ATLAS API", "as_of_iso_utc": "2026-12-20T07:00:00Z",
@@ -316,12 +323,15 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn('data-card="coverage"', card)
         self.assertEqual(card.count('<details class="info">'), 1)
         for text in ("100 largest wallets", "Not followed: 9 of 100, 54.9M\u00a0ZRO", "Ethereum only. On other chains: 22.4M\u00a0ZRO (measured Dec 26, 2026)",
-                     "Only Gate, OKX. Whole market: $42.5M (measured Dec 26, 2026)", "The previous run used other exchanges: OKX",
+                     "Only Gate, OKX. 9 large exchanges together: $39.3M (measured Dec 26, 2026)", "Changes in the exchanges used, last 42 runs: 15",
                      "Only Binance ZROUSDT. Whole market: $25.7M in 24\u00a0h", "Unlocked by LayerZero&#39;s schedule: 812.3M\u00a0ZRO",
-                     "160 of the 300 largest wallets on Ethereum are not followed", "707 of 1,042"):
+                     "160 of the 300 largest wallets on Ethereum are not followed", "707 of 1,042",
+                     "wallets that are not followed received 3.33M\u00a0ZRO from followed wallets and kept it. Receiving wallets: 10, each at least 100K\u00a0ZRO",
+                     "Tier 1 score in the older signal panel: the same value in the last 120 runs", "ZRO/BTC: no value in the last 8 runs",
+                     "Buying was blocked in each of the last 232 runs.", "“Strong reduce” right after a Tier 1 outflow: this rule cannot fire in the current version."):
             self.assertIn(text, card)
         self.assertEqual(re.findall(r'<div class="meter flat" aria-hidden="true"><i class="(\w+)" style="width:([\d.]+)%">', card),
-                         [("accent", "90.7"), ("accent", "81.7"), ("warn", "16.8"), ("warn", "8.5")])
+                         [("accent", "90.7"), ("accent", "81.7"), ("warn", "12.1"), ("warn", "8.5")])
         self.assertIn('href="https://etherscan.io/address/' + NEW_HOLDER + '"', card)
         self.assertEqual(card.count(">new</span>"), 1)
         self.assertIn("<td>LayerZero 1</td>", card)
@@ -348,8 +358,17 @@ class BehaviourTests(unittest.TestCase):
         texts = [i["text"] for i in run(new_blocks())["attention"]]
         for text in ("New large wallets the tracker does not follow: 1, together 29M\u00a0ZRO. Details under Data completeness.",
                      "The circulating supply figure jumped by 63.9% between two runs (Dec 19, 2026): from 399.9M to 655.3M\u00a0ZRO.",
-                     "Completeness was not checked in this run: Spot buying and selling.", "A manual measurement is out of date: Open interest."):
+                     "Completeness was not checked in this run: Spot buying and selling.", "A manual measurement is out of date: Open interest.",
+                     "2.05M\u00a0ZRO moved from BitGo 7 to 0xc1c1…c1c1, a wallet the tracker does not follow.",
+                     "2.86M\u00a0ZRO moved in parts from followed wallets to wallets the tracker does not follow. Receiving wallets: 8, period: 48\u00a0h.",
+                     "No open interest from OKX in the last runs, although the tracker usually has it.",
+                     "Inputs that have not changed for unusually long and may be broken: ZRO/USD, Spot buying and selling."):
             self.assertIn(text, texts)
+
+    def test_data_completeness_without_weak_spots(self):
+        card = run({"meta": meta(), "input_coverage": input_coverage(constant_inputs=[], unreachable_rules=[], transfers={"status": "active", "recipients": 0})})["parts"]["coverage"]
+        self.assertNotIn("What currently adds no information", card)
+        self.assertNotIn("Large transfers in the last", card)
 
     def test_foundation_supply_after_the_relock(self):
         d = {"meta": meta(), "unlock_calendar": {"status": "scheduled", "zro": 31.25e6, "date": "2027-01-20", "unscheduled_supply": [
@@ -548,8 +567,10 @@ class BehaviourTests(unittest.TestCase):
         coverage = input_coverage()
         coverage["inputs"]["large_holders"]["largest_untracked"] = [{"address": hostile, "zro": 1e6}, {"address": NEW_HOLDER, "zro": 1e6, "received_from": {"address": hostile, "label": hostile}}]
         coverage["inputs"]["spot_cvd"].update(venue=hostile, symbol=hostile)
-        coverage["inputs"]["open_interest"].update(venues=[hostile], previous_venues=[hostile])
-        coverage["warnings"] = [{"code": "INPUT_CHECK_UNAVAILABLE", "input": hostile}]
+        coverage["inputs"]["open_interest"].update(venues=[hostile])
+        coverage.update(constant_inputs=[{"input": hostile, "runs": 70}], unreachable_rules=[hostile])
+        coverage["warnings"] = [{"code": "INPUT_CHECK_UNAVAILABLE", "input": hostile}, {"code": "SOURCE_MISSING", "source": hostile}, {"code": "CONSTANT_INPUT", "input": hostile},
+                                {"code": "LARGE_TRANSFER_TO_UNTRACKED", "address": hostile, "zro": 2e6, "received_from": {"address": hostile, "label": hostile}}]
         d = {"meta": meta(), "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
              "alerts_detail": [{"severity": "LOW", "label": hostile, "direction": "IN", "zro": 5}],
              "key_dates": {"items": [{"date": "2027-01-01", "title": hostile, "source": hostile, "source_url": "javascript:alert(1)"}]},
