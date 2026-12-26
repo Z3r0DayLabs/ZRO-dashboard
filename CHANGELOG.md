@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Test signal and market direction apart from the buy block
+
+- Owner's decision, ZRO_monitoring v2.23.0: a new card in "Now" shows the test signal `digest.indicator_vote`, a vote of five price indicators on daily candles under two rules (3 of 5, 4 of 5): the current result and since when it holds, each vote, the votes of the last 90 days, and the average price change in the 7 days after each signal next to all days. The card is marked as a test, the decision signal does not use it. Digests without the field show no card.
+- The decision signal card shows the confirmed market direction and the state of buying as two values. `REVIEW_REQUIRED` and `BUY_BLOCKED` only say that buying is blocked, so they no longer hide the direction; the published signal stays visible as a label. Nothing in the signal itself changed. A verified STRONG_SELL stays the headline.
+- 22 new texts and one changed text in 15 languages; `sig_market_pill` is gone. Tests for both cards.
+
 ## 2026-12-26 — Complete exchange set and DEX in the Tier 1 card
 
 - Owner's decision, ZRO_monitoring v2.22.0: 64 more exchange wallets are tracked, and Tier 1 outflow to DEX contracts counts together with exchanges towards the limit that blocks buying. The Tier 1 card shows the class "DEX" and one line with the sum of both (new keys `t1_dex`, `t1_rule_dex`; older digests keep the exchange-only line). The "i" texts and the blocker text name DEX, and the source text of the exchange card says that wallets come from the tracker's address lists (15 languages).

@@ -75,8 +75,25 @@ def decision(signal="REVIEW_REQUIRED", **extra):
 LEAKS = ("undefined", "NaN", "[object", "null", "Infinity")
 
 
+def vote_window(n, first="2025-12-26"):
+    cell = lambda mean, count: {"n": count, "mean_pct": mean}
+    rule = {"by_signal": {"BUY": cell(0.68, 119 if n else 0), "HOLD": cell(None, 0), "SELL": cell(-0.44, 246 if n else 0)}}
+    return {"first_day": first, "all_days": cell(-0.08 if n else None, n), "rules": {"three_of_five": rule, "four_of_five": rule}}
+
+
+def indicator_vote():
+    """digest.indicator_vote as published by ZRO_monitoring v2.23.0, shortened."""
+    return {"status": "active", "test_started_day": "2026-12-26", "last_closed_day": "2026-12-25",
+            "indicators": [{"id": "macd", "vote": "BUY"}, {"id": "ema", "vote": "SELL"}, {"id": "donchian", "vote": "NEUTRAL"},
+                           {"id": "rsi", "vote": "SELL"}, {"id": "cvd", "vote": "SELL"}],
+            "rules": {"three_of_five": {"need": 3, "signal": "SELL", "since_day": "2026-11-04", "days_in_signal": 52, "change_since_start_pct": -65.26},
+                      "four_of_five": {"need": 4, "signal": "HOLD", "since_day": "2026-12-18", "since_day_is_lower_bound": True, "days_in_signal": 8, "change_since_start_pct": -6.49}},
+            "series": {"first_day": "2026-12-23", "buy": [5, 2, 1], "sell": [0, 3, 3]},
+            "evaluation": {"since_test_start": vote_window(0, None), "last_365d": vote_window(365)}}
+
+
 def new_blocks():
-    return {"meta": meta(), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
+    return {"meta": meta(), "indicator_vote": indicator_vote(), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
             "cex_aggregate": {"total_zro": 49.9e6, "pct_circulating": 7.62, "tracked_hot_wallets": 65, "net_flow_run": -2133.6,
                               "trend": {"d7": {"status": "available", "delta_zro": 1.2e6}, "d30": {"status": "collecting"}}},
             "atlas": {"status": "active", "source": "atlas_rpc", "source_label": "ATLAS API", "as_of_iso_utc": "2026-12-20T07:00:00Z",
@@ -216,7 +233,10 @@ class BehaviourTests(unittest.TestCase):
                                           scores={"trend_readiness": {"lower": 30.2, "upper": 45.2}, "dip_readiness": {"score": 12.0},
                                                   "market_sell_risk": {"lower": 28.0, "upper": 43.0}})}
         now = run(d)["parts"]["now"]
-        self.assertIn("Review required", now)
+        self.assertIn('<div class="cap">Market direction</div><div class="fact-v "><span class="tile-v">Hold</span>', now)
+        self.assertRegex(now, r'<div class="cap">Buying</div><div class="fact-v bad"><svg.*?</svg>Blocked</div>')
+        self.assertIn("published signal: review", now)
+        self.assertIn('class="tile tone-neutral" data-tile="decision"', now)
         self.assertIn("30.2–45.2", now)
         self.assertIn("threshold 60", now)
         self.assertIn("reduce from 60", now)
@@ -224,8 +244,46 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn(">Tier 1 outflows<", now)
         self.assertIn("unlock 5\u00a0h ago", now)
         self.assertIn("Buying blocked by", now)
-        self.assertIn("market: hold", now)
         self.assertNotIn("TIER1_NEGATIVE_BREACH_REQUIRES_REVIEW", now)
+
+    def test_market_direction_is_separate_from_the_buy_block(self):
+        def now(signal, blockers=(), **extra):
+            return run({"meta": meta(), "decision_support": decision(signal, guardrails={"buy_blockers": list(blockers)}, **extra)})["parts"]["now"]
+        blocked = now("BUY_BLOCKED", ["TIER1_FLOW_UNAVAILABLE"], market_signal="BUY", raw_candidate_signal="BUY")
+        self.assertIn('<span class="tile-v">Buy</span>', blocked)
+        self.assertIn("Blocked</div>", blocked)
+        self.assertIn("published signal: blocked", blocked)
+        pending = now("BUY_BLOCKED", ["TIER1_FLOW_UNAVAILABLE"], market_signal="CONFIRMATION_PENDING", raw_candidate_signal="BUY")
+        self.assertIn('<span class="tile-v">Awaiting confirmation</span>', pending)
+        self.assertIn("before guards: buy", pending)
+        free = now("SELL", market_signal="SELL")
+        self.assertIn('<span class="tile-v">Reduce</span>', free)
+        self.assertIn(">Not blocked</div>", free)
+        self.assertNotIn("published signal", free)
+        # Verified critical evidence overrides the market candidate and must stay in the headline.
+        self.assertIn('<span class="tile-v">Strong reduce</span>', now("STRONG_SELL", ["TIER1_FLOW_UNAVAILABLE"], market_signal="HOLD"))
+
+    def test_indicator_vote_card(self):
+        vote = indicator_vote()
+        now = run({"meta": meta(), "indicator_vote": vote})["parts"]["now"]
+        self.assertIn('data-card="vote"', now)
+        self.assertIn('<span class="vote-v bad">Reduce</span><span class="sub">since Nov 4, 2026 (52\u00a0d), price −65.3%</span>', now)
+        self.assertIn("since ≤\u00a0Dec 18, 2026", now)
+        for text in ("MACD 12/26/9: buy", "EMA 20/50: reduce", "Donchian 20: neutral", "3 of 5, last 365\u00a0days", "all days", "(n\u00a0365)",
+                     "The test runs since Dec 26, 2026. Its first 7-day results come after Jan 3, 2027."):
+            self.assertIn(text, now)
+        self.assertIn('aria-label="Last 3\u00a0days: majority for buying on 1\u00a0days, for reducing on 2\u00a0days"', now)
+        self.assertEqual((now.count('class="up"'), now.count('class="down"')), (1, 2))
+        self.assertNotIn("3 of 5, test", now)
+        vote["evaluation"]["last_365d"]["all_days"]["mean_pct"] = -0.04
+        self.assertIn('<td class="num ">0.0% <span', run({"meta": meta(), "indicator_vote": vote})["parts"]["now"])
+        vote["evaluation"]["since_test_start"] = vote_window(12)
+        later = run({"meta": meta(), "indicator_vote": vote})["parts"]["now"]
+        self.assertIn("3 of 5, test", later)
+        self.assertNotIn("Its first 7-day results", later)
+        failed = run({"meta": meta(), "indicator_vote": {"status": "unavailable", "error_code": "CANDLES_UNAVAILABLE"}})["parts"]["now"]
+        self.assertIn("Daily prices are unavailable, so there is no vote.", failed)
+        self.assertNotIn('data-card="vote"', run({"meta": meta()})["parts"]["now"])
 
     def test_tier1_exchange_rule_blockers_and_amount(self):
         rule = {"confirmed_cex_7d_zro": 1068724.0, "blocking_zro": 1068724.0, "block_from_zro": 1000000.0, "accepted_entities": []}

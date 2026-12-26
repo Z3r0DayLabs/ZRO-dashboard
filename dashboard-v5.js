@@ -231,7 +231,11 @@
     run_at: "Run #{n} · {time}",
     missing_one: "{n} input missing",
     missing_many: "{n} inputs missing",
-    sig_market_pill: "market: {signal}",
+    sig_direction: "Market direction",
+    sig_buying: "Buying",
+    sig_buying_blocked: "Blocked",
+    sig_buying_open: "Not blocked",
+    sig_published_pill: "published signal: {signal}",
     sig_candidate_pill: "before guards: {signal}",
     sig_confirm_pill: "confirmation {streak}/{required}",
     sig_blocked_by: "Buying blocked by",
@@ -293,9 +297,26 @@
     info_upd: "Updated",
     info_note: "Keep in mind",
     info_upd_run: "Every tracker run, about every {h}\u00a0h.",
-    sig_i_what: "The tracker's rule-based signal: buy, hold or reduce. Two scores drive it: buy readiness (trend or dip path; buying needs 60 or more and low sell risk) and sell risk (reduce from 60); the bars show each score or score range against its threshold. Guards, such as an unlock in the next hours, can block buying. The strip shows how often each signal appeared in the last 30\u00a0days; the price change after each signal is under Details.",
+    sig_i_what: "The tracker's rule-based signal: buy, hold or reduce. Two scores drive it: buy readiness (trend or dip path; buying needs 60 or more and low sell risk) and sell risk (reduce from 60); the bars show each score or score range against its threshold. Guards, such as an unlock in the next hours, can block buying, so the card shows the market direction and the state of buying separately. The strip shows how often each signal appeared in the last 30\u00a0days; the price change after each signal is under Details.",
     sig_i_src: "Decision engine zro_decision_v2 in the ZRO Tracker. Inputs: ZRO price and ZRO/BTC, Binance spot buying and selling, large-wallet flows, exchange balances, open interest and funding, unlocks against buybacks, and the unlock calendar. History from the tracker's decision log.",
     sig_i_note: "Heuristic rules, not backtested. A score shown as a range means some inputs are uncertain.",
+    vote_title: "Test signal: vote of 5 indicators",
+    vote_badge: "test",
+    vote_rule: "{need} of 5",
+    vote_since: "since {date} ({n}\u00a0d), price {pct}",
+    vote_neutral: "neutral",
+    vote_strip: "Votes per day, last {d}\u00a0days: up = majority for buying, down = for reducing",
+    vote_strip_label: "Last {d}\u00a0days: majority for buying on {buy}\u00a0days, for reducing on {sell}\u00a0days",
+    vote_after: "Average price change in the 7\u00a0days after each signal",
+    vote_all_days: "all days",
+    vote_period_test: "{need} of 5, test",
+    vote_period_year: "{need} of 5, last 365\u00a0days",
+    vote_wait: "The test runs since {date}. Its first 7-day results come after {first}.",
+    vote_unavailable: "Daily prices are unavailable, so there is no vote.",
+    vote_i_what: "Five common price indicators each vote for buying or reducing: MACD, the 20 and 50-day averages, a 20-day breakout (Donchian), RSI and the surplus of buyers (CVD). Two rules are compared: at least 3 of 5 votes, and at least 4 of 5, where a 3:2 split means hold. The table shows how the price moved in the 7\u00a0days after each signal; a useful signal differs clearly from the “all days” column.",
+    vote_i_src: "Daily ZRO/USDT candles from Binance Spot, calculated by the ZRO Tracker (zro_indicator_vote_v1) with the usual textbook settings.",
+    vote_i_upd: "Once a day, after the UTC day closes.",
+    vote_i_note: "This is a test. The decision signal does not use it. On ZRO prices since August 2024 the vote softened declines but did not predict rises. The last 365\u00a0days are past data, only the test rows are a fair check. Neighbouring days overlap, so n overstates the evidence.",
     un_i_what: "The next or most recent scheduled ZRO vesting unlock: amount, time, its share of circulating supply (the ring) and the range reported by other trackers. The strip shows the remaining monthly tranches.",
     un_i_src: "Unlock calendar in the tracker repository (unlock_schedule_v1.json), reviewed by hand. Amount and time as reported by DefiLlama.",
     un_i_upd: "When the calendar is reviewed (date at the bottom); the countdown updates every run.",
@@ -573,6 +594,8 @@
       + '<header class="card-h"><h3>' + esc(title) + "</h3>" + (tools ? '<div class="card-tools">' + tools + "</div>" : "") + "</header>"
       + body + "</article>";
   }
+  // Caption above a value (already escaped HTML), for two or more values side by side.
+  const fact = (k, v, tone) => '<div class="fact"><div class="cap">' + esc(k) + '</div><div class="fact-v ' + (tone || "") + '">' + v + "</div></div>";
   const tileHead = (title, key) => '<div class="tile-h"><div class="tile-k">' + esc(title) + "</div>" + info(key, title) + "</div>";
   function table(head, rows, opts) {
     const o = opts || {};
@@ -734,16 +757,20 @@
   }
   function decisionTile(d) {
     const v = decisionApi ? decisionApi.view(d) : { signal: "SIGNAL_UNAVAILABLE", missing: true, reason: "PRIMARY_V2_NOT_PUBLISHED" };
-    const tone = SIGNAL_TONE[v.signal] || "muted";
-    let pills = "", body = "";
+    // Two published outcomes only say that buying is blocked. The headline then shows the confirmed
+    // market direction, and the block has its own field, so neither hides the other.
+    const head = !v.missing && (v.signal === "REVIEW_REQUIRED" || v.signal === "BUY_BLOCKED") && v.market_signal ? v.market_signal : v.signal;
+    const tone = SIGNAL_TONE[head] || "muted";
+    let pills = "", body = "", buying = "";
     if (v.missing) {
       body += '<p class="lead">' + esc(sentence(reason(v.reason)) + ".") + "</p>";
     } else {
       const gaps = arr(v.data_gaps), blockers = arr(obj(v.guardrails).buy_blockers);
       if (v.signal === "SIGNAL_UNAVAILABLE" && gaps.length) body += '<p class="lead">' + esc(sentence(gaps.map(reason).join("; ")) + ".") + "</p>";
       if (v.signal !== "SIGNAL_UNAVAILABLE") {
-        if (v.market_signal) pills += pill(t("sig_market_pill", { signal: sigShort(v.market_signal) }));
+        if (head !== v.signal) pills += pill(t("sig_published_pill", { signal: sigShort(v.signal) }));
         if (v.raw_candidate_signal && v.raw_candidate_signal !== v.signal && v.raw_candidate_signal !== v.market_signal) pills += pill(t("sig_candidate_pill", { signal: sigShort(v.raw_candidate_signal) }));
+        if (Array.isArray(obj(v.guardrails).buy_blockers)) buying = fact(t("sig_buying"), blockers.length ? LOCK + esc(t("sig_buying_blocked")) : esc(t("sig_buying_open")), blockers.length ? "bad" : "");
         const c = obj(v.action_confirmation);
         if (isNum(c.required_runs)) pills += pill(t("sig_confirm_pill", { streak: fmtNum(c.streak), required: fmtNum(c.required_runs) }));
       }
@@ -761,7 +788,54 @@
     }
     body += historyStrip(d);
     return '<article class="tile tone-' + tone + '" data-tile="decision">' + tileHead(t("sig_title"), "sig")
-      + '<div class="tile-main"><span class="tile-v">' + esc(signalLabel(v.signal)) + "</span>" + pills + "</div>" + body + "</article>";
+      + '<div class="facts">' + fact(t("sig_direction"), '<span class="tile-v">' + esc(signalLabel(head)) + "</span>") + buying + "</div>"
+      + (pills ? '<div class="pills sig-pills">' + pills + "</div>" : "") + body + "</article>";
+  }
+
+  // ── test signal: vote of five indicators (ZRO_monitoring zro_indicator_vote_v1, report only) ──
+  const VOTE_NAMES = { macd: "MACD 12/26/9", ema: "EMA 20/50", donchian: "Donchian 20", rsi: "RSI 14", cvd: "CVD 7" };
+  const VOTE_RULES = ["three_of_five", "four_of_five"];
+  // One column per day around a zero line: height and side follow buy votes minus sell votes.
+  function voteStrip(series) {
+    const buy = arr(series.buy), sell = arr(series.sell), n = Math.min(buy.length, sell.length);
+    if (n < 2) return "";
+    const net = buy.slice(-n).map((b, i) => b - sell.slice(-n)[i]);
+    const bars = net.map((v, i) => { const h = Math.abs(v) * 4; return h ? '<rect class="' + (v > 0 ? "up" : "down") + '" x="' + (i + 0.12).toFixed(2) + '" y="' + (v > 0 ? 20 - h : 20) + '" width="0.76" height="' + h + '"/>' : ""; }).join("");
+    return '<div class="strip"><div class="cap">' + esc(t("vote_strip", { d: fmtNum(n) })) + '</div><svg class="vote-strip" viewBox="0 0 ' + n + ' 40" preserveAspectRatio="none" role="img" aria-label="'
+      + esc(t("vote_strip_label", { d: fmtNum(n), buy: fmtNum(net.filter((v) => v > 0).length), sell: fmtNum(net.filter((v) => v < 0).length) })) + '">' + bars
+      + '<line x1="0" y1="20" x2="' + n + '" y2="20"/></svg></div>';
+  }
+  function voteOutcomes(ev, startedDay) {
+    const test = obj(ev.since_test_start), year = obj(ev.last_365d);
+    const cell = (x) => {
+      if (!isNum(x.mean_pct) || !(x.n > 0)) return td("—", "num muted");
+      const v = Math.round(x.mean_pct * 10) / 10 || 0; // rounded first, so that no "−0.0" appears
+      return td(esc(fmtPct(v, 1, true)) + ' <span class="muted">(n\u00a0' + esc(fmtNum(x.n)) + ")</span>", "num " + toneOf(v));
+    };
+    const rows = (w, key) => (isNum(obj(w.all_days).n) && w.all_days.n > 0 ? VOTE_RULES.map((r, i) => {
+      const by = obj(obj(obj(w.rules)[r]).by_signal);
+      return "<tr>" + td(esc(t(key, { need: fmtNum(3 + i) }))) + ["BUY", "HOLD", "SELL"].map((s) => cell(obj(by[s]))).join("") + cell(w.all_days) + "</tr>";
+    }) : []);
+    const measured = rows(test, "vote_period_test"), all = measured.concat(rows(year, "vote_period_year"));
+    const start = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(startedDay || ""));
+    // A day closes at midnight UTC and its result needs the close seven days later.
+    const first = start ? new Date(Date.UTC(+start[1], +start[2] - 1, +start[3] + 8)).toISOString() : "";
+    return (all.length ? '<div class="strip"><div class="cap">' + esc(t("vote_after")) + "</div>"
+      + table([""].concat(["BUY", "HOLD", "SELL"].map(sigShort), t("vote_all_days")), all, { num: [1, 2, 3, 4] }) + "</div>" : "")
+      + (!measured.length && first ? '<p class="note">' + esc(t("vote_wait", { date: fmtDay(startedDay), first: fmtDay(first) })) + "</p>" : "");
+  }
+  function voteCard(d) {
+    const v = obj(d.indicator_vote);
+    if (!v.status) return "";
+    const opts = { key: "vote", cls: "wide", info: "vote", badge: [t("vote_badge"), "warn"] };
+    if (v.status !== "active") return card(t("vote_title"), '<p class="lead">' + esc(t("vote_unavailable")) + "</p>", opts);
+    const tone = (s) => (s === "BUY" ? "good" : s === "SELL" ? "bad" : "");
+    const facts = VOTE_RULES.map((key) => obj(obj(v.rules)[key])).filter((r) => r.signal).map((r) =>
+      fact(t("vote_rule", { need: fmtNum(r.need) }), '<span class="vote-v ' + tone(r.signal) + '">' + esc(signalLabel(r.signal)) + '</span><span class="sub">'
+        + esc(t("vote_since", { date: (r.since_day_is_lower_bound ? "≤\u00a0" : "") + fmtDay(r.since_day), n: fmtNum(r.days_in_signal), pct: fmtPct(r.change_since_start_pct, 1, true) })) + "</span>")).join("");
+    const votes = arr(v.indicators).map((x) => chip((VOTE_NAMES[x.id] || humanCode(x.id)) + ": " + (x.vote === "NEUTRAL" ? t("vote_neutral") : sigShort(x.vote)), tone(x.vote))).join("");
+    return card(t("vote_title"), '<div class="vote"><div><div class="facts">' + facts + '</div><div class="chips">' + votes + "</div>" + voteStrip(obj(v.series)) + "</div><div>"
+      + voteOutcomes(obj(v.evaluation), v.test_started_day) + "</div></div>", opts);
   }
 
   function unscheduled(u, id) { return arr(u.unscheduled_supply).find((x) => obj(x).id === id) || null; }
@@ -1186,7 +1260,7 @@
     return {
       status: header(d, nowMs),
       attention: attention(d, nowMs),
-      now: decisionTile(d) + priceTile(d) + unlockTile(d),
+      now: decisionTile(d) + priceTile(d) + unlockTile(d) + voteCard(d),
       balance: balanceCard(d),
       supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d),
       value: atlasCard(d) + chainsCard(d) + lzCard(d),
