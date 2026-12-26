@@ -2,7 +2,7 @@
   "schema": "zro_tracker_schedule_v1",
   "version": "2.0.0",
   "source": "scripts/tracker_schedule.py (DECLARED)",
-  "commit": "af01731232639948e98ccf8ed38d85d5df4cf624",
+  "commit": "b14756ed756f7673bfc8d3228e9972fe911ecbe8",
   "trigger": "cron-job.org",
   "method": "workflow_dispatch of zro-tracker.yml on main through the GitHub API",
   "timezone": "Europe/Bratislava",
