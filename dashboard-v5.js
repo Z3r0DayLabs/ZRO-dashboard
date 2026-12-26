@@ -92,6 +92,7 @@
     sec_supply: "Selling pressure",
     sec_value: "Demand and value",
     sec_market: "Market · context, no proven predictive value",
+    sec_coverage: "Data completeness",
     sec_events: "Events · last 7\u00a0days",
     sec_details: "Details",
     att_stale: "Data is not current: the last run was {age} ago. Check the tracker's run history.",
@@ -99,6 +100,11 @@
     att_unlock_calendar: "The unlock calendar needs a review ({reason}); buying stays blocked until someone verifies the next tranche.",
     att_signal_missing: "The decision signal is not usable for this run: {reason}.",
     att_history: "The decision history could not be loaded or saved: {reason}.",
+    att_cov_holder: "New large wallets the tracker does not follow: {n}, together {zro}. Details under Data completeness.",
+    att_cov_supply: "The circulating supply figure jumped by {pct} between two runs ({date}): from {from} to {to}.",
+    att_cov_input: "Completeness was not checked in this run: {list}.",
+    att_cov_ref: "A manual measurement is out of date: {list}.",
+    att_cov_none: "The data completeness check did not run.",
     sig_title: "Decision signal",
     sig_missing: "Missing inputs",
     sig_ready: "Buy readiness ({path})",
@@ -121,6 +127,8 @@
     un_stake: "Zero staking lock ends",
     un_foundation: "Foundation, unscheduled",
     un_terms_unknown: "{zro}, terms unknown",
+    un_foundation_free: "Foundation, unlocked",
+    un_foundation_staked: "{zro}, {staked} of it staked",
     un_unavailable: "Unlock calendar unavailable: {reason}.",
     un_complete: "Monthly vesting is complete. Supply now changes through staking issuance and burns.",
     un_reviewed: "Calendar reviewed {date}",
@@ -318,9 +326,9 @@
     vote_i_upd: "Once a day, after the UTC day closes.",
     vote_i_note: "This is a test. The decision signal does not use it. On ZRO prices since August 2024 the vote softened declines but did not predict rises. The last 365\u00a0days are past data, only the test rows are a fair check. Neighbouring days overlap, so n overstates the evidence.",
     un_i_what: "The next or most recent scheduled ZRO vesting unlock: amount, time, its share of circulating supply (the ring) and the range reported by other trackers. The strip shows the remaining monthly tranches.",
-    un_i_src: "Unlock calendar in the tracker repository (unlock_schedule_v1.json), reviewed by hand. Amount and time as reported by DefiLlama.",
+    un_i_src: "Unlock calendar in the tracker repository (unlock_schedule_v1.json), reviewed by hand. The amount is calculated from LayerZero's official totals: (1,000M − 250M) / 24\u00a0months. The time is as reported by DefiLlama.",
     un_i_upd: "When the calendar is reviewed (date at the bottom); the countdown updates every run.",
-    un_i_note: "Amounts are aggregator figures, not confirmed by LayerZero, and sources disagree.",
+    un_i_note: "LayerZero does not publish the amount of each tranche. The lower DefiLlama figure leaves out the Foundation's share.",
     pr_i_what: "ZRO price in USD and its change over 24\u00a0h, 7\u00a0d and 30\u00a0d; the ZRO/BTC ratio in satoshi and how far it is above its low of the last 12 runs; ZRO's 24\u00a0h change minus that of BTC and ETH, in percentage points. The line shows ZRO/BTC over the last 12 runs (about {span12}\u00a0days at the current schedule).",
     pr_i_src: "CoinGecko public API (simple price; 7 and 30\u00a0days from coins/markets).",
     dt_i_what: "Upcoming dates that can change ZRO supply or value, such as the stake unlock, governance votes and the end of vesting. Ticks on the line mark the monthly vesting tranches; a dashed band means “after this date”, with no date set.",
@@ -338,6 +346,28 @@
     wh_i_what: "Net balance change of the tracked large wallets on Ethereum over 24\u00a0h. The solid bar is flow backed by classified exchange transfers (including a forward to an exchange one hop later); flow without such evidence is the hatched uncertainty band. Below: how many wallets grew and shrank.",
     wh_i_src: "Tracker watchlist and its Ethereum transfer ledger (Etherscan), with counterparty classification.",
     wh_i_note: "A balance change is not a confirmed buy or sale.",
+    cov_title: "How much of each input the tracker sees",
+    cov_large: "{n} largest wallets",
+    cov_large_sub: "Not followed: {u} of {n}, {zro}",
+    cov_exchanges: "ZRO on exchanges",
+    cov_exchanges_sub: "Ethereum only. On other chains: {zro} (measured {date})",
+    cov_oi: "Open interest",
+    cov_oi_sub: "Only {venues}. Whole market: {usd} (measured {date})",
+    cov_oi_changed: "The previous run used other exchanges: {venues}",
+    cov_cvd: "Spot buying and selling",
+    cov_cvd_sub: "Only {venue}. Whole market: {usd} in 24\u00a0h",
+    cov_supply: "Circulating supply",
+    cov_supply_sub: "As reported by CoinGecko. Unlocked by LayerZero's schedule: {zro}",
+    cov_not_checked: "not checked",
+    cov_list: "Largest wallets the tracker does not follow",
+    cov_list_none: "The tracker follows all of the {n} largest wallets.",
+    cov_from: "Mostly from",
+    cov_new: "new",
+    cov_wider: "Checked by hand on {date}: {u} of the {n} largest wallets on Ethereum are not followed. They hold {zro}, {pct} of the ZRO there.",
+    cov_empty: "Wallets on the tracker's lists without any ZRO: {e} of {n}.",
+    cov_i_what: "What share of the whole market the tracker reads for each input; for the largest wallets it is the share of the ZRO they hold. The rest is missing from the signal. The table lists the largest wallets on Ethereum that are on none of the tracker's lists; a new one with 2M\u00a0ZRO or more is reported under Needs attention for 7\u00a0days.",
+    cov_i_src: "Largest wallets from Ethplorer, trading volume from Binance and CoinGecko. Values with a date were measured by hand and expire after 45\u00a0days.",
+    cov_i_note: "The decision signal does not use this card. The owners of the listed wallets are not known; they can be exchanges, custodians or investors.",
     bal_i_what: "An estimate of ZRO added to the market this month (vesting unlock, Zero staking issuance) and taken off it (Stargate buyback, ATLAS fee burn, interop fee burns), both bars on one scale, and the net change. A range counts at its midpoint.",
     bal_i_src: "Unlock: the unlock calendar. Staking issuance: 1\u00a0% a year target on an assumed 1\u00a0B base. Buyback: change of the LayerZero buyback wallet observed this month. ATLAS burn: the upper bound from the ATLAS card. Each row shows its basis.",
     bal_i_note: "An estimate, not an audited supply figure. Bought-back ZRO is held, not burned.",
@@ -723,6 +753,14 @@
     if (v.missing && v.reason !== "PRIMARY_V2_NOT_PUBLISHED") push("warn", t("att_signal_missing", { reason: reason(v.reason) }));
     const hist = arr(obj(d.decision_support).data_gaps).find((g) => /^DECISION_(HISTORY|EVALUATION)/.test(g));
     if (hist) push("warn", t("att_history", { reason: reason(hist) }));
+    const cov = arr(obj(d.input_coverage).warnings).map(obj), some = (code) => cov.filter((w) => w.code === code);
+    const fresh = some("NEW_LARGE_HOLDER"), jump = some("CIRCULATING_SUPPLY_JUMP")[0];
+    if (fresh.length) push("warn", t("att_cov_holder", { n: fmtNum(fresh.length), zro: fmtZro(fresh.reduce((s, w) => s + (isNum(w.zro) ? w.zro : 0), 0)) }));
+    if (jump) push("warn", t("att_cov_supply", { pct: fmtPct(Math.abs(jump.change_pct), 1), date: fmtDay(jump.at_iso_utc), from: compact(jump.from_zro), to: fmtZro(jump.to_zro) }));
+    const unchecked = some("INPUT_CHECK_UNAVAILABLE").map((w) => covName(w.input)), outdated = some("REFERENCE_OUTDATED").map((w) => covName(COV_REFERENCE[w.reference] || w.reference));
+    if (unchecked.length) push("warn", t("att_cov_input", { list: unchecked.join(", ") }));
+    if (outdated.length) push("warn", t("att_cov_ref", { list: outdated.join(", ") }));
+    if (some("INPUT_COVERAGE_UNAVAILABLE").length) push("warn", t("att_cov_none"));
     return items;
   }
   function attention(d, nowMs) {
@@ -879,7 +917,11 @@
     const stake = unscheduled(u, "zero_genesis_staking_release"), fnd = unscheduled(u, "foundation_locked_until_zero_mainnet");
     let rows = "";
     if (stake && stake.release_at_iso_utc) rows += kv(t("un_stake"), esc(fmtDay(stake.release_at_iso_utc)));
-    if (fnd && isNum(fnd.zro)) rows += kv(t("un_foundation"), esc(t("un_terms_unknown", { zro: fmtZro(fnd.zro) })));
+    if (fnd && isNum(fnd.zro)) {
+      rows += fnd.status === "relock_ended"
+        ? kv(t("un_foundation_free"), esc(isNum(fnd.staked_zro) ? t("un_foundation_staked", { zro: fmtZro(fnd.zro), staked: compact(fnd.staked_zro) }) : fmtZro(fnd.zro)))
+        : kv(t("un_foundation"), esc(t("un_terms_unknown", { zro: fmtZro(fnd.zro) })));
+    }
     if (rows) body += '<div class="kvs">' + rows + "</div>";
     if (u.schedule_last_reviewed_iso_utc) body += '<p class="note">' + esc(t("un_reviewed", { date: fmtDay(u.schedule_last_reviewed_iso_utc) })) + "</p>";
     return '<article class="tile tone-' + tone + '" data-tile="unlock">' + tileHead(title, "un") + body + "</article>";
@@ -993,6 +1035,50 @@
       if (isNum(wq.classified_abs_flow_pct)) b += '<p class="note">' + esc(t("wh_explained", { pct: fmtPct(wq.classified_abs_flow_pct, 0) })) + "</p>";
     } else b = '<p class="muted">' + esc(t("wh_incomplete")) + "</p>";
     return card(t("wh_title"), b, { key: "whales", info: "wh" });
+  }
+
+  // ── data completeness (ZRO_monitoring zro_input_coverage_v1, report only) ─────
+  const VENUES = { okx: "OKX", gate: "Gate", binance: "Binance", bybit: "Bybit", hyperliquid: "Hyperliquid" };
+  const COV_REFERENCE = { untracked_among_300_largest: "large_holders", exchange_balances_other_chains: "exchanges", market_open_interest: "open_interest" };
+  const COV_LABEL = { large_holders: "cov_large", exchanges: "cov_exchanges", circulating_supply: "cov_supply", open_interest: "cov_oi", spot_cvd: "cov_cvd" };
+  const COV_HOLDERS = 100; // length of the public holder list the tracker reads
+  const covName = (id) => (COV_LABEL[id] ? t(COV_LABEL[id], { n: fmtNum(COV_HOLDERS) }) : humanCode(id));
+  const venueList = (xs) => arr(xs).map((x) => VENUES[x] || humanCode(x)).join(", ");
+  // A share that could not be computed says so; it never appears as an empty or full bar.
+  function covRow(id, x, text, value) {
+    const pct = isNum(x.covered_pct) ? clamp(x.covered_pct, 0, 100) : null;
+    const shown = value || (pct == null ? "" : fmtPct(pct, 0));
+    return '<div class="score"><div class="score-h"><span class="k">' + esc(covName(id)) + '</span><span class="v">' + (shown ? esc(shown) : '<span class="muted">' + esc(t("cov_not_checked")) + "</span>") + "</span></div>"
+      + (pct == null ? "" : '<div class="meter flat" aria-hidden="true"><i class="' + (pct < 50 ? "warn" : "accent") + '" style="width:' + pct.toFixed(1) + '%"></i></div>')
+      + text.filter(Boolean).map((line) => '<p class="sub">' + esc(line) + "</p>").join("") + "</div>";
+  }
+  function untrackedTable(h) {
+    const rows = arr(h.largest_untracked).map(obj).filter((x) => isNum(x.zro) && /^0x[0-9a-f]{40}$/i.test(x.address));
+    if (!rows.length) return "";
+    const fresh = new Set(arr(h.new).map((x) => String(obj(x).address).toLowerCase()));
+    return table([t("d_wallet"), "ZRO", t("cov_from")], rows.map((x) => {
+      const from = obj(x.received_from);
+      return "<tr>" + td('<a class="mono" href="https://etherscan.io/address/' + esc(x.address) + '" rel="noopener noreferrer" target="_blank">' + esc(short(x.address)) + "</a>" + (fresh.has(x.address.toLowerCase()) ? " " + pill(t("cov_new"), "warn") : ""))
+        + td(esc(compact(x.zro)), "num") + td(esc(from.label || short(from.address) || "—")) + "</tr>";
+    }), { num: [1] });
+  }
+  function coverageCard(d) {
+    const c = obj(d.input_coverage), inputs = obj(c.inputs);
+    if (!c.status) return "";
+    const opts = { key: "coverage", cls: "wide", info: "cov" };
+    if (!Object.keys(inputs).length) return card(t("cov_title"), '<p class="muted">' + esc(t("att_cov_none")) + "</p>", opts);
+    const h = obj(inputs.large_holders), ex = obj(inputs.exchanges), oi = obj(inputs.open_interest), cvd = obj(inputs.spot_cvd), su = obj(inputs.circulating_supply), w = obj(h.wider_check);
+    const rows = covRow("large_holders", h, [isNum(h.untracked) ? t("cov_large_sub", { u: fmtNum(h.untracked), n: fmtNum(h.holders_checked), zro: fmtZro(h.untracked_zro) }) : ""])
+      + covRow("exchanges", ex, [isNum(ex.other_chains_zro) ? t("cov_exchanges_sub", { zro: fmtZro(ex.other_chains_zro), date: fmtDay(ex.other_chains_measured) }) : ""])
+      + covRow("open_interest", oi, [arr(oi.venues).length && isNum(oi.market_usd) ? t("cov_oi_sub", { venues: venueList(oi.venues), usd: fmtUsd(oi.market_usd), date: fmtDay(oi.market_measured) }) : "",
+        oi.venues_changed === true ? t("cov_oi_changed", { venues: venueList(oi.previous_venues) || "—" }) : ""])
+      + covRow("spot_cvd", cvd, [isNum(cvd.market_volume_24h_usd) ? t("cov_cvd_sub", { venue: [VENUES[cvd.venue] || humanCode(cvd.venue), cvd.symbol].filter(Boolean).join(" "), usd: fmtUsd(cvd.market_volume_24h_usd) }) : ""])
+      + covRow("circulating_supply", su, [isNum(su.official_unlocked_zro) ? t("cov_supply_sub", { zro: fmtZro(su.official_unlocked_zro) }) : ""], isNum(su.zro) ? fmtZro(su.zro) : "");
+    let list = "";
+    if (isNum(h.untracked)) list += '<div class="cap">' + esc(t(h.untracked > 0 ? "cov_list" : "cov_list_none", { n: fmtNum(h.holders_checked) })) + "</div>" + untrackedTable(h);
+    if (isNum(w.untracked)) list += '<p class="note">' + esc(t("cov_wider", { date: fmtDay(w.measured), u: fmtNum(w.untracked), n: fmtNum(w.holders_checked), zro: fmtZro(w.untracked_zro), pct: fmtPct(w.untracked_pct_of_ethereum, 1) })) + "</p>";
+    if (isNum(h.wallets_empty) && isNum(h.wallets_total)) list += '<p class="note">' + esc(t("cov_empty", { e: fmtNum(h.wallets_empty), n: fmtNum(h.wallets_total) })) + "</p>";
+    return card(t("cov_title"), '<div class="cols"><div class="scores">' + rows + "</div><div>" + list + "</div></div>", opts);
   }
 
   // ── demand and value ──────────────────────────────────────────────────────
@@ -1265,6 +1351,7 @@
       supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d),
       value: atlasCard(d) + chainsCard(d) + lzCard(d),
       market: marketCards(d),
+      coverage: coverageCard(d),
       dates: keyDates(d),
       info_dates: info("dt", t("sec_dates")),
       info_events: info("ev", t("sec_events")),
