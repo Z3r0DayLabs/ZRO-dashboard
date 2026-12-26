@@ -16,7 +16,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var api = window.ZroDashboard;
-    var SECTIONS = ["attention", "now", "balance", "supply", "value", "market", "dates", "events", "details"];
+    var SECTIONS = ["attention", "now", "balance", "supply", "value", "market", "coverage", "dates", "events", "details"];
     var DIGEST = null;
     var DICT = {};
     var enabled = api.LANGUAGES.map(function (l) { return l.code; });
@@ -49,7 +49,9 @@
       var parts = api.render(DIGEST, lang, Date.now(), DICT);
       document.getElementById("status").innerHTML = parts.status;
       SECTIONS.forEach(function (id) {
-        document.getElementById(id).innerHTML = parts[id] || "";
+        var box = document.getElementById(id);
+        if (!box) return; // a cached index.html can be older than this script
+        box.innerHTML = parts[id] || "";
         document.getElementById("s-" + id).hidden = !parts[id];
       });
       document.querySelectorAll(".sec-info").forEach(function (node) { node.innerHTML = parts[node.id] || ""; });

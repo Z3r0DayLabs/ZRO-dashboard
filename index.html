@@ -65,7 +65,8 @@ section[hidden]{display:none}
 .fact{min-width:0}.fact-v{font-size:18px;font-weight:700;line-height:1.35}.fact .tile-v{font-size:28px}
 .fact-v .lock{margin-right:5px}.fact-v>.sub{display:block;font-weight:400;margin:2px 0 0}
 .vote-v{font-size:22px;font-weight:800}.sig-pills{margin-bottom:12px}
-.vote{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 32px}.vote>div{min-width:0}
+.vote,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 32px}.vote>div,.cols>div{min-width:0}
+.cols{gap:16px 32px;margin-top:10px}.cols .tbl .num{padding-right:20px}
 .vote .tbl td .muted{display:block;font-size:12px}
 .vote-strip{display:block;width:100%;height:56px;margin-top:6px}
 .vote-strip .up{fill:var(--good-bar)}.vote-strip .down{fill:var(--bad)}.vote-strip line{stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -115,6 +116,7 @@ section[hidden]{display:none}
 .lrow>span:first-child{display:inline-flex;align-items:center;min-width:0}
 .lrow .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .meter{height:8px;background:var(--soft);border-radius:999px;margin:10px 0 2px;overflow:hidden}
+.meter.flat{margin:0 0 2px}
 .meter i{display:block;height:100%;min-width:3px;border-radius:999px}
 .hbars{display:grid;gap:6px;margin-top:6px;font-size:12.5px}
 .hbar{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -299,6 +301,7 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;display:flex;flex-wrap:
   <section id="s-supply" aria-labelledby="h-supply" hidden><h2 id="h-supply" data-i18n="sec_supply">Selling pressure</h2><div class="grid four" id="supply"></div></section>
   <section id="s-value" aria-labelledby="h-value" hidden><h2 id="h-value" data-i18n="sec_value">Demand and value</h2><div class="grid" id="value"></div></section>
   <section id="s-market" aria-labelledby="h-market" hidden><h2 id="h-market" data-i18n="sec_market">Market · context, no proven predictive value</h2><div class="grid" id="market"></div></section>
+  <section id="s-coverage" aria-labelledby="h-coverage" hidden><h2 id="h-coverage" data-i18n="sec_coverage">Data completeness</h2><div class="grid" id="coverage"></div></section>
   <section id="s-dates" aria-labelledby="h-dates" hidden><div class="sec-h"><h2 id="h-dates" data-i18n="sec_dates">Key dates</h2><div class="sec-info" id="info_dates"></div></div><div class="grid" id="dates"></div></section>
   <section id="s-events" aria-labelledby="h-events" hidden><div class="sec-h"><h2 id="h-events" data-i18n="sec_events">Events · last 7 days</h2><div class="sec-info" id="info_events"></div></div><div class="grid" id="events"></div></section>
   <section id="s-details" aria-labelledby="h-details" hidden><h2 id="h-details" data-i18n="sec_details">Details</h2><div id="details"></div></section>
