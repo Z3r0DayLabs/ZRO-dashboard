@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — Data completeness and official unlock amounts
+
+- ZRO_monitoring v2.24.0 publishes `digest.input_coverage`. A new section "Data completeness" shows what share of each input the tracker sees: the 100 largest wallets, ZRO on exchanges, open interest, spot buying and selling, and the circulating supply figure next to LayerZero's own schedule. A table lists the largest wallets on Ethereum that the tracker does not follow. An input that could not be checked says "not checked" and has no bar. Report only, the decision signal does not use it; digests without the field show no section.
+- "Needs attention" now reports a new large wallet outside the tracker's lists, a jump of the circulating supply figure between two runs, an input whose completeness was not checked, and an outdated manual measurement.
+- Unlock tile: the amount is 31.25M ZRO a month, calculated from LayerZero's official totals, and the lower DefiLlama figure (without the Foundation) stays as the range. The Foundation row says that its 183M ZRO are unlocked and 100M of them staked instead of "terms unknown"; older digests keep the former row.
+- 30 new texts and two changed texts in 15 languages. `app.js` skips a section that a cached, older `index.html` does not have.
+
 ## 2026-12-26 — Test signal and market direction apart from the buy block
 
 - Owner's decision, ZRO_monitoring v2.23.0: a new card in "Now" shows the test signal `digest.indicator_vote`, a vote of five price indicators on daily candles under two rules (3 of 5, 4 of 5): the current result and since when it holds, each vote, the votes of the last 90 days, and the average price change in the 7 days after each signal next to all days. The card is marked as a test, the decision signal does not use it. Digests without the field show no card.

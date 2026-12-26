@@ -92,8 +92,33 @@ def indicator_vote():
             "evaluation": {"since_test_start": vote_window(0, None), "last_365d": vote_window(365)}}
 
 
+NEW_HOLDER = "0x" + "c1" * 20
+
+
+def input_coverage(**changes):
+    """digest.input_coverage as published by ZRO_monitoring v2.24.0, shortened."""
+    holder = lambda address, zro, sender=None: {"address": address, "zro": zro, "received_from": sender}
+    new = holder(NEW_HOLDER, 29e6, {"address": "0x" + "d2" * 20, "label": "LayerZero 1", "zro": 29e6})
+    block = {"status": "active", "decision_effect": "none", "inputs": {
+        "large_holders": {"status": "active", "covered_pct": 90.7, "holders_checked": 100, "untracked": 9, "untracked_zro": 54.9e6,
+                          "largest_untracked": [new, holder("0x" + "e3" * 20, 5.2e6, {"address": "0x" + "f4" * 20, "label": None, "zro": 1e6}), holder("0x" + "a5" * 20, 4e6)],
+                          "new": [{**new, "first_seen_iso_utc": "2026-12-20T07:01:31Z"}], "wallets_total": 1042, "wallets_empty": 707,
+                          "wider_check": {"measured": "2026-12-26", "holders_checked": 300, "untracked": 160, "untracked_zro": 126.03e6, "untracked_pct_of_ethereum": 17.4}},
+        "exchanges": {"status": "active", "covered_pct": 81.7, "visible_zro": 100.2e6, "other_chains_zro": 22.4e6, "other_chains_measured": "2026-12-26"},
+        "circulating_supply": {"status": "active", "zro": 655.6e6, "official_unlocked_zro": 812.25e6, "difference_pct": -19.3, "jump": None},
+        "open_interest": {"status": "active", "venues": ["gate", "okx"], "covered_pct": 16.8, "market_usd": 42.5e6, "market_measured": "2026-12-26",
+                          "previous_venues": ["okx"], "venues_changed": True},
+        "spot_cvd": {"status": "active", "venue": "binance", "symbol": "ZROUSDT", "covered_pct": 8.5, "market_volume_24h_usd": 25.7e6}},
+        "warnings": [{"code": "NEW_LARGE_HOLDER", **new}]}
+    block.update(changes)
+    return block
+
+
 def new_blocks():
-    return {"meta": meta(), "indicator_vote": indicator_vote(), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
+    return {"meta": meta(), "indicator_vote": indicator_vote(), "input_coverage": input_coverage(warnings=[
+                {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
+                {"code": "CIRCULATING_SUPPLY_JUMP", "from_zro": 399.9e6, "to_zro": 655.3e6, "change_pct": 63.9, "at_iso_utc": "2026-12-19T07:00:00Z"},
+                {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"}]), "price": {"zro_usd": 0.7189, "zro_change_24h_pct": -1.18, "zro_change_7d_pct": 4.21, "zro_change_30d_pct": -12.5},
             "cex_aggregate": {"total_zro": 49.9e6, "pct_circulating": 7.62, "tracked_hot_wallets": 65, "net_flow_run": -2133.6,
                               "trend": {"d7": {"status": "available", "delta_zro": 1.2e6}, "d30": {"status": "collecting"}}},
             "atlas": {"status": "active", "source": "atlas_rpc", "source_label": "ATLAS API", "as_of_iso_utc": "2026-12-20T07:00:00Z",
@@ -285,6 +310,55 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("Daily prices are unavailable, so there is no vote.", failed)
         self.assertNotIn('data-card="vote"', run({"meta": meta()})["parts"]["now"])
 
+    def test_data_completeness_card(self):
+        parts = run({"meta": meta(), "input_coverage": input_coverage()})["parts"]
+        card = parts["coverage"]
+        self.assertIn('data-card="coverage"', card)
+        self.assertEqual(card.count('<details class="info">'), 1)
+        for text in ("100 largest wallets", "Not followed: 9 of 100, 54.9M\u00a0ZRO", "Ethereum only. On other chains: 22.4M\u00a0ZRO (measured Dec 26, 2026)",
+                     "Only Gate, OKX. Whole market: $42.5M (measured Dec 26, 2026)", "The previous run used other exchanges: OKX",
+                     "Only Binance ZROUSDT. Whole market: $25.7M in 24\u00a0h", "Unlocked by LayerZero&#39;s schedule: 812.3M\u00a0ZRO",
+                     "160 of the 300 largest wallets on Ethereum are not followed", "707 of 1,042"):
+            self.assertIn(text, card)
+        self.assertEqual(re.findall(r'<div class="meter flat" aria-hidden="true"><i class="(\w+)" style="width:([\d.]+)%">', card),
+                         [("accent", "90.7"), ("accent", "81.7"), ("warn", "16.8"), ("warn", "8.5")])
+        self.assertIn('href="https://etherscan.io/address/' + NEW_HOLDER + '"', card)
+        self.assertEqual(card.count(">new</span>"), 1)
+        self.assertIn("<td>LayerZero 1</td>", card)
+        self.assertIn("<td>0xf4f4…f4f4</td>", card)
+        self.assertIn("<td>—</td>", card)
+        self.assertEqual(run({"meta": meta()})["parts"]["coverage"], "")
+
+    def test_data_completeness_never_shows_an_unchecked_input_as_covered(self):
+        block = input_coverage(status="partial")
+        block["inputs"]["large_holders"] = {"status": "unavailable", "covered_pct": None, "untracked": None, "largest_untracked": [], "new": [], "wider_check": None}
+        block["inputs"]["open_interest"] = {"status": "unavailable", "venues": [], "covered_pct": None, "market_usd": None, "venues_changed": None}
+        card = run({"meta": meta(), "input_coverage": block})["parts"]["coverage"]
+        self.assertEqual(card.count("not checked"), 2)
+        self.assertEqual(card.count('class="meter flat"'), 2)
+        self.assertNotIn("Largest wallets the tracker does not follow", card)
+        self.assertNotIn("follows all", card)
+        failed = run({"meta": meta(), "input_coverage": {"status": "unavailable", "inputs": {}, "warnings": [{"code": "INPUT_COVERAGE_UNAVAILABLE"}]}})
+        self.assertIn("The data completeness check did not run.", failed["parts"]["coverage"])
+        self.assertEqual([i["text"] for i in failed["attention"] if "completeness" in i["text"]], ["The data completeness check did not run."])
+
+    def test_data_completeness_warnings_need_attention(self):
+        quiet = run({"meta": meta(), "input_coverage": input_coverage(warnings=[])})["attention"]
+        self.assertEqual([i for i in quiet if "wallets" in i["text"]], [])
+        texts = [i["text"] for i in run(new_blocks())["attention"]]
+        for text in ("New large wallets the tracker does not follow: 1, together 29M\u00a0ZRO. Details under Data completeness.",
+                     "The circulating supply figure jumped by 63.9% between two runs (Dec 19, 2026): from 399.9M to 655.3M\u00a0ZRO.",
+                     "Completeness was not checked in this run: Spot buying and selling.", "A manual measurement is out of date: Open interest."):
+            self.assertIn(text, texts)
+
+    def test_foundation_supply_after_the_relock(self):
+        d = {"meta": meta(), "unlock_calendar": {"status": "scheduled", "zro": 31.25e6, "date": "2027-01-20", "unscheduled_supply": [
+            {"id": "foundation_locked_until_zero_mainnet", "zro": 183e6, "status": "relock_ended", "staked_zro": 100e6}]}}
+        now = run(d)["parts"]["now"]
+        self.assertIn("Foundation, unlocked", now)
+        self.assertIn("183M\u00a0ZRO, 100M of it staked", now)
+        self.assertNotIn("terms unknown", now)
+
     def test_tier1_exchange_rule_blockers_and_amount(self):
         rule = {"confirmed_cex_7d_zro": 1068724.0, "blocking_zro": 1068724.0, "block_from_zro": 1000000.0, "accepted_entities": []}
         flow = {"status": "active", "summary": {"windows": {"7d": {"outflow_zro": 0.0}}}}
@@ -471,7 +545,12 @@ class BehaviourTests(unittest.TestCase):
 
     def test_untrusted_strings_are_escaped(self):
         hostile = '<img src=x onerror=alert(1)>'
-        d = {"meta": meta(), "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
+        coverage = input_coverage()
+        coverage["inputs"]["large_holders"]["largest_untracked"] = [{"address": hostile, "zro": 1e6}, {"address": NEW_HOLDER, "zro": 1e6, "received_from": {"address": hostile, "label": hostile}}]
+        coverage["inputs"]["spot_cvd"].update(venue=hostile, symbol=hostile)
+        coverage["inputs"]["open_interest"].update(venues=[hostile], previous_venues=[hostile])
+        coverage["warnings"] = [{"code": "INPUT_CHECK_UNAVAILABLE", "input": hostile}]
+        d = {"meta": meta(), "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
              "alerts_detail": [{"severity": "LOW", "label": hostile, "direction": "IN", "zro": 5}],
              "key_dates": {"items": [{"date": "2027-01-01", "title": hostile, "source": hostile, "source_url": "javascript:alert(1)"}]},
              "intelligence_events": {"items": [{"event_date": "2026-12-18", "title": hostile, "types": [hostile], "primary_source": "javascript:alert(1)"}]},
@@ -581,7 +660,7 @@ class PageTests(unittest.TestCase):
         self.assertFalse((ROOT / "legacy.html").exists())
 
     def test_static_headings_have_keys(self):
-        for key in ("sec_now", "sec_balance", "sec_supply", "sec_value", "sec_market", "sec_dates", "sec_events", "sec_details", "foot_data", "foot_raw"):
+        for key in ("sec_now", "sec_balance", "sec_supply", "sec_value", "sec_market", "sec_coverage", "sec_dates", "sec_events", "sec_details", "foot_data", "foot_raw"):
             self.assertIn('data-i18n="' + key + '"', INDEX)
 
     def test_official_layerzero_favicon_is_local_and_safe(self):

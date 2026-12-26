@@ -24,15 +24,16 @@ If `run-tracker` fails, the `publish-dashboard` job is skipped and the dashboard
 v5 has the same content as v4 but shows it as charts instead of text; explanations are in the "i" icons. All charts are inline SVG or CSS, without libraries, and each has a text description for screen readers.
 
 1. **Header:** freshness, run number and run time in the reader's time zone, the number of missing signal inputs (listed in a tooltip) and the Dark | Light switch. The tracker version is in the footer.
-2. **Needs attention:** only items that need action. When there is nothing, the section is hidden.
+2. **Needs attention:** only items that need action, including a new large wallet the tracker does not follow and a jump of the circulating supply figure. When there is nothing, the section is hidden.
 3. **Now:** the decision signal (score bands against the 60 thresholds, buy blockers as lock badges, a strip of signals over 30 days), price (24 h, 7 d and 30 d badges and an area chart of ZRO/BTC over the last 12 runs) and the unlock (a ring with the share of circulating supply and a strip of the remaining monthly tranches).
 4. **Supply vs demand this month:** the monthly ZRO balance as two bars on one scale (added and removed), the net change and a legend of the items.
 5. **Selling pressure:** exchanges (share of circulating supply), Tier 1 outflows (bar stacked by destination, amount counted by the buy rule and its limit), repeat sellers (ring), large wallets (flow around zero with an uncertainty band).
 6. **Demand and value:** ATLAS (daily volume as bars, open interest, traders, markets, upper bound of the burn), ZRO by chain (ring chart) and LayerZero with Stargate (daily revenue as bars).
 7. **Market:** three cards: leverage (position of the OI change on a ±20 % scale), spot flow (share of buyers and sellers) and regime (hit rate at 2, 6 and 24 h as rings with a 50 % mark).
-8. **Key dates:** a timeline with marks for the monthly tranches and the dates from the `key_dates` block; "after" as a dashed band. Below 700 px a list. Each description links to its source.
-9. **Events:** a coloured dot by impact, the area and "high" for high impact; the first 7, the rest after expanding.
-10. **Details (collapsed):** movements above the threshold, price after each signal (7 d and 30 d medians), Tier 1 deviations from the baseline, holder structure and supply by chain, balances on Zero, Akita.
+8. **Data completeness:** the share of each input the tracker sees (largest wallets, exchanges, open interest, spot buying and selling, circulating supply against LayerZero's schedule) and the largest wallets it does not follow. Report only (`input_coverage` block). An unchecked input says so and has no bar; values with a date are manual measurements from `input_coverage_reference_v1.json` in the tracker.
+9. **Key dates:** a timeline with marks for the monthly tranches and the dates from the `key_dates` block; "after" as a dashed band. Below 700 px a list. Each description links to its source.
+10. **Events:** a coloured dot by impact, the area and "high" for high impact; the first 7, the rest after expanding.
+11. **Details (collapsed):** movements above the threshold, price after each signal (7 d and 30 d medians), Tier 1 deviations from the baseline, holder structure and supply by chain, balances on Zero, Akita.
 
 **The "i" icon:** every tile, card, Details subsection and the Key dates and Events sections have an "i" icon. A click shows what the card shows (Shows), where the data comes from (Source), how often it is refreshed (Updated) and what to keep in mind (Keep in mind). The texts live in `STRINGS` under the keys `<card>_i_what`, `_i_src`, `_i_upd`, `_i_note`, so they are translated like the rest of the text. When a data source changes in the tracker, the matching text must be updated too. At most one is open at a time; a click outside it or Escape closes it.
 
