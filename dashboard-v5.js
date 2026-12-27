@@ -264,6 +264,8 @@
     rs_held: "still held",
     rs_ring: "{pct} of their original holdings already sent to exchanges",
     rs_line: "{pct} already sent to exchanges · {n} nearly empty · largest holds {zro}",
+    rs_holding: "Sellers with a balance: {n}. The largest holds {zro}.",
+    rs_empty: "Empty addresses: {n}. They only pass ZRO on to an exchange, so nothing is left to sell.",
     wh_axis: "Net flow, ZRO",
     wh_line: "Backed by exchange transfers {backed} · unexplained band {band}",
     wh_growing: "▲ {n} growing",
@@ -344,9 +346,9 @@
     t1_i_what: "Where ZRO leaving Tier 1 holders (the largest holders the tracker follows, including custody wallets) went in the last 7\u00a0days: an exchange, a DEX, another Tier 1 address, a bridge to another chain, custody, or unknown.",
     t1_i_src: "Ethereum ZRO transfers from the tracker's transfer ledger (Etherscan), followed forward transfer by transfer, first in first out, up to a hop limit.",
     t1_i_note: "Outflow to exchanges and DEX in 7\u00a0days blocks buying from the tracker's limit but does not add to sell risk; outflow with an unknown destination only widens the risk range. “Bridge” means the tokens left Ethereum; the target chain is not known. “Unknown” is not a sale.",
-    rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, the largest remaining balance, and how many have moved 95\u00a0% or more.",
+    rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, and the largest remaining balance. Addresses that have moved 95\u00a0% or more are counted apart.",
     rs_i_src: "Addresses the tracker detected sending ZRO to exchange wallets on Ethereum (10,000 ZRO or more in total); their balances are read on-chain every run.",
-    rs_i_note: "A deposit to an exchange is not a realised sale.",
+    rs_i_note: "A deposit to an exchange is not a realised sale. A check on 27 Dec 2026 found that the empty addresses are mostly personal deposit addresses of exchange customers, often filled from another exchange.",
     wh_i_what: "Net balance change of the tracked large wallets on Ethereum over 24\u00a0h. The solid bar is flow backed by classified exchange transfers (including a forward to an exchange one hop later); flow without such evidence is the hatched uncertainty band. Below: how many wallets grew and shrank.",
     wh_i_src: "Tracker watchlist and its Ethereum transfer ledger (Etherscan), with counterparty classification.",
     wh_i_note: "A balance change is not a confirmed buy or sale.",
@@ -379,8 +381,31 @@
     cov_tier1_panel: "Tier 1 score in the older signal panel",
     cov_tier1_range: "Tier 1 outflow in the sell risk",
     cov_i_what: "What share of the whole market the tracker reads for each input; for the largest wallets it is the share of the ZRO they hold. The rest is missing from the signal. The table lists the largest wallets on Ethereum that are on none of the tracker's lists; a new one with 2M\u00a0ZRO or more is reported under Needs attention for 7\u00a0days.",
-    cov_i_src: "Largest wallets from Ethplorer, trading volume from Binance and CoinGecko. Values with a date are measured once a week from independent sources and expire after 10\u00a0days.",
+    cov_i_src: "Largest wallets from Ethplorer, trading volume from Binance and CoinGecko. Values with a date were measured on that day, some of them once a week from independent sources, and expire after 10\u00a0days.",
     cov_i_note: "The decision signal does not use this card. The owners of the listed wallets are not known; they can be exchanges, custodians or investors.",
+    wm_oi_title: "Open interest by exchange",
+    wm_oi_sub: "{n} exchanges together. The signal reads {venues}, {pct} of it.",
+    wm_fl_title: "Spot buying and selling by exchange",
+    wm_fl_sub: "Bought minus sold in the last 24\u00a0h on {n} exchanges, which carry {pct} of the reported volume.",
+    wm_day: "{venue} publishes only finished days. {date}: {net}, traded {zro}.",
+    wm_missing: "Not read in this run: {venues}",
+    wm_ex: "Exchange",
+    wm_traded: "Traded",
+    wm_net: "Bought minus sold",
+    oc_title: "Exchange ZRO on other chains",
+    oc_sub: "On {n} chains besides Ethereum. The signal does not count it.",
+    oc_chain: "Chain",
+    oc_held: "On exchanges",
+    oc_share: "Share of ZRO there",
+    wm_oi_i_what: "The value of open ZRO futures on each exchange and its change in 24\u00a0h. Each contract is counted once. The change of the total compares only exchanges read both now and 24\u00a0h ago.",
+    wm_oi_i_src: "Public interfaces of the exchanges. Binance and Bybit block the region the tracker runs in, so their values come from CoinGecko.",
+    wm_oi_i_note: "The decision signal reads only OKX and Gate. Open interest does not show who is buying or selling.",
+    wm_fl_i_what: "How much ZRO buyers took from the order books minus how much sellers sold into them, for each exchange over the last 24\u00a0h.",
+    wm_fl_i_src: "Public trade lists of the exchanges; for OKX hourly sums of all its ZRO pairs.",
+    wm_fl_i_note: "The decision signal reads only the ZRO/USDT pair on Binance. Exchanges without a complete public trade list are missing, and the total volume they are compared with is what exchanges report themselves.",
+    oc_i_what: "ZRO that known exchange wallets hold outside Ethereum and the share of all ZRO on that chain.",
+    oc_i_src: "Balances of tracked wallets on six chains, read directly from the blockchains in every run.",
+    oc_i_note: "Exchange wallets without a public label are not recognised, so the real amount can be higher.",
     bal_i_what: "An estimate of ZRO added to the market this month (vesting unlock, Zero staking issuance) and taken off it (Stargate buyback, ATLAS fee burn, interop fee burns), both bars on one scale, and the net change. A range counts at its midpoint.",
     bal_i_src: "Unlock: the unlock calendar. Staking issuance: 1\u00a0% a year target on an assumed 1\u00a0B base. Buyback: change of the LayerZero buyback wallet observed this month. ATLAS burn: the upper bound from the ATLAS card. Each row shows its basis.",
     bal_i_note: "An estimate, not an audited supply figure. Bought-back ZRO is held, not burned.",
@@ -1030,12 +1055,16 @@
     return card(t("t1_title"), b, { key: "tier1", info: "t1" });
   }
   function sellersCard(d) {
-    const se = obj(obj(d.price_outlook).seller_exhaustion);
-    if (!isNum(se.total_remaining_zro)) return "";
-    const pct = se.total_pct_distributed;
+    const se = obj(obj(d.price_outlook).seller_exhaustion), hold = obj(se.by_balance), split = isNum(hold.sellers_with_balance);
+    const held = split ? hold.remaining_zro : se.total_remaining_zro, pct = split ? hold.pct_sent : se.total_pct_distributed;
+    if (!isNum(held)) return "";
     let b = '<div class="ring-row">' + (isNum(pct) ? ring(pct, "warn", fmtPct(pct, 0), t("rs_ring", { pct: fmtPct(pct, 1) }), "mid-ring") : "")
-      + '<div><div class="big">' + esc(fmtZro(se.total_remaining_zro)) + '</div><div class="cap">' + esc(t("rs_held")) + "</div></div></div>";
-    b += '<p class="sub">' + esc(t("rs_line", { pct: fmtPct(pct, 0), n: fmtNum(se.sellers_near_empty), zro: fmtZro(se.main_seller_remaining_zro) })) + "</p>";
+      + '<div><div class="big">' + esc(fmtZro(held)) + '</div><div class="cap">' + esc(t("rs_held")) + "</div></div></div>";
+    if (!split) b += '<p class="sub">' + esc(t("rs_line", { pct: fmtPct(pct, 0), n: fmtNum(se.sellers_near_empty), zro: fmtZro(se.main_seller_remaining_zro) })) + "</p>";
+    else {
+      if (isNum(hold.largest_remaining_zro)) b += '<p class="sub">' + esc(t("rs_holding", { n: fmtNum(hold.sellers_with_balance), zro: fmtZro(hold.largest_remaining_zro) })) + "</p>";
+      if (hold.empty_addresses > 0) b += '<p class="sub">' + esc(t("rs_empty", { n: fmtNum(hold.empty_addresses) })) + "</p>";
+    }
     return card(t("rs_title"), b, { key: "sellers", info: "rs" });
   }
   function whalesCard(d) {
@@ -1056,7 +1085,8 @@
   }
 
   // ── data completeness (ZRO_monitoring zro_input_coverage_v1, report only) ─────
-  const VENUES = { okx: "OKX", gate: "Gate", binance: "Binance", bybit: "Bybit", hyperliquid: "Hyperliquid" };
+  const VENUES = { okx: "OKX", gate: "Gate", binance: "Binance", bybit: "Bybit", hyperliquid: "Hyperliquid", bingx: "BingX", kucoin: "KuCoin", mexc: "MEXC",
+    bitget: "Bitget", upbit: "Upbit", bithumb: "Bithumb", coinbase: "Coinbase", kraken: "Kraken" };
   const COV_REFERENCE = { untracked_among_300_largest: "large_holders", exchange_balances_other_chains: "exchanges", market_open_interest: "open_interest" };
   const COV_LABEL = { large_holders: "cov_large", exchanges: "cov_exchanges", circulating_supply: "cov_supply", open_interest: "cov_oi", spot_cvd: "cov_cvd", transfers: "cov_transfers" };
   const COV_HOLDERS = 100; // length of the public holder list the tracker reads
@@ -1111,6 +1141,48 @@
     if (isNum(h.wallets_empty) && isNum(h.wallets_total)) list += '<p class="note">' + esc(t("cov_empty", { e: fmtNum(h.wallets_empty), n: fmtNum(h.wallets_total) })) + "</p>";
     if (mv.recipients > 0) list += '<p class="note">' + esc(t("cov_moves", { h: covHours(d), zro: fmtZro(mv.total_zro), n: fmtNum(mv.recipients), min: fmtZro(mv.part_zro) })) + "</p>";
     return card(t("cov_title"), '<div class="cols"><div class="scores">' + rows + weakSpots(c) + "</div><div>" + list + "</div></div>", opts);
+  }
+
+  // ── the market the signal does not read (ZRO_monitoring zro_market_sources_v1 and zro_other_chains_v1, report only) ──
+  const toned = (v, text) => td('<span class="' + toneOf(v) + '">' + esc(text) + "</span>", "num");
+  const missingLine = (names) => (names.length ? '<p class="note">' + esc(t("wm_missing", { venues: names.join(", ") })) + "</p>" : "");
+  function widerCards(d) {
+    const m = obj(d.market_sources), oi = obj(m.open_interest), fl = obj(m.spot_flow), oc = obj(d.other_chains), h24 = t("unit_h", { n: 24 });
+    const oiRows = arr(oi.venues).map(obj).filter((x) => isNum(x.usd)), flRows = arr(fl.venues).map(obj).filter((x) => isNum(x.net_zro_24h));
+    const chains = arr(oc.chains).map(obj).filter((x) => isNum(x.exchange_zro));
+    // A published block without a value says so: nothing may look complete because it is absent.
+    const unread = (title, part) => card(title, '<p class="muted">' + esc(t("cov_not_checked")) + "</p>", part);
+    let out = "";
+    if (m.status && !(oiRows.length && isNum(oi.total_usd))) out += unread(t("wm_oi_title"), { key: "wider-oi", info: "wm_oi" });
+    if (oiRows.length && isNum(oi.total_usd)) {
+      const used = oiRows.filter((x) => x.in_signal).map((x) => x.venue);
+      out += card(t("wm_oi_title"), '<div class="big-row"><span class="big">' + esc(fmtUsd(oi.total_usd)) + "</span>"
+        + (isNum(oi.change_24h_pct) ? '<span class="cap">' + esc(h24 + ": " + fmtPct(oi.change_24h_pct, 1, true)) + "</span>" : "") + "</div>"
+        + (used.length ? '<p class="sub">' + esc(t("wm_oi_sub", { n: fmtNum(oiRows.length), venues: venueList(used), pct: fmtPct(oi.signal_usd / oi.total_usd * 100, 0) })) + "</p>" : "")
+        + table([t("wm_ex"), "USD", h24], oiRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(fmtUsd(x.usd)), "num")
+          + td(esc(isNum(x.change_24h_pct) ? fmtPct(x.change_24h_pct, 1, true) : "—"), "num") + "</tr>"), { num: [1, 2] })
+        + missingLine(arr(oi.missing).map((x) => venueList([obj(x).venue]))), { key: "wider-oi", info: "wm_oi" });
+    }
+    if (m.status && !(flRows.length && isNum(fl.net_zro_24h))) out += unread(t("wm_fl_title"), { key: "wider-flow", info: "wm_fl" });
+    if (flRows.length && isNum(fl.net_zro_24h)) {
+      const day = obj(fl.closed_day);
+      out += card(t("wm_fl_title"), '<div class="big ' + toneOf(fl.net_zro_24h) + '">' + esc(fmtZro(fl.net_zro_24h, true)) + "</div>"
+        + '<p class="sub">' + esc(t("wm_fl_sub", { n: fmtNum(flRows.length), pct: isNum(fl.covered_pct) ? fmtPct(fl.covered_pct, 0) : "—" })) + "</p>"
+        + table([t("wm_ex"), t("wm_traded"), t("wm_net")], flRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(compact(x.volume_zro_24h)), "num")
+          + toned(x.net_zro_24h, compact(x.net_zro_24h, true)) + "</tr>"), { num: [1, 2] })
+        + (day.day && isNum(day.net_zro) ? '<p class="note">' + esc(t("wm_day", { venue: venueList([day.venue]), date: fmtDay(day.day), net: fmtZro(day.net_zro, true), zro: fmtZro(day.volume_zro) })) + "</p>" : "")
+        + missingLine(arr(fl.missing).map((x) => venueList([obj(x).venue]))), { key: "wider-flow", info: "wm_fl" });
+    }
+    if (oc.status && !chains.length) out += unread(t("oc_title"), { key: "other-chains", info: "oc" });
+    if (chains.length) {
+      const total = isNum(oc.exchange_zro) ? '<div class="big-row"><span class="big">' + esc(fmtZro(oc.exchange_zro)) + "</span>"
+        + (isNum(oc.exchange_change_24h_zro) ? '<span class="cap">' + esc(h24 + ": " + fmtZro(oc.exchange_change_24h_zro, true)) + "</span>" : "") + "</div>" : "";
+      out += card(t("oc_title"), total + '<p class="sub">' + esc(t("oc_sub", { n: fmtNum(chains.length) })) + "</p>"
+        + table([t("oc_chain"), t("oc_held"), t("oc_share")], chains.map((x) => "<tr>" + td(esc(CHAIN_NAMES[x.chain] || humanCode(x.chain))) + td(esc(compact(x.exchange_zro)), "num")
+          + td(esc(isNum(x.exchange_pct_of_supply) ? fmtPct(x.exchange_pct_of_supply, 0) : "—"), "num") + "</tr>"), { num: [1, 2] })
+        + missingLine(arr(oc.missing).map((x) => CHAIN_NAMES[obj(x).chain] || humanCode(obj(x).chain))), { key: "other-chains", info: "oc" });
+    }
+    return out;
   }
 
   // ── demand and value ──────────────────────────────────────────────────────
@@ -1383,7 +1455,7 @@
       supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d),
       value: atlasCard(d) + chainsCard(d) + lzCard(d),
       market: marketCards(d),
-      coverage: coverageCard(d),
+      coverage: coverageCard(d) + widerCards(d),
       dates: keyDates(d),
       info_dates: info("dt", t("sec_dates")),
       info_events: info("ev", t("sec_events")),

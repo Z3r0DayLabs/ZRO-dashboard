@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — More exchanges, six other chains, repeat sellers that still hold ZRO
+
+- ZRO_monitoring v2.28.0 publishes `digest.market_sources` and `digest.other_chains`. "Data completeness" has three new cards: open interest on up to nine exchanges with its 24-hour change, bought minus sold on eight spot exchanges (Bybit publishes finished days only and is a separate line), and ZRO in exchange wallets on Arbitrum, Optimism, BNB Smart Chain, Polygon, Base and Avalanche. Report only: the decision signal still reads OKX and Gate, Binance ZRO/USDT and Ethereum. The cards name what was not read; a published block without values says "not checked". Older digests show no new card.
+- "Repeat sellers" shows the addresses that still hold ZRO and counts the empty ones apart (`seller_exhaustion.by_balance`). A check on 27 December 2026 found that the empty ones are mostly personal deposit addresses at exchanges, so they have nothing left to sell.
+- 25 new texts and three changed texts in 15 languages, three new tests.
+
 ## 2026-12-26 — Warnings about suspicious inputs
 
 - ZRO_monitoring v2.25.0 adds warnings to `digest.input_coverage`. "Needs attention" reports a transfer of 1M ZRO or more from a followed wallet to one that is not followed, a move split among several such wallets, an exchange whose open interest is missing, and an input that has not changed for unusually long.

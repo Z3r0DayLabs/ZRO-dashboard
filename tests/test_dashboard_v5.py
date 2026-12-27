@@ -118,8 +118,31 @@ def input_coverage(**changes):
     return block
 
 
+def market_sources(**changes):
+    """digest.market_sources as published by ZRO_monitoring v2.28.0, shortened."""
+    oi = lambda venue, usd, used, change: {"venue": venue, "zro": usd * 2, "usd": usd, "source": venue, "in_signal": used, "change_24h_pct": change}
+    flow = lambda venue, volume, net: {"venue": venue, "in_signal": venue == "binance", "volume_zro_24h": volume, "net_zro_24h": net}
+    block = {"status": "partial", "decision_effect": "none",
+             "open_interest": {"status": "partial", "total_usd": 24.2e6, "signal_usd": 5.2e6, "change_24h_pct": 1.4, "change_venues": 2,
+                               "venues": [oi("binance", 14.1e6, False, None), oi("okx", 2.9e6, True, 3.8), oi("gate", 2.3e6, True, -2.8)],
+                               "missing": [{"venue": "bybit", "errors": {"coingecko": "HTTP_429"}}]},
+             "spot_flow": {"status": "active", "covered_pct": 19.3, "net_zro_24h": -206e3, "missing": [],
+                           "venues": [flow("binance", 2.43e6, -45.1e3), flow("upbit", 1.16e6, 305e3)],
+                           "closed_day": {"venue": "bybit", "day": "2026-12-26", "volume_zro": 5.91e6, "net_zro": 95.8e3, "error_code": None}}}
+    block.update(changes)
+    return block
+
+
+def other_chains(**changes):
+    chain = lambda name, zro, pct: {"chain": name, "exchange_zro": zro, "exchange_pct_of_supply": pct}
+    block = {"status": "partial", "decision_effect": "none", "exchange_zro": 16.8e6, "exchange_change_24h_zro": 30e3,
+             "chains": [chain("arbitrum", 13.5e6, 55.2), chain("bsc", 2.5e6, None)], "missing": [{"chain": "base", "error_code": "HTTP_500"}]}
+    block.update(changes)
+    return block
+
+
 def new_blocks():
-    return {"meta": meta(), "indicator_vote": indicator_vote(), "input_coverage": input_coverage(warnings=[
+    return {"meta": meta(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
                 {"code": "CIRCULATING_SUPPLY_JUMP", "from_zro": 399.9e6, "to_zro": 655.3e6, "change_pct": 63.9, "at_iso_utc": "2026-12-19T07:00:00Z"},
                 {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"},
@@ -338,6 +361,37 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("<td>0xf4f4…f4f4</td>", card)
         self.assertIn("<td>—</td>", card)
         self.assertEqual(run({"meta": meta()})["parts"]["coverage"], "")
+
+    def test_more_exchanges_and_chains(self):
+        d = {"meta": meta(), "input_coverage": input_coverage(), "market_sources": market_sources(), "other_chains": other_chains()}
+        text = run(d)["parts"]["coverage"]
+        cards = {key: part for key, part in re.findall(r'<article[^>]*data-card="([\w-]+)".*?>(.*?)</article>', text, re.S)}
+        self.assertEqual(list(cards), ["coverage", "wider-oi", "wider-flow", "other-chains"])
+        for key, texts in {
+                "wider-oi": ("$24.2M", "24\u00a0h: +1.4%", "3 exchanges together. The signal reads OKX, Gate, 21% of it.", "Not read in this run: Bybit", "+3.8%", "−2.8%", ">—<"),
+                "wider-flow": ("−206K\u00a0ZRO", "on 2 exchanges, which carry 19% of the reported volume", "Upbit", "+305K", "Bybit publishes only finished days. Dec 26, 2026: +95.8K\u00a0ZRO, traded 5.91M\u00a0ZRO."),
+                "other-chains": ("16.8M\u00a0ZRO", "24\u00a0h: +30K\u00a0ZRO", "Arbitrum", "BNB Smart Chain", "55%", "Not read in this run: Base")}.items():
+            self.assertEqual(cards[key].count('<details class="info">'), 1, key)
+            for part in texts:
+                self.assertIn(part, cards[key], key)
+        older = run({"meta": meta(), "input_coverage": input_coverage()})["parts"]["coverage"]
+        self.assertEqual(re.findall(r'data-card="([\w-]+)"', older), ["coverage"])
+
+    def test_more_exchanges_and_chains_without_values_say_so(self):
+        for wider in (market_sources(status="unavailable", open_interest=None, spot_flow=None), {"status": "unavailable"}):
+            text = run({"meta": meta(), "input_coverage": input_coverage(), "market_sources": wider, "other_chains": {"status": "unavailable", "chains": []}})["parts"]["coverage"]
+            for key in ("wider-oi", "wider-flow", "other-chains"):
+                self.assertRegex(text, r'data-card="' + key + r'"(?:(?!</article>).)*<p class="muted">not checked</p>')
+
+    def test_repeat_sellers_separate_empty_addresses(self):
+        seller = {"status": "active", "sellers_tracked": 16, "remaining_zro": 1066605.05, "pct_sold": 61.1}
+        hold = {"sellers_with_balance": 3, "remaining_zro": 1066605.05, "sent_zro": 1674888, "pct_sent": 61.1,
+                "largest_remaining_zro": 539048.44, "empty_addresses": 13, "empty_sent_zro": 1.5e6}
+        text = run({"meta": meta(), "price_outlook": {"seller_exhaustion": {**seller, "by_balance": hold}}})["parts"]["supply"]
+        self.assertIn("Sellers with a balance: 3. The largest holds 539K\u00a0ZRO.", text)
+        self.assertIn("Empty addresses: 13.", text)
+        older = run({"meta": meta(), "price_outlook": {"seller_exhaustion": seller}})["parts"]["supply"]
+        self.assertNotIn("Empty addresses", older)
 
     def test_data_completeness_never_shows_an_unchecked_input_as_covered(self):
         block = input_coverage(status="partial")
