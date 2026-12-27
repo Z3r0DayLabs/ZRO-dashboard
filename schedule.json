@@ -2,7 +2,7 @@
   "schema": "zro_tracker_schedule_v1",
   "version": "2.0.0",
   "source": "scripts/tracker_schedule.py (DECLARED)",
-  "commit": "2c38b07b752056b5efd1892d026988df9a596c00",
+  "commit": "e1552b3c811650730a6f2aeb6758aee2b3f3855e",
   "trigger": "cron-job.org",
   "method": "workflow_dispatch of zro-tracker.yml on main through the GitHub API",
   "timezone": "Europe/Bratislava",
@@ -23,6 +23,6 @@
     19,
     23
   ],
-  "slot_hours_utc_date": "2026-12-27",
+  "slot_hours_utc_date": "2026-12-28",
   "interval_hours": 4.0
 }
