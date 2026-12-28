@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 — Price forecast with the Claude signal (test)
+
+- Asked for by the owner, ZRO_monitoring v2.33.0 (`digest.price_forecast`): a new card in "Now" shows the forecast of the ZRO price for 24 h, 7 d and 30 d with an exact price, an 80 % range and the chance of a rise, the test signal that follows from the 7-day chance, and a chart of the forecasts against the real price. A dotted line marks the day from which every forecast was saved before the real price was known.
+- The card says that on past data neither the price nor the direction was better than a simple guess, and shows the numbers next to those of the guess. Results of the running test have their own table and are never mixed with past data.
+- Report only, the decision signal does not use it. Digests without the field show no card. The horizon is chosen by radio buttons, without script.
+- 36 new texts in 15 languages, two new tests.
+
 ## 2026-12-28 — Source of the Stargate revenue
 
 - Since ZRO_monitoring v2.31.0 the Stargate revenue comes from the page of Stargate on DefiLlama. The former page was that of the parent LayerZero and has contained the ZRO buyback since 26 December.

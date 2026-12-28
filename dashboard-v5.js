@@ -357,6 +357,42 @@
     un_i_note: "LayerZero does not publish the amount of each tranche. The lower DefiLlama figure leaves out the Foundation's share.",
     pr_i_what: "ZRO price in USD and its change over 24\u00a0h, 7\u00a0d and 30\u00a0d; the ZRO/BTC ratio in satoshi and how far it is above its low of the last 12 runs; ZRO's 24\u00a0h change minus that of BTC and ETH, in percentage points. The line shows ZRO/BTC over the last 12 runs (about {span12}\u00a0days at the current schedule).",
     pr_i_src: "CoinGecko public API (simple price; 7 and 30\u00a0days from coins/markets).",
+    fc_title: "Price forecast: Claude signal",
+    fc_signal: "Claude signal",
+    fc_chance: "chance of a rise in {h}: {pct}",
+    fc_made: "from the closing price of {day}: {price}",
+    fc_verdict: "This is a test, not advice. On past data neither the exact price nor the direction was better than a simple guess. Only the 80\u00a0% range for 24\u00a0h and 7\u00a0d held.",
+    fc_when: "Closing price on",
+    fc_price: "Forecast",
+    fc_range: "80\u00a0% range",
+    fc_up: "Chance of a rise",
+    fc_pick: "Forecast and real price. How far ahead:",
+    fc_real: "Real price",
+    fc_line: "Forecast made {h} before",
+    fc_chart: "Real price and the forecast made {h} before, from {from} to {to}. Last real price {real}, forecast for {day}: {price}",
+    fc_tip_real: "real price {price}",
+    fc_tip: "forecast {price}, range {low} to {high}",
+    fc_live: "Dotted line, {day}: from here on, every forecast was saved before the real price was known. The older ones were calculated later, each only from data known at that time.",
+    fc_days: "Last {n} days in numbers",
+    fc_day: "Day",
+    fc_diff: "Forecast against reality",
+    fc_acc: "How accurate the forecasts were",
+    fc_err: "Average error",
+    fc_same: "Error of the guess “no change”",
+    fc_dir: "Direction right",
+    fc_down: "Always guessing “down”",
+    fc_in: "Real price in the range",
+    fc_n: "Number of forecasts",
+    fc_past: "Past data",
+    fc_test: "Test",
+    fc_wait: "The test has no result yet. The first one comes after {first}.",
+    fc_first: "The test has not started yet. The first forecast is made after midnight UTC.",
+    fc_stale: "A new forecast could not be made. This is the last one, from {day}.",
+    fc_unavailable: "The forecast is unavailable in this run.",
+    fc_i_what: "A forecast of the ZRO price for 24\u00a0h, 7\u00a0d and 30\u00a0d ahead: the exact price, the range where the price should end in 8 of 10 cases, and the chance that it will be higher than now. The signal follows the 7-day chance: buy from 55\u00a0%, reduce up to 45\u00a0%, otherwise hold. The chart compares the forecasts with the real price.",
+    fc_i_src: "A model built by Claude from daily prices and volumes of about 650 tokens on Binance since 2020 (zro_price_forecast_v1). It reads prices, volumes, BTC, the rest of the market and the funding rate.",
+    fc_i_upd: "Once a day, after the UTC day closes. A saved forecast is never changed.",
+    fc_i_note: "The decision signal does not use it. The model does not know news and did not foresee the fall of early December 2026. Forecasts for neighbouring days overlap, so a fair result needs months. The 30-day range was a little too narrow on past data.",
     dt_i_what: "Upcoming dates that can change ZRO supply or value, such as the stake unlock, governance votes and the end of vesting. Ticks on the line mark the monthly vesting tranches; a dashed band means “after this date”, with no date set.",
     dt_i_src: "Curated list in the tracker repository (dashboard_key_dates_v1.json); monthly tranches from the unlock calendar. Each label links its source.",
     dt_i_upd: "When the list is edited; dates that have passed drop out by themselves.",
@@ -1080,6 +1116,95 @@
     const votes = arr(v.indicators).map((x) => chip((VOTE_NAMES[x.id] || humanCode(x.id)) + ": " + (x.vote === "NEUTRAL" ? t("vote_neutral") : sigShort(x.vote)), tone(x.vote))).join("");
     return card(t("vote_title"), '<div class="vote"><div><div class="facts">' + facts + '</div><div class="chips">' + votes + "</div>" + voteStrip(obj(v.series)) + "</div><div>"
       + voteOutcomes(obj(v.evaluation), v.test_started_day) + "</div></div>", opts);
+  }
+
+  // ── price forecast, the "Claude signal" (ZRO_monitoring zro_price_forecast_v1, test, report only) ──
+  const FC_DAYS = [1, 7, 30], FC_TABLE_DAYS = 10;
+  const fcAhead = (h) => t(h === 1 ? "per_24h" : "per_" + h + "d");
+  const isoDay = (first, i) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(first || "")); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + i)).toISOString().slice(0, 10) : ""; };
+  const dayIndex = (first, day) => Math.round((Date.parse(day) - Date.parse(first)) / 864e5);
+  // Round steps of a price axis, about five between the lowest and the highest value.
+  function axisTicks(lo, hi) {
+    const raw = (hi - lo) / 5, unit = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map((k) => k * unit).find((v) => v >= raw) || raw, out = [];
+    for (let i = Math.ceil(lo / step); i * step <= hi; i++) out.push(i * step);
+    return { ticks: out, digits: step >= 1 ? 0 : Math.max(2, -Math.floor(Math.log10(step) + 1e-9)) };
+  }
+  function forecastChart(h, actual, line) {
+    const n = arr(line.price).length, first = line.first_day, real = arr(actual.close), w = 1000, H = 300;
+    const values = [real, arr(line.price), arr(line.low), arr(line.high)].flat().filter(isNum);
+    if (n < 3 || !isoDay(first, 0) || actual.first_day !== first || values.length < 3) return "";
+    const pad = (Math.max(...values) - Math.min(...values)) * 0.05 || 0.01, lo = Math.min(...values) - pad, hi = Math.max(...values) + pad;
+    const px = (i) => i / (n - 1) * 100, py = (v) => (hi - v) / (hi - lo) * 100;
+    const at = (i, v) => (px(i) * w / 100).toFixed(1) + " " + (py(v) * H / 100).toFixed(1);
+    // Days without a value leave a gap in the line.
+    const path = (vs) => vs.map((v, i) => (isNum(v) ? (i && isNum(vs[i - 1]) ? "L" : "M") + at(i, v) : "")).join(" ");
+    const known = line.price.map((v, i) => i).filter((i) => isNum(line.low[i]) && isNum(line.high[i]));
+    const runs = known.reduce((out, i) => { if (out.length && out[out.length - 1].slice(-1)[0] === i - 1) out[out.length - 1].push(i); else out.push([i]); return out; }, []);
+    const band = runs.map((r) => "M" + r.map((i) => at(i, line.high[i])).join(" L") + " L" + r.slice().reverse().map((i) => at(i, line.low[i])).join(" L") + " Z").join(" ");
+    const axis = axisTicks(lo, hi), money = new Intl.NumberFormat(locale(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: axis.digits, maximumFractionDigits: axis.digits });
+    const months = line.price.map((v, i) => i).filter((i) => isoDay(first, i).endsWith("-01") && px(i) > 3 && px(i) < 97);
+    const live = line.live_from_day ? dayIndex(first, line.live_from_day) : -1;
+    const lastReal = real.map((v, i) => i).filter((i) => isNum(real[i])).pop(), last = known[known.length - 1];
+    const tip = (i) => [fmtDay(isoDay(first, i)) + ":", [isNum(real[i]) ? t("fc_tip_real", { price: fmtPrice(real[i]) }) : "",
+      isNum(line.price[i]) ? t("fc_tip", { price: fmtPrice(line.price[i]), low: fmtPrice(line.low[i]), high: fmtPrice(line.high[i]) }) : ""].filter(Boolean).join(", ")].join(" ");
+    const vline = (i, cls) => '<line class="' + cls + '" x1="' + (px(i) * w / 100).toFixed(1) + '" x2="' + (px(i) * w / 100).toFixed(1) + '" y1="0" y2="' + H + '"/>';
+    const text = t("fc_chart", { h: fcAhead(h), from: fmtDay(first), to: fmtDay(isoDay(first, n - 1)), real: fmtPrice(real[lastReal]), day: fmtDay(isoDay(first, last)), price: fmtPrice(line.price[last]) });
+    const step = w / (n - 1);
+    return '<div class="fc-plot"><svg viewBox="0 0 ' + w + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(text) + '">'
+      + axis.ticks.map((v) => '<line class="fc-grid" x1="0" x2="' + w + '" y1="' + (py(v) * H / 100).toFixed(1) + '" y2="' + (py(v) * H / 100).toFixed(1) + '"/>').join("")
+      + '<path class="fc-band" d="' + band + '"/>' + (live >= 0 && live < n ? vline(live, "fc-live") : "")
+      + '<path class="fc-l" d="' + path(line.price) + '"/><path class="fc-r" d="' + path(real) + '"/>'
+      + line.price.map((v, i) => (isNum(v) || isNum(real[i]) ? '<g class="fc-hit">' + vline(i, "fc-x") + '<rect x="' + ((i - 0.5) * step).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + H + '"><title>' + esc(tip(i)) + "</title></rect></g>" : "")).join("")
+      + "</svg>" + axis.ticks.map((v) => '<span class="fc-y" aria-hidden="true" style="top:' + py(v).toFixed(1) + '%">' + esc(money.format(v)) + "</span>").join("")
+      + months.map((i) => '<span class="fc-m" aria-hidden="true" style="left:' + px(i).toFixed(1) + '%">' + esc(fmtDay(isoDay(first, i), false)) + "</span>").join("")
+      + '<i class="fc-dot" aria-hidden="true" style="left:' + px(last).toFixed(1) + "%;top:" + py(line.price[last]).toFixed(1) + '%"></i><b class="fc-end" aria-hidden="true" style="top:' + py(line.price[last]).toFixed(1) + '%">' + esc(fmtPrice(line.price[last])) + "</b></div>";
+  }
+  function forecastPanel(h, series) {
+    const line = obj(series[h]), actual = obj(series.actual), chart = forecastChart(h, actual, line);
+    if (!chart) return "";
+    const both = arr(actual.close).map((v, i) => i).filter((i) => isNum(actual.close[i]) && isNum(line.price[i])).slice(-FC_TABLE_DAYS).reverse();
+    return '<div class="fc-p fc-p' + h + '">' + chart + '<div class="legend">' + "<span>" + sw("ink") + esc(t("fc_real")) + "</span><span>" + sw("blue") + esc(t("fc_line", { h: fcAhead(h) })) + "</span><span>" + sw("fc-sw") + esc(t("fc_range")) + "</span></div>"
+      + (line.live_from_day ? '<p class="note">' + esc(t("fc_live", { day: fmtDay(line.live_from_day) })) + "</p>" : "")
+      + (both.length ? '<details class="more"><summary>' + esc(t("fc_days", { n: fmtNum(both.length) })) + "</summary>" + table([t("fc_day"), t("fc_price"), t("fc_real"), t("fc_diff")], both.map((i) => "<tr>" + td(esc(fmtDay(isoDay(line.first_day, i), false)), "nowrap")
+        + td(esc(fmtPrice(line.price[i])), "num") + td(esc(fmtPrice(actual.close[i])), "num") + td(esc(fmtPct((line.price[i] / actual.close[i] - 1) * 100, 1, true)), "num") + "</tr>"), { num: [1, 2, 3], cls: "fc-d" }) + "</details>" : "") + "</div>";
+  }
+  const FC_ROWS = [["error_pct", "fc_err"], ["error_no_change_pct", "fc_same"], ["direction_pct", "fc_dir"], ["down_pct", "fc_down"], ["in_band_pct", "fc_in"]];
+  function forecastAccuracy(x) {
+    const part = (key, results) => {
+      const days = FC_DAYS.filter((h) => obj(results[h]).n > 0);
+      return days.length ? '<div><div class="cap strong">' + esc(t(key)) + "</div>" + table([""].concat(days.map(fcAhead)), FC_ROWS.map(([id, name]) => "<tr>" + td(esc(t(name))) + days.map((h) => td(esc(fmtPct(results[h][id], 1)), "num")).join("") + "</tr>")
+        .concat("<tr>" + td(esc(t("fc_n")), "muted") + days.map((h) => td(esc(fmtNum(results[h].n)), "num muted")).join("") + "</tr>"), { num: [1, 2, 3] }) + "</div>" : "";
+    };
+    const live = obj(x.live), past = part("fc_past", obj(x.backtest)), tested = part("fc_test", live);
+    // A day closes at midnight UTC, so the first result is known after the day that follows the first saved closing price.
+    const wait = !tested && live.first_day ? '<div><div class="cap strong">' + esc(t("fc_test")) + '</div><p class="sub">' + esc(t("fc_wait", { first: fmtDay(isoDay(live.first_day, 1)) })) + "</p></div>" : "";
+    return past || tested ? '<div class="strip"><div class="cap">' + esc(t("fc_acc")) + '</div><div class="cols">' + past + tested + wait + "</div></div>" : "";
+  }
+  function forecastCard(d) {
+    const x = obj(d.price_forecast), series = obj(x.series);
+    if (!x.status) return "";
+    const opts = { key: "forecast", cls: "wide", info: "fc", badge: [t("vote_badge"), "warn"] };
+    const rows = arr(x.horizons).map(obj).filter((r) => FC_DAYS.includes(r.days) && isNum(r.price_usd)), week = rows.find((r) => r.days === 7);
+    const panels = FC_DAYS.map((h) => [h, forecastPanel(h, series)]).filter((p) => p[1]);
+    if (!rows.length && !panels.length) return card(t("fc_title"), '<p class="lead">' + esc(t("fc_unavailable")) + "</p>", opts);
+    const tone = x.signal === "BUY" ? "good" : x.signal === "SELL" ? "bad" : "";
+    let left = "", right = "";
+    if (week && x.signal) {
+      left += '<div class="facts">' + fact(t("fc_signal"), '<span class="vote-v ' + tone + '">' + esc(signalLabel(x.signal)) + '</span><span class="sub">' + esc(t("fc_chance", { h: fcAhead(7), pct: fmtPct(week.chance_up_pct, 0) })) + "</span>") + "</div>";
+    }
+    if (x.status === "stale") left += '<p class="warn-text">' + esc(t("fc_stale", { day: fmtDay(x.forecast_day) })) + "</p>";
+    if (!rows.length) left += '<p class="lead">' + esc(t(x.error_code === "RECORD_WINDOW_CLOSED" ? "fc_first" : "fc_unavailable")) + "</p>";
+    left += '<p class="note">' + esc(t("fc_verdict")) + "</p>";
+    if (rows.length) {
+      right = table([t("fc_when"), t("fc_price"), t("fc_range"), t("fc_up")], rows.map((r) => "<tr>" + td(esc(fmtDay(r.target_day, false)) + ' <span class="muted">' + esc(fcAhead(r.days)) + "</span>", "nowrap") + td("<b>" + esc(fmtPrice(r.price_usd)) + '</b> <span class="sub ' + toneOf(r.change_pct) + '">' + esc(fmtPct(r.change_pct, 1, true)) + "</span>", "num")
+         + td('<span class="nowrap">' + esc(fmtPrice(r.low_usd)) + ' –</span> <span class="nowrap">' + esc(fmtPrice(r.high_usd)) + "</span>", "num") + td(esc(fmtPct(r.chance_up_pct, 0)), "num") + "</tr>"), { num: [1, 2, 3], cls: "fc-t" })
+        + '<p class="sub">' + esc(sentence(t("fc_made", { day: fmtDay(x.forecast_day), price: fmtPrice(x.close_usd) }))) + "</p>";
+    }
+    // The choice of the horizon works without script: a radio button shows its own chart.
+    const start = panels.some((p) => p[0] === 7) ? 7 : (panels[0] || [])[0];
+    const chooser = panels.length ? '<div class="fc" role="radiogroup" aria-label="' + esc(t("fc_pick")) + '">' + panels.map(([h]) => '<input class="sr" type="radio" name="fc-h" id="fc-h' + h + '"' + (h === start ? " checked" : "") + ">").join("")
+      + '<div class="fc-h"><span class="cap">' + esc(t("fc_pick")) + '</span><div class="seg">' + panels.map(([h]) => '<label for="fc-h' + h + '">' + esc(fcAhead(h)) + "</label>").join("") + "</div></div>" + panels.map((p) => p[1]).join("") + "</div>" : "";
+    return card(t("fc_title"), '<div class="vote"><div>' + left + "</div><div>" + right + "</div></div>" + chooser + forecastAccuracy(x), opts);
   }
 
   // ── what the sell risk consists of (ZRO_monitoring digest.sell_risk, report only) ──
@@ -1847,7 +1972,7 @@
     return {
       status: header(d, nowMs),
       attention: attention(d, nowMs),
-      now: decisionTile(d) + priceTile(d) + unlockTile(d) + riskCard(d) + voteCard(d),
+      now: decisionTile(d) + priceTile(d) + unlockTile(d) + riskCard(d) + forecastCard(d) + voteCard(d),
       balance: balanceCard(d),
       supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d) + pair(exchangeChanges(d) + moversCard(d)) + holdersCard(d) + estateCard(d),
       value: atlasCard(d) + chainsCard(d) + lzCard(d) + payersCard(d),

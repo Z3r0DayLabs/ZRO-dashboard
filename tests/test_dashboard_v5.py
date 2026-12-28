@@ -200,6 +200,25 @@ def market_context(**changes):
     return block
 
 
+def price_forecast(saved=True, **changes):
+    """Block of ZRO_monitoring v2.33.0 (zro_price_forecast_v1), shortened to six closed days up to 2026-12-19."""
+    none = {"n": 0, "error_pct": None, "error_no_change_pct": None, "direction_pct": None, "down_pct": None, "in_band_pct": None}
+    past = {"n": 795, "error_pct": 11.5, "error_no_change_pct": 12.0, "direction_pct": 56.2, "down_pct": 57.0, "in_band_pct": 77.9}
+    line = lambda h, live: {"first_day": "2026-12-14", "live_from_day": live if saved else None, "price": [0.7 - 0.01 * i for i in range(6 + h)],
+                            "low": [0.6 - 0.01 * i for i in range(6 + h)], "high": [0.8 - 0.01 * i for i in range(6 + h)]}
+    row = lambda h, day, up: {"days": h, "target_day": day, "price_usd": 0.65, "low_usd": 0.55, "high_usd": 0.75, "chance_up_pct": up, "change_pct": -2.4}
+    block = {"status": "active", "error_code": None, "decision_effect": "none", "recorded_total": 1, "forecast_day": "2026-12-19", "close_usd": 0.666, "signal": "SELL",
+             "horizons": [row(1, "2026-12-20", 48.0), row(7, "2026-12-26", 38.2), row(30, "2027-01-18", 35.0)],
+             "live": {"first_day": "2026-12-19", "forecasts": 1, "1": none, "7": none, "30": none}, "backtest": {"first_day": "2024-10-17", "last_day": "2026-12-19", "1": {**past, "n": 801}, "7": past, "30": {**past, "n": 772}},
+             "series": {"actual": {"first_day": "2026-12-14", "close": [0.71, 0.72, None, 0.69, 0.68, 0.666]}, "1": line(1, "2026-12-20"), "7": line(7, "2026-12-26"), "30": line(30, "2027-01-18")}}
+    if not saved:
+        block.update(status="unavailable", error_code="RECORD_WINDOW_CLOSED", horizons=[], recorded_total=0, live={**block["live"], "first_day": None, "forecasts": 0})
+        for key in ("forecast_day", "close_usd", "signal"):
+            del block[key]
+    block.update(changes)
+    return block
+
+
 def new_blocks():
     return {"meta": meta(), "estate_wallets": estate_wallets(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
@@ -223,7 +242,7 @@ def new_blocks():
                     "7d": {"window_covered": False, "movements": 1, "net_by_group_zro": {"tier1_cluster": -1500.5}, "largest": [
                         {"address": "0x" + "ab" * 20, "group": "tier1_cluster", "label": "x", "from_iso_utc": "2026-12-19T23:02:00Z",
                          "to_iso_utc": "2026-12-20T03:02:00Z", "delta_zro": -1500.5, "balance_zro": 10.0}]}}}},
-            **holder_blocks(), "market_context": market_context(),
+            **holder_blocks(), "market_context": market_context(), "price_forecast": price_forecast(),
             "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
 
@@ -377,6 +396,38 @@ class BehaviourTests(unittest.TestCase):
         self.assertNotIn("published signal", free)
         # Verified critical evidence overrides the market candidate and must stay in the headline.
         self.assertIn('<span class="tile-v">Strong reduce</span>', now("STRONG_SELL", ["TIER1_FLOW_UNAVAILABLE"], market_signal="HOLD"))
+
+    def test_price_forecast_card(self):
+        now = lambda block: run({"meta": meta(), "price_forecast": block})["parts"]["now"]
+        card = now(price_forecast())
+        self.assertIn('<span class="vote-v bad">Reduce</span><span class="sub">chance of a rise in 7\u00a0d: 38%</span>', card)
+        for text in ("This is a test, not advice.", "Dec 26 <", "<b>$0.6500</b>", "−2.4%", "From the closing price of Dec 19, 2026: $0.6660",
+                     "Dotted line, Dec 26, 2026: from here on, every forecast was saved before the real price was known.", "12.0%", "57.0%", "77.9%",
+                     "The test has no result yet. The first one comes after Dec 20, 2026."):
+            self.assertIn(text, card)
+        # One chart for each horizon, seven days shown first; a day without a real price leaves a gap instead of a zero.
+        self.assertEqual((card.count("<svg viewBox"), card.count(' checked>'), card.count('id="fc-h7" checked')), (3, 1, 1))
+        self.assertEqual(re.findall(r'class="fc-r" d="([^"]*)"', card)[0].count("M"), 2)
+        self.assertIn("<title>Dec 16, 2026: forecast $0.6800, range $0.5800 to $0.7800</title>", card)
+        self.assertIn("<title>Dec 19, 2026: real price $0.6660, forecast $0.6500, range $0.5500 to $0.7500</title>", card)
+        self.assertIn("Last 5 days in numbers", card)
+
+    def test_price_forecast_says_what_is_missing(self):
+        now = lambda block: run({"meta": meta(), "price_forecast": block})["parts"]["now"]
+        first = now(price_forecast(saved=False))
+        self.assertIn("The test has not started yet. The first forecast is made after midnight UTC.", first)
+        self.assertNotIn("Dotted line", first)
+        self.assertNotIn("vote-v", first)
+        self.assertIn("Past data", first)
+        self.assertIn("A new forecast could not be made. This is the last one, from Dec 19, 2026.", now(price_forecast(status="stale", error_code="MARKET_UNAVAILABLE")))
+        failed = now({"status": "unavailable", "error_code": "FORECAST_UNEXPECTED"})
+        self.assertIn("The forecast is unavailable in this run.", failed)
+        self.assertNotIn("<svg", failed)
+        self.assertNotIn('data-card="forecast"', run({"meta": meta()})["parts"]["now"])
+        live = {**price_forecast()["live"], "1": {"n": 3, "error_pct": 4.2, "error_no_change_pct": 4.3, "direction_pct": 66.7, "down_pct": 33.3, "in_band_pct": 100.0}}
+        tested = now(price_forecast(live=live))
+        self.assertIn("66.7%", tested)
+        self.assertNotIn("no result yet", tested)
 
     def test_indicator_vote_card(self):
         vote = indicator_vote()
