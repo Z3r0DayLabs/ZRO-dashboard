@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 — 24-hour change on the exchange card
+
+- "On exchanges" said "not yet" in the 24-hour row since 20 December, although the tracker had a validated value in most runs. The card waited for the status "available"; the tracker publishes "active". The row now shows the change in ZRO and in percentage points, and "not yet" only when the tracker has no validated comparison. One new test.
+
 ## 2026-12-28 — The cards say what the signal reads
 
 - Prepared for ZRO_monitoring v2.29.0, in which the decision reads all exchanges and six more chains. The cards take it from the data of the run, so digests before that release still show the narrower set: "The signal reads all of them", a list of exchanges, or that the signal could not use the input in this run.

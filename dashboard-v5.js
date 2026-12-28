@@ -1035,7 +1035,10 @@
     let b = '<div class="big">' + esc(fmtZro(cx.total_zro)) + '</div><p class="sub">' + esc(t("cex_sub", { pct: fmtPct(cx.pct_circulating, 2), n: fmtNum(cx.tracked_hot_wallets) })) + "</p>";
     if (isNum(cx.pct_circulating)) b += '<div class="meter" aria-hidden="true"><i class="warn" style="width:' + clamp(cx.pct_circulating, 0, 100).toFixed(2) + '%"></i></div>';
     b += '<div class="kvs">' + kv(t("cex_flow"), esc(compact(cx.net_flow_run, true)) + arrow(cx.net_flow_run), toneOf(cx.net_flow_run, true));
-    b += kv(t("cex_24h"), co.delta_vs_24h_status === "available" ? esc(fmtPp(co.delta_vs_24h_pp, 3)) : '<span class="muted">' + esc(t("cex_wait")) + "</span>", co.delta_vs_24h_status === "available" ? toneOf(co.delta_vs_24h_pp, true) : "");
+    // The tracker reports "active" only for a validated 24 h comparison of the same wallets.
+    const day = co.delta_vs_24h_status === "active" && isNum(co.delta_vs_24h_pp) ? co.delta_vs_24h_pp : null;
+    const dayZro = obj(co.measurement_24h).inventory_delta_zro;
+    b += kv(t("cex_24h"), day === null ? '<span class="muted">' + esc(t("cex_wait")) + "</span>" : esc((isNum(dayZro) ? compact(dayZro, true) + " · " : "") + fmtPp(day, 3)), day === null ? "" : toneOf(day, true));
     if (Object.keys(obj(cx.trend)).length) b += kv(t("cex_trend"), trendPair(obj(cx.trend), (v) => compact(v, true), true));
     return card(t("cex_title"), b + "</div>", { key: "cex", info: "cex" });
   }

@@ -531,6 +531,19 @@ class BehaviourTests(unittest.TestCase):
         self.assertNotIn("data-card=\"atlas\"", text)
         self.assertNotIn("data-card=\"balance\"", text)
 
+    def test_exchange_card_shows_the_validated_24h_change(self):
+        def card(**overhang):
+            text = html(run({"meta": meta(), "cex_aggregate": {"total_zro": 118.4e6, "pct_circulating": 18.07},
+                             "trajectories": {"cex_overhang": overhang}}))
+            return text.split('data-card="cex"')[1].split("</article>")[0]
+        # Statuses as published by zro_elapsed_cex_v1.py in ZRO_monitoring: "active" or "unavailable".
+        shown = card(delta_vs_24h_status="active", delta_vs_24h_pp=0.05008, measurement_24h={"inventory_delta_zro": 328080.44})
+        self.assertIn("+328K · +0.050", shown)
+        self.assertNotIn("not yet", shown)
+        self.assertIn("+0.050", card(delta_vs_24h_status="active", delta_vs_24h_pp=0.05008))
+        for missing in ({"delta_vs_24h_status": "unavailable", "delta_vs_24h_pp": None}, {"delta_vs_24h_status": "active"}, {}):
+            self.assertIn("not yet", card(**missing))
+
     def test_unlock_tile(self):
         d = {"meta": meta(), "price": {"circulating_supply": 655.09e6},
              "unlock_calendar": {"status": "scheduled", "date": "2027-01-20", "unlock_at_iso_utc": "2027-01-20T02:31:00Z", "days_to": 31, "hours_to": 737.5,
