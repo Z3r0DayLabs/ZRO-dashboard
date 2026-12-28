@@ -267,7 +267,7 @@ class PublishedDigestTests(unittest.TestCase):
 
     def test_retired_content_is_gone(self):
         text = html(self.out)
-        for retired in ("Zero launch", "posterior", "confidence", "Legacy", "order book"):
+        for retired in ("Zero launch", "posterior", "confidence", "Legacy"):  # order books came back on 2026-12-28 (owner), as market depth
             self.assertNotIn(retired, text)
 
     def test_every_card_tile_and_column_has_an_info_box(self):
