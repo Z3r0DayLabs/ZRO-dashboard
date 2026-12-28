@@ -652,6 +652,35 @@
     pay_i_note: "The fees go to the operators that deliver the messages, not to ZRO holders. BNB Chain is not included.",
     wm_funding: "Funding rate",
     wm_window: "Net in {h}",
+    mc_title: "Market context",
+    mc_badge: "estimate",
+    mc_head: "in {h} · specific to ZRO: {pp}",
+    mc_tile: "specific to ZRO {pp} (estimate)",
+    mc_usual: "That part is {x} times its usual size for this period.",
+    mc_btc: "Matches BTC",
+    mc_nq: "Added by Nasdaq 100",
+    mc_own: "Specific to ZRO",
+    mc_period: "Period",
+    mc_changes: "Price change over the same period",
+    mc_parts: "Estimated parts of the ZRO change in percentage points",
+    mc_beta: "Beta BTC / Nasdaq",
+    mc_closed: "market closed",
+    mc_missing: "missing",
+    mc_shut: "Nasdaq 100 futures do not trade right now ({why}). Last price: {date}.",
+    mc_why_weekend: "weekend",
+    mc_why_holiday: "holiday",
+    mc_why_daily_break: "daily break",
+    mc_perp: "In this run the Nasdaq 100 price comes from a perpetual contract on Hyperliquid, because the futures could not be read.",
+    mc_note: "Estimate from hourly moves in the 28 days before each period. It does not prove a cause. All periods end at {date}.",
+    mc_events: "Events with an exact time",
+    mc_ev_after: "After the start of the {h} move, so it did not start it.",
+    mc_ev_before: "Before the start of the {h} move. That alone does not prove a cause.",
+    mc_ev_unclear: "It is unclear whether it came before or after the start of the {h} move.",
+    mc_ev_none: "No event with an exact time in the last 30 days.",
+    mc_ev_unread: "Not all event sources could be read in this run.",
+    mc_i_what: "How ZRO, BTC and Nasdaq 100 futures moved over the same periods, and how much of the ZRO move matches BTC, how much the Nasdaq 100 adds and what is left for ZRO alone. The three parts add up to the ZRO change. Beta says by how many percent ZRO usually moved when the other price moved by 1%. R² says what share of the ZRO moves the calculation explains.",
+    mc_i_src: "ZRO and BTC from Binance, Nasdaq 100 futures from Yahoo Finance, which is not an official interface. Releases of the Federal Reserve and the US statistics office come from their own feeds; geopolitical events are added by hand.",
+    mc_i_note: "The signal does not use this card. The part specific to ZRO also contains moves shared by all smaller coins. An event that nobody added is missing from the list.",
   };
 
   const SIGNAL_TONE = { BUY: "good", STRONG_BUY: "good", SELL: "bad", STRONG_SELL: "bad", HOLD: "neutral", BUY_BLOCKED: "warn",
@@ -1148,6 +1177,12 @@
     let pills = change(t("per_24h"), pr.zro_change_24h_pct) + change(t("per_7d"), pr.zro_change_7d_pct) + change(t("per_30d"), pr.zro_change_30d_pct);
     if (!isNum(pr.zro_change_7d_pct) && !isNum(pr.zro_change_30d_pct)) pills += pill(t("pr_7d30d") + " " + t("pr_not_collected"), "muted");
     let b = '<div class="tile-v">' + esc(fmtPrice(pr.zro_usd)) + '</div><div class="pills">' + pills + "</div>";
+    // The same 24 h for BTC and the Nasdaq 100, so that a fall of the whole market is visible next to the price.
+    const day = obj(obj(obj(d.market_context).windows)["24h"]), own = obj(day.split).zro_specific_pp;
+    if (obj(day.btc).status) {
+      b += '<p class="sub">' + esc(t("per_24h") + ": BTC " + contextValue(obj(day.btc)) + " · Nasdaq 100 " + contextValue(obj(day.nq))
+        + (isNum(own) ? " · " + t("mc_tile", { pp: fmtPp(own, 1) }) : "")) + "</p>";
+    }
     b += areaChart(series, t("pr_spark", { n: series.length, from: fmtNum(series[0]), to: fmtNum(series[series.length - 1]) }));
     if (isNum(pr.zro_btc_sat)) {
       b += kv(series.length > 1 ? t("pr_btc_runs", { n: series.length }) : "ZRO/BTC", esc(fmtNum(pr.zro_btc_sat) + "\u00a0sat") + (isNum(zb.off_floor_pct) ? " · " + esc(t("pr_above_low", { pct: fmtPct(zb.off_floor_pct, 0) })) : ""));
@@ -1562,6 +1597,57 @@
         + td(esc(isNum(r.sale_loss_pct) ? fmtPct(r.sale_loss_pct, 2) : "—"), "num") + "</tr>"), { num: [1, 2, 3] })
       + missingLine(arr(x.missing).map((r) => venueList([obj(r).venue]))), part);
   }
+  // ZRO against BTC and the Nasdaq 100 future over the same periods, digest.market_context.
+  const CONTEXT_PERIODS = ["4h", "24h", "7d", "30d"];
+  const periodName = (key) => (key === "4h" ? t("unit_h", { n: 4 }) : t("per_" + key));
+  const contextValue = (x) => (x.status === "market_closed" ? t("mc_closed") : x.status === "ok" && isNum(x.change_pct) ? fmtPct(x.change_pct, 1, true) : t("mc_missing"));
+  function contextEvents(events) {
+    const items = arr(events.items).map(obj).filter((x) => x.title && utcMs(x.time_iso_utc) != null);
+    const order = { after_move_started: "mc_ev_after", before_move: "mc_ev_before", unclear: "mc_ev_unclear" };
+    const li = (x) => {
+      const url = safeUrl(x.url), rows = obj(x.windows), key = ["24h", "4h", "7d", "30d"].find((k) => order[obj(rows[k]).order]);   // 24 h is the period in the headline
+      return "<li><b>" + (url ? '<a href="' + esc(url) + '" rel="noopener noreferrer" target="_blank">' + esc(x.title) + "</a>" : esc(x.title)) + '</b><span class="sub">'
+        + esc([fmtStamp(x.time_iso_utc), x.source].filter(Boolean).join(" · ")) + "</span>"
+        + (key ? '<span class="sub">' + esc(t(order[rows[key].order], { h: periodName(key) })) + "</span>" : "") + "</li>";
+    };
+    let out = '<div class="cap gap">' + esc(t("mc_events")) + "</div>";
+    if (items.length) out += '<ul class="list dated">' + items.slice(0, 3).map(li).join("") + "</ul>";
+    else if (events.status === "active") out += '<p class="muted">' + esc(t("mc_ev_none")) + "</p>";
+    if (items.length > 3) out += '<details class="more"><summary>' + esc(t("ev_more", { n: fmtNum(items.length - 3) })) + '</summary><ul class="list dated">' + items.slice(3).map(li).join("") + "</ul></details>";
+    return out + (events.status === "active" ? "" : '<p class="note">' + esc(t("mc_ev_unread")) + "</p>");
+  }
+  function contextCard(d) {
+    const x = obj(d.market_context), windows = obj(x.windows), nq = obj(x.nq), part = { key: "context", cls: "wide", info: "mc" };
+    const rows = CONTEXT_PERIODS.map((key) => ({ key, ...obj(windows[key]) })).filter((r) => obj(r.zro).status);
+    if (!rows.some((r) => obj(r.zro).status === "ok")) return x.status ? unread(t("mc_title"), part) : "";
+    const day = obj(windows["24h"]), split = obj(day.split), known = split.status === "estimated" && isNum(split.zro_specific_pp);
+    let left = "";
+    if (isNum(obj(day.zro).change_pct)) {
+      left += '<div class="big-row"><span class="big ' + toneOf(day.zro.change_pct) + '">' + esc(fmtPct(day.zro.change_pct, 1, true)) + '</span><span class="cap">'
+        + esc(known ? t("mc_head", { h: periodName("24h"), pp: fmtPp(split.zro_specific_pp, 1) }) : periodName("24h")) + "</span></div>";
+    }
+    if (known) {
+      const bars = [["mc_btc", "grey", split.btc_pp], ["mc_nq", "blue", split.nq_pp], ["mc_own", "accent", split.zro_specific_pp]], max = Math.max(...bars.map((b) => Math.abs(b[2] || 0)));
+      left += '<div class="hbars">' + bars.map(([name, tone, v]) => {
+        const w = isNum(v) && max > 0 ? Math.abs(v) / max * 50 : 0;
+        return '<div class="hbar"><span class="k">' + esc(t(name)) + '</span><span class="track mid-track" aria-hidden="true">' + (w > 0 ? '<i class="' + tone + '" style="left:' + (v > 0 ? 50 : 50 - w).toFixed(1) + "%;width:" + w.toFixed(1) + '%"></i>' : "")
+          + '</span><span class="v">' + esc(isNum(v) ? fmtPp(v, 1) : contextValue({ status: split.nq_status === "ok" ? "" : split.nq_status })) + "</span></div>";
+      }).join("") + "</div>" + (isNum(split.specific_vs_usual) ? '<p class="sub">' + esc(t("mc_usual", { x: fmtNum(split.specific_vs_usual, 1) })) + "</p>" : "");
+    }
+    const asset = (r, name) => { const a = obj(r[name]); return td(esc(contextValue(a)), "num " + (a.status === "ok" ? toneOf(a.change_pct) : "muted")); };
+    const changes = '<div class="cap gap">' + esc(t("mc_changes")) + "</div>" + table([t("mc_period"), "ZRO", "BTC", "Nasdaq 100"],
+      rows.map((r) => "<tr>" + td(esc(periodName(r.key))) + asset(r, "zro") + asset(r, "btc") + asset(r, "nq") + "</tr>"), { num: [1, 2, 3] });
+    const pp = (v) => (isNum(v) ? (v < 0 ? "−" : v > 0 ? "+" : "") + fmtNum(Math.abs(v), 1) : "—"), beta = (v) => (isNum(v) ? fmtNum(v, 2) : "—");
+    const parts = '<div class="cap">' + esc(t("mc_parts")) + "</div>" + table([t("mc_period"), "BTC", "Nasdaq 100", t("mc_own")], rows.map((r) => {
+      const p = obj(r.split);
+      const fit = p.status === "estimated" ? '<span class="sub">' + esc(t("mc_beta") + ": " + beta(p.beta_btc) + " / " + beta(p.beta_nq) + " · R² " + beta(p.r2)) + "</span>" : "";
+      return "<tr>" + td(esc(periodName(r.key)) + fit) + td(esc(pp(p.btc_pp)), "num") + td(esc(pp(p.nq_pp)), "num") + td("<b>" + esc(pp(p.zro_specific_pp)) + "</b>", "num") + "</tr>";
+    }), { num: [1, 2, 3] }) + '<p class="note">' + esc(t("mc_note", { date: fmtStamp(x.window_end_iso_utc) })) + "</p>";
+    const why = "mc_why_" + nq.closed_reason;
+    const state = (nq.market === "closed" && has(why) && nq.last_price_iso_utc ? '<p class="note">' + esc(t("mc_shut", { why: t(why), date: fmtStamp(nq.last_price_iso_utc) })) + "</p>" : "")
+      + (nq.status === "ok" && nq.is_future === false ? '<p class="note">' + esc(t("mc_perp")) + "</p>" : "");
+    return card(t("mc_title"), '<div class="cols"><div>' + left + changes + state + "</div><div>" + parts + contextEvents(obj(x.events)) + "</div></div>", { ...part, badge: [t("mc_badge")] });
+  }
   function marketCards(d) {
     const pi = obj(d.price_intelligence), comp = obj(pi.derivatives_composite), tr = obj(obj(d.trajectories).derivatives);
     const spot = obj(obj(obj(obj(pi.spot_execution).binance).windows)["24h"]);
@@ -1599,8 +1685,8 @@
     // The cards of all exchanges replace the two narrow ones, also when nothing could be read: the signal does
     // not fall back to the narrow figures either. Only older digests, without the block, keep them.
     const wide = obj(d.market_sources).status ? widerCards(d).market : "";
-    if (wide) return wide + '<div class="stackcol">' + depthCard(d) + card(t("mk_regime"), reg, { key: "regime", info: "mk_reg" }) + "</div>";
-    return card(t("mk_lev"), lev, { key: "leverage", info: "mk_lev" }) + card(t("mk_cvd"), cvd, { key: "spot", info: "mk_cvd" }) + card(t("mk_regime"), reg, { key: "regime", info: "mk_reg" });
+    if (wide) return contextCard(d) + wide + '<div class="stackcol">' + depthCard(d) + card(t("mk_regime"), reg, { key: "regime", info: "mk_reg" }) + "</div>";
+    return contextCard(d) + card(t("mk_lev"), lev, { key: "leverage", info: "mk_lev" }) + card(t("mk_cvd"), cvd, { key: "spot", info: "mk_cvd" }) + card(t("mk_regime"), reg, { key: "regime", info: "mk_reg" });
   }
 
   // ── key dates: a timeline on wide screens, a list on narrow ones ──────────

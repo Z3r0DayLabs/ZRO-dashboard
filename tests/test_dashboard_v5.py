@@ -181,6 +181,25 @@ def estate_wallets(**changes):
     return block
 
 
+def market_context(**changes):
+    """Block of ZRO_monitoring v2.32.0 (zro_market_context_v1): two open periods, two in which NQ did not trade."""
+    ok = lambda pct: {"status": "ok", "change_pct": pct}
+    shut = {"status": "market_closed", "change_pct": None, "reason": "weekend"}
+    part = lambda btc, nq, own, **more: {"status": "estimated", "btc_pp": btc, "nq_pp": nq, "zro_specific_pp": own, "nq_status": "ok" if nq is not None else "market_closed",
+                                         "beta_btc": 0.85, "beta_nq": 0.54 if nq is not None else None, "r2": 0.37, "specific_vs_usual": 1.2, **more}
+    event = lambda title, at, windows, url="https://example.org/e": {"id": title, "time_iso_utc": at, "earliest_iso_utc": None, "category": "geopolitical", "title": title,
+                                                                     "source": "Source A", "url": url, "time_basis": "x", "windows": windows}
+    late, early = {"order": "after_move_started", "cause_excluded": True}, {"order": "before_move", "cause_excluded": False}
+    block = {"status": "active", "version": "1.0.0", "decision_effect": "none", "kind": "estimate", "window_end_iso_utc": "2026-12-20T06:30:00Z",
+             "nq": {"market": "closed", "closed_reason": "weekend", "status": "ok", "last_price": 25000.0, "last_price_iso_utc": "2026-12-18T22:00:00Z", "source": "yahoo", "is_future": True},
+             "windows": {"4h": {"zro": ok(1.0), "btc": ok(0.2), "nq": shut, "split": part(0.17, None, 0.83)}, "24h": {"zro": ok(-8.78), "btc": ok(-2.85), "nq": shut, "split": part(-3.02, None, -5.76)},
+                         "7d": {"zro": ok(-15.1), "btc": ok(7.2), "nq": ok(-1.0), "split": part(5.2, -0.6, -19.7)}, "30d": {"zro": ok(-48.1), "btc": ok(-18.4), "nq": ok(3.5), "split": {"status": "unavailable", "reason": "SHORT_HISTORY"}}},
+             "events": {"status": "active", "items": [event("Strike announced", "2026-12-20T05:08:03Z", {"4h": {"order": "unclear"}, "24h": late}), event("Rate decision", "2026-12-16T19:00:00Z", {"7d": early}),
+                                                      event("Older one", "2026-12-02T19:47:00Z", {}), event("Unsafe link", "2026-12-01T10:00:00Z", {}, "javascript:alert(1)")]}}
+    block.update(changes)
+    return block
+
+
 def new_blocks():
     return {"meta": meta(), "estate_wallets": estate_wallets(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
@@ -204,7 +223,7 @@ def new_blocks():
                     "7d": {"window_covered": False, "movements": 1, "net_by_group_zro": {"tier1_cluster": -1500.5}, "largest": [
                         {"address": "0x" + "ab" * 20, "group": "tier1_cluster", "label": "x", "from_iso_utc": "2026-12-19T23:02:00Z",
                          "to_iso_utc": "2026-12-20T03:02:00Z", "delta_zro": -1500.5, "balance_zro": 10.0}]}}}},
-            **holder_blocks(),
+            **holder_blocks(), "market_context": market_context(),
             "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
 
@@ -478,6 +497,41 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("not checked", cards(run(d)["parts"]["market"])["depth"])
         del d["market_depth"]   # digests before v2.31.0
         self.assertNotIn("depth", cards(run(d)["parts"]["market"]))
+
+    def test_market_context_card(self):
+        d = {"meta": meta(), "price": {"zro_usd": 0.5}, "market_sources": market_sources(), "market_context": market_context()}
+        parts = run(d)["parts"]
+        shown = cards(parts["market"])
+        self.assertEqual(list(shown)[0], "context")
+        card = shown["context"]
+        for part in (">estimate<", "−8.8%", "specific to ZRO: −5.8\u00a0pp", "1.2 times its usual size", ">market closed<", "+7.2%", "Beta BTC / Nasdaq: 0.85 / 0.54 · R² 0.37",
+                     "Beta BTC / Nasdaq: 0.85 / — · R² 0.37", "It does not prove a cause.", "do not trade right now (weekend)", "After the start of the 24\u00a0h move, so it did not start it.",
+                     "Before the start of the 7\u00a0d move. That alone does not prove a cause.", 'href="https://example.org/e"', "Source A"):
+            self.assertIn(part, card)
+        self.assertNotIn("javascript:", card)
+        self.assertNotIn(">0.0%<", card)   # a closed market is never shown as an unchanged price
+        self.assertIn("24\u00a0h: BTC −2.9% · Nasdaq 100 market closed · specific to ZRO −5.8\u00a0pp (estimate)", parts["now"])
+
+    def test_market_context_without_data_says_so(self):
+        gone = {"status": "missing", "change_pct": None, "reason": "STALE"}
+        block = market_context()
+        for row in block["windows"].values():
+            row["nq"] = gone
+            row["split"].update(nq_pp=None, nq_status="missing")
+        block["nq"].update(status="missing", market="open", closed_reason=None)
+        block["events"] = {"status": "partial", "items": []}
+        card = cards(run({"meta": meta(), "market_context": block})["parts"]["market"])["context"]
+        self.assertGreaterEqual(card.count(">missing<"), 5)
+        self.assertIn("Not all event sources could be read in this run.", card)
+        self.assertNotIn("No event with an exact time", card)
+        perpetual = market_context()
+        perpetual["nq"].update(source="hyperliquid", is_future=False)
+        self.assertIn("perpetual contract on Hyperliquid", cards(run({"meta": meta(), "market_context": perpetual})["parts"]["market"])["context"])
+        for row in block["windows"].values():
+            row.update(zro=gone, btc=gone)
+        for empty in (block, {"status": "unavailable", "error_code": "MARKET_CONTEXT_UNEXPECTED"}):
+            self.assertIn('<p class="muted">not checked</p>', cards(run({"meta": meta(), "market_context": empty})["parts"]["market"])["context"])
+        self.assertNotIn("context", cards(run({"meta": meta()})["parts"]["market"]))   # digests before v2.32.0
 
     def test_repeat_sellers_separate_empty_addresses(self):
         seller = {"status": "active", "sellers_tracked": 16, "remaining_zro": 1066605.05, "pct_sold": 61.1}

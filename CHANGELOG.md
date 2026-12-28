@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 — Market context
+
+- "Market" starts with a new card: how ZRO, BTC and Nasdaq 100 futures moved over the same 4 h, 24 h, 7 d and 30 d, and an estimate of how much of the ZRO move matches BTC, how much the Nasdaq 100 adds and what is specific to ZRO, with betas and R². When the futures do not trade, the card says "market closed", never 0 %; a price that could not be read is "missing". Events with an exact time and a source are placed before or after the start of the move, and an event after it is never named as its trigger. The price tile shows the 24-hour change of BTC and the Nasdaq 100 next to that of ZRO. Needs ZRO_monitoring v2.32.0; older digests show no card.
+- 29 new texts in 15 languages, two new tests.
+
 ## 2026-12-28 — Wallets probably of FTX/Alameda
 
 - Owner's decision, ZRO_monitoring v2.30.0 (`digest.estate_wallets`): a new card in "Selling pressure" shows the ZRO left in three wallets that most likely belong to the FTX/Alameda estate, the last move with its split by exchange, and the latest nine moves with the share that reached exchanges. Tokens that went back to the wallets are shown as such. The owner is inferred, and the split behind a market maker is an estimate; the card says both. Moves that went to Coinbase Prime are named, because it also stores tokens for clients and a sale is less certain there.
