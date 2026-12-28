@@ -52,6 +52,7 @@ a{color:var(--link)}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:30px 0 10px;font-weight:700}
 section[hidden]{display:none}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 .grid.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .card,.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;min-width:0}
 .card.wide{grid-column:1/-1}
@@ -95,6 +96,7 @@ section[hidden]{display:none}
 .kv .k{color:var(--muted);white-space:nowrap}
 .kv .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .tile>.kv{margin-top:6px}
+@media (max-width:1010px){.tile .kv .k{white-space:normal}}
 /* colour swatches and bar segments */
 .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:baseline;flex:none}
 :is(.sw,.stack i,.track i,.meter i,.split i).bad{background:var(--bad)}
@@ -120,6 +122,8 @@ section[hidden]{display:none}
 .meter i{display:block;height:100%;min-width:3px;border-radius:999px}
 .hbars{display:grid;gap:6px;margin-top:6px;font-size:12.5px}
 .hbar{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;gap:8px;align-items:center}
+/* all bars of one list start at the same place */
+@supports (grid-template-columns:subgrid){.hbars{grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;column-gap:8px}.hbar{grid-column:1/-1;grid-template-columns:subgrid}}
 .hbar .k{color:var(--muted);white-space:nowrap}
 .hbar .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}
 .track{display:flex;gap:2px;height:12px;background:var(--soft);border-radius:4px;overflow:hidden}
@@ -146,6 +150,20 @@ section[hidden]{display:none}
 .tranches .done i{background:var(--warn-bar);border-color:var(--warn-bar)}
 .tranches .next i{border:2px solid var(--warn-bar)}
 .tranches .done,.tranches .next{color:var(--ink);font-weight:600}
+/* market: three columns from 3 x 330 px, below that the last column becomes a row of its own */
+#s-market{container-type:inline-size}#market{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}#market .tbl th{white-space:normal;vertical-align:bottom}
+.stackcol{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:start}@container (max-width:1017.9px){.stackcol{grid-column:1/-1}}
+.pair{grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.track .maybe{background:repeating-linear-gradient(135deg,var(--warn-bar) 0 3px,transparent 3px 7px)}
+.track.mid-track{position:relative;display:block}.track.mid-track i{position:absolute;top:0;bottom:0;min-width:2px;border-radius:2px}
+.track.mid-track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
+.kvs.flat{border-top:0;padding-top:0;margin-top:5px}
+.list.moves li{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.list.moves li>span:first-child{min-width:0;overflow-wrap:anywhere}.list.moves .sub{display:block;margin:0}.list.moves .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.band{display:block;width:100%;height:150px;margin:6px 0 0;border-bottom:1px solid var(--line)}
+.band-f{fill:var(--warn-bar);fill-opacity:.28}.band-l{fill:none;stroke:var(--warn-bar);stroke-width:1.6;vector-effect:non-scaling-stroke}.band line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+/* narrow places: the bar goes under its label */
+.drow .hbars{grid-template-columns:minmax(0,1fr) auto}.drow .hbar{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.drow .hbar .k{white-space:normal}.drow .hbar .track{grid-column:1/-1;grid-row:2;height:8px}
+@media (max-width:1000px){.holders .hbars{grid-template-columns:minmax(0,1fr) auto}.holders .hbar{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.holders .hbar .track{grid-column:1/-1;grid-row:2;height:8px}}
 /* rings and donut */
 .ring{display:block;flex:none;width:86px;height:86px}
 .ring circle{fill:none;stroke-width:12}
@@ -299,7 +317,7 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;display:flex;flex-wrap:
   <section id="s-now" aria-labelledby="h-now"><h2 id="h-now" data-i18n="sec_now">Now</h2><div class="grid" id="now"></div></section>
   <section id="s-balance" aria-labelledby="h-balance" hidden><h2 id="h-balance" data-i18n="sec_balance">Supply vs demand this month</h2><div class="grid" id="balance"></div></section>
   <section id="s-supply" aria-labelledby="h-supply" hidden><h2 id="h-supply" data-i18n="sec_supply">Selling pressure</h2><div class="grid four" id="supply"></div></section>
-  <section id="s-value" aria-labelledby="h-value" hidden><h2 id="h-value" data-i18n="sec_value">Demand and value</h2><div class="grid" id="value"></div></section>
+  <section id="s-value" aria-labelledby="h-value" hidden><h2 id="h-value" data-i18n="sec_value">Demand and value</h2><div class="grid two" id="value"></div></section>
   <section id="s-market" aria-labelledby="h-market" hidden><h2 id="h-market" data-i18n="sec_market">Market · context, no proven predictive value</h2><div class="grid" id="market"></div></section>
   <section id="s-coverage" aria-labelledby="h-coverage" hidden><h2 id="h-coverage" data-i18n="sec_coverage">Data completeness</h2><div class="grid" id="coverage"></div></section>
   <section id="s-dates" aria-labelledby="h-dates" hidden><div class="sec-h"><h2 id="h-dates" data-i18n="sec_dates">Key dates</h2><div class="sec-info" id="info_dates"></div></div><div class="grid" id="dates"></div></section>

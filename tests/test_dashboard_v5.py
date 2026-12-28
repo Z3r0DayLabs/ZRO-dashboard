@@ -59,6 +59,11 @@ def html(out):
     return "".join(out["parts"].values())
 
 
+def cards(text):
+    """Cards of one section by their key, in order."""
+    return {key: part for key, part in re.findall(r'<article[^>]*data-card="([\w-]+)".*?>(.*?)</article>', text, re.S)}
+
+
 def meta(run_time="2026-12-20T07:01:31Z"):
     return {"run_id": "github-actions:1", "run_number": 1570, "run_time_iso_utc": run_time, "tracker_version": "2.19.0",
             "wallets_ok": 975, "wallets_total": 975, "github_workflow_run_attempt": 1}
@@ -141,6 +146,24 @@ def other_chains(**changes):
     return block
 
 
+def holder_blocks():
+    """Blocks of ZRO_monitoring v2.31.0 (zro_holder_view_v1), values from its trial run of 2026-12-28."""
+    part = lambda name, low, high, most: {"id": name, "low": low, "high": high, "max": most}
+    move = lambda digit, zro, direction, **extra: {"address": "0x" + digit * 40, "label": None, "name": None, "name_certain": None, "group": None, "delta_zro": zro, "direction": direction, **extra}
+    return {"sell_risk": {"status": "active", "window_days": 30, "parts": [
+                part("price", 25.0, 25.0, 30), part("spot", 11.6, 11.6, 25), part("holders", 15.0, 20.0, 20), part("leverage", 0.0, 0.0, 15), part("supply", 10.0, 10.0, 10), part("tier1", 0.0, 10.0, 10)],
+                "history": [{"at": "2026-11-28T15:01:27Z", "lower": 39.5, "upper": 39.5}, {"at": "2026-12-10T07:01:00Z", "lower": 12.0, "upper": 30.0}, {"at": "2026-12-28T07:01:35Z", "lower": 61.6, "upper": 76.6}]},
+            "holder_groups": {"status": "active", "ethereum_supply_zro": 723.6e6, "identified_wallets": 140, "groups": [
+                {"id": name, "zro": zro} for name, zro in (("strategic_partner", 157.9e6), ("exchanges", 121.7e6), ("layerzero", 94.3e6), ("contributor_or_grant", 82e6), ("coinbase_prime_client", 81.3e6),
+                                                           ("layerzero_fund_recipient", 66.8e6), ("buyers", 26.4e6), ("ftx_alameda", 12.3e6), ("other_known", 6.6e6), ("rest", 74.3e6))]},
+            "vesting_recipients": {"status": "active", "wallets": 14, "monthly_zro": 7.84e6, "waiting_wallets": 7, "waiting_zro": 3.08e6},
+            "exchange_changes_24h": {"status": "active", "net_zro": 366e3, "exchanges": [{"id": "upbit", "delta_zro": 710e3}, {"id": "binance", "delta_zro": -480e3}, {"id": "other", "delta_zro": 136e3}]},
+            "wallet_moves_24h": {"status": "active", "threshold_zro": 25000.0, "wallets": [
+                move("a", -561e3, "to_exchange", label="Unknown #40", name="Wintermute 4", name_certain=True), move("b", -315e3, "unknown", label="nansen_mysterious_2026q1_member_165"),
+                move("c", 295e3, "from_exchange", label="nansen_mysterious_2026q1_member_14", group="coinbase_prime_client"), move("d", 105e3, "mixed", label="GSR Markets (0xe92)"),
+                move("e", -90e3, "to_exchange", name="FTX/Alameda estate", name_certain=False, group="ftx_alameda")]}}
+
+
 def new_blocks():
     return {"meta": meta(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
@@ -164,6 +187,7 @@ def new_blocks():
                     "7d": {"window_covered": False, "movements": 1, "net_by_group_zro": {"tier1_cluster": -1500.5}, "largest": [
                         {"address": "0x" + "ab" * 20, "group": "tier1_cluster", "label": "x", "from_iso_utc": "2026-12-19T23:02:00Z",
                          "to_iso_utc": "2026-12-20T03:02:00Z", "delta_zro": -1500.5, "balance_zro": 10.0}]}}}},
+            **holder_blocks(),
             "key_dates": {"status": "active", "items": [{"date": "2027-03-31", "date_precision": "after", "title": "Fee switch vote on Zero", "source": "The Defiant", "source_url": "https://thedefiant.io/x"}]},
             "intelligence_events": {"status": "active", "items": [{"event_date": "2026-12-18", "title": "USD.AI moves to CCIP", "types": ["CUSTOMER_LOSS", "MIGRATION_OUT", "COMPETITOR_WIN"], "sentiment": "BEARISH", "severity": "HIGH", "primary_source": "https://example.org/a"}]}}
 
@@ -364,21 +388,31 @@ class BehaviourTests(unittest.TestCase):
 
     def test_more_exchanges_and_chains(self):
         d = {"meta": meta(), "input_coverage": input_coverage(), "market_sources": market_sources(), "other_chains": other_chains()}
-        text = run(d)["parts"]["coverage"]
-        cards = {key: part for key, part in re.findall(r'<article[^>]*data-card="([\w-]+)".*?>(.*?)</article>', text, re.S)}
-        self.assertEqual(list(cards), ["coverage", "wider-oi", "wider-flow", "other-chains"])
+        parts = run(d)["parts"]
+        market, coverage = cards(parts["market"]), cards(parts["coverage"])
+        self.assertEqual((list(market), list(coverage)), (["wider-flow", "wider-oi", "regime"], ["coverage", "other-chains"]))
+        shown = {**market, **coverage}
         for key, texts in {
                 "wider-oi": ("$24.2M", "24\u00a0h: +1.4%", "3 exchanges together. The signal reads OKX, Gate, 21% of it.", "Not read in this run: Bybit", "+3.8%", "−2.8%", ">—<"),
                 "wider-flow": ("−206K\u00a0ZRO", "on 2 exchanges, which carry 19% of the reported volume", "Upbit", "+305K", "Bybit publishes only finished days. Dec 26, 2026: +95.8K\u00a0ZRO, traded 5.91M\u00a0ZRO."),
                 "other-chains": ("16.8M\u00a0ZRO", "24\u00a0h: +30K\u00a0ZRO", "Arbitrum", "BNB Smart Chain", "55%", "Not read in this run: Base")}.items():
-            self.assertEqual(cards[key].count('<details class="info">'), 1, key)
+            self.assertEqual(shown[key].count('<details class="info">'), 1, key)
             for part in texts:
-                self.assertIn(part, cards[key], key)
-        mixed = run({**d, "market_sources": market_sources(version="1.0.0")})["parts"]["coverage"]  # changes in ZRO next to changes in USD
+                self.assertIn(part, shown[key], key)
+        mixed = run({**d, "market_sources": market_sources(version="1.0.0")})["parts"]["market"]  # changes in ZRO next to changes in USD
         self.assertNotIn("+3.8%", mixed)
         self.assertNotIn("+1.4%", mixed)
-        older = run({"meta": meta(), "input_coverage": input_coverage()})["parts"]["coverage"]
-        self.assertEqual(re.findall(r'data-card="([\w-]+)"', older), ["coverage"])
+        older = run({"meta": meta(), "input_coverage": input_coverage()})["parts"]
+        self.assertEqual((list(cards(older["coverage"])), list(cards(older["market"]))), (["coverage"], ["leverage", "spot", "regime"]))
+
+    def test_shorter_flow_windows_and_funding_stand_with_all_exchanges(self):
+        block = market_sources()
+        block["spot_flow"].update(net_zro_2h=12e3, net_zro_6h=-40e3)
+        shown = cards(run({"meta": meta(), "market_sources": block, "trajectories": {"derivatives": {"funding_now_pct": -0.0123}}})["parts"]["market"])
+        for part in ("Net in 2\u00a0h", "+12K\u00a0ZRO", "Net in 6\u00a0h", "−40K\u00a0ZRO"):
+            self.assertIn(part, shown["wider-flow"])
+        self.assertIn("Funding rate", shown["wider-oi"])
+        self.assertIn("−0.012%", shown["wider-oi"])
 
     def test_signal_that_reads_all_exchanges_and_chains(self):
         market = market_sources()
@@ -391,7 +425,8 @@ class BehaviourTests(unittest.TestCase):
         d = {"meta": meta(), "input_coverage": block, "market_sources": market, "other_chains": other_chains(),
              "decision_support": decision(observations={"cex_measurement": {"other_chains": {"compared": ["arbitrum"], "missing": []}},
                                                         "wider_market": {"open_interest_decided_by": {"venue": "bingx", "change_without_pct": -6.3}}})}
-        text = run(d)["parts"]["coverage"]
+        both = lambda: "".join(run(d)["parts"][name] for name in ("market", "coverage"))
+        text = both()
         for part in ("3 exchanges together. The signal reads all of them.", "The signal reads all of them.</p>", "The signal counts how much it changes.",
                      "Without BingX the total would have changed by −6.3%.",
                      "Ethereum: 100.2M\u00a0ZRO. Other chains: 22.4M\u00a0ZRO.", ">122.6M\u00a0ZRO<", "Missing: 27 exchanges that trade ZRO and have no known wallet (checked Dec 27, 2026)",
@@ -401,13 +436,31 @@ class BehaviourTests(unittest.TestCase):
             self.assertNotIn(part, text)
         for row in market["open_interest"]["venues"] + market["spot_flow"]["venues"]:
             row["in_signal"] = False
-        self.assertEqual(run(d)["parts"]["coverage"].count("The signal could not use this input in this run."), 2)
+        self.assertEqual(both().count("The signal could not use this input in this run."), 2)
 
     def test_more_exchanges_and_chains_without_values_say_so(self):
         for wider in (market_sources(status="unavailable", open_interest=None, spot_flow=None), {"status": "unavailable"}):
-            text = run({"meta": meta(), "input_coverage": input_coverage(), "market_sources": wider, "other_chains": {"status": "unavailable", "chains": []}})["parts"]["coverage"]
+            parts = run({"meta": meta(), "input_coverage": input_coverage(), "market_sources": wider, "other_chains": {"status": "unavailable", "chains": []}})["parts"]
+            text = parts["market"] + parts["coverage"]
             for key in ("wider-oi", "wider-flow", "other-chains"):
                 self.assertRegex(text, r'data-card="' + key + r'"(?:(?!</article>).)*<p class="muted">not checked</p>')
+
+    def test_market_depth_against_its_usual_size(self):
+        venue = lambda name, bid, ask, loss: {"venue": name, "bid_usd": bid, "ask_usd": ask, "sale_loss_pct": loss}
+        block = {"status": "partial", "decision_effect": "none", "range_pct": 2, "sale_usd": 100000, "bid_usd": 338682, "ask_usd": 329334,
+                 "venues": [venue("coinbase", 210327, 119651, 0.53), venue("binance", 128355, 209683, None)], "missing": [{"venue": "okx", "error_code": "HTTP_500"}],
+                 "usual": {"status": "available", "days": 7, "runs": 41, "bid_usd": 441000, "ask_usd": 300000, "bid_change_pct": -23.2, "ask_change_pct": 9.8}}
+        d = {"meta": meta(), "market_sources": market_sources(), "market_depth": block}
+        shown = cards(run(d)["parts"]["market"])
+        self.assertEqual(list(shown), ["wider-flow", "wider-oi", "depth", "regime"])
+        for part in ("$339K", "−23% vs the usual $441K", "at most 2% below the price, on 2 exchanges", "buy $339K", "sell $329K", "Loss on a $100K sale", "0.53%", ">—<", "Not read in this run: OKX"):
+            self.assertIn(part, shown["depth"])
+        block["usual"] = {"status": "collecting", "days": 7, "runs": 3}
+        self.assertIn("usual size not known yet", cards(run(d)["parts"]["market"])["depth"])
+        d["market_depth"] = {"status": "unavailable", "error_code": "NO_ORDER_BOOK", "missing": []}
+        self.assertIn("not checked", cards(run(d)["parts"]["market"])["depth"])
+        del d["market_depth"]   # digests before v2.31.0
+        self.assertNotIn("depth", cards(run(d)["parts"]["market"]))
 
     def test_repeat_sellers_separate_empty_addresses(self):
         seller = {"status": "active", "sellers_tracked": 16, "remaining_zro": 1066605.05, "pct_sold": 61.1}
@@ -482,6 +535,13 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("24-hour exchange balance comparison is missing", out["parts"]["now"])
         self.assertIn(">1 input missing<", out["parts"]["status"])
         self.assertIn('title="missing: the 24-hour exchange balance comparison is missing"', out["parts"]["status"])
+
+    def test_missing_inputs_have_names_and_no_codes(self):
+        gaps = ["OI_UNAVAILABLE", "CVD_6H_UNAVAILABLE", "FUNDING_UNAVAILABLE", "ROLLING_BREADTH_UNAVAILABLE"]
+        now = run({"meta": meta(), "decision_support": decision("HOLD", data_gaps=gaps)})["parts"]["now"]
+        for part in (">Open interest<", ">Spot buying and selling · 6\u00a0h<", ">Funding rate<", ">Whales and exchanges<"):
+            self.assertIn(part, now)
+        self.assertNotIn("unavailable", now.lower())
 
     def test_signal_of_another_run_is_not_shown(self):
         d = {"meta": meta(), "decision_support": decision("BUY", run_id="github-actions:0")}
@@ -564,6 +624,74 @@ class BehaviourTests(unittest.TestCase):
         dates = out_dates = run(d)["parts"]["dates"]
         self.assertIn("Monthly until Jun 20, 2027", out_dates)
         self.assertEqual(dates.count('class="tl-tick"'), 6)
+
+    def test_unlock_tile_shows_what_is_left_and_who_receives_it(self):
+        d = {"meta": meta(), "price": {"circulating_supply": 655.09e6},
+             "unlock_calendar": {"status": "scheduled", "date": "2027-01-20", "unlock_at_iso_utc": "2027-01-20T02:31:00Z", "days_to": 31, "hours_to": 737.5, "occurred": False, "zro": 31.25e6,
+                                 "remaining_scheduled_events": 6, "remaining_scheduled_zro": 187.5e6, "schedule_last_event_iso_utc": "2027-06-20T02:31:00Z",
+                                 "components": [{"category": "strategic_partners", "zro": 13.4e6}, {"category": "core_contributors", "zro": 10.6e6}, {"category": "layerzero_foundation", "zro": 7.2e6}, {"category": "new", "zro": 1}]}}
+        now = run(d)["parts"]["now"]
+        self.assertIn("187.5M\u00a0ZRO · 28.6% of circulating", now)
+        for part in ("Strategic partners 13.4M", "Core contributors 10.6M", "Foundation 7.2M"):
+            self.assertIn(part, now)
+        del d["unlock_calendar"]["components"], d["unlock_calendar"]["remaining_scheduled_zro"]
+        now = run(d)["parts"]["now"]
+        self.assertNotIn("Still to be unlocked", now)
+        self.assertNotIn("Who gets each", now)
+
+    def test_parts_and_course_of_the_sell_risk(self):
+        card = cards(run({"meta": meta(), **holder_blocks()})["parts"]["now"])["risk"]
+        order = [card.index(name) for name in ("Price fall", "Whales and exchanges", "Spot selling", "New supply", "Tier 1 outflows", "Leverage")]
+        self.assertEqual(order, sorted(order))   # by points, largest first
+        for part in ("15–20 <span", "/ 20</span>", "11.6 <span", "A range means that", "Course of the sell risk over 30 days",
+                     'aria-label="Sell risk over 30 days: lowest 12, highest 77, now 61.6–76.6"', "from 60 the signal says reduce"):
+            self.assertIn(part, card)
+        exact = holder_blocks()
+        exact["sell_risk"].update(history=[], parts=[{"id": "price", "low": 5, "high": 5, "max": 30}, {"id": "later", "low": 1, "high": 1, "max": 1}])
+        card = cards(run({"meta": meta(), **exact})["parts"]["now"])["risk"]
+        for part in ("A range means that", "Course of", "undefined", "later"):
+            self.assertNotIn(part, card)
+
+    def test_who_holds_and_who_moves_zro(self):
+        shown = cards(run({"meta": meta(), **holder_blocks()})["parts"]["supply"])
+        for key, texts in {
+                "exchange-changes": ("Upbit", "+710K", "Binance", "−480K", "Other exchanges", "not that it was sold"),
+                "wallet-moves": ("<b>Wintermute 4</b>", "to exchanges", "<b>Owner unknown</b>", "direction unknown", "<b>Coinbase Prime clients</b>", "from exchanges", "<b>GSR Markets (0xe92)</b>",
+                                 "several directions", "<b>Probably FTX/Alameda estate</b>"),
+                "holders": ("Strategic partners", "157.9M", "22%", "Probably FTX/Alameda", "Identified wallets: 140.", "14 known wallets receive 7.84M\u00a0ZRO a month.",
+                            "Have not sent on the latest monthly share: 7 (together 3.08M\u00a0ZRO).", ">7/14<")}.items():
+            for part in texts:
+                self.assertIn(part, shown[key], key)
+        self.assertNotIn("nansen", "".join(shown.values()))
+        self.assertLess(shown["holders"].index("Market makers, custody, unclear"), shown["holders"].index("Everyone else"))
+        quiet = holder_blocks()
+        quiet["wallet_moves_24h"]["wallets"] = []
+        self.assertIn("No wallet moved 25,000 ZRO or more.", cards(run({"meta": meta(), **quiet})["parts"]["supply"])["wallet-moves"])
+
+    def test_blocks_without_data_say_so_and_never_show_zero(self):
+        names = {"risk", "exchange-changes", "wallet-moves", "holders"}
+        parts = run({"meta": meta(), **{key: {**block, "status": "unavailable"} for key, block in holder_blocks().items()}})["parts"]
+        shown = {**cards(parts["now"]), **cards(parts["supply"])}
+        for name in names:
+            self.assertIn('<p class="muted">not checked</p>', shown[name], name)
+            self.assertNotIn("ZRO</", shown[name].split("</header>")[1], name)
+        parts = run({"meta": meta()})["parts"]   # a digest from before these blocks
+        self.assertEqual(names & (set(cards(parts["now"])) | set(cards(parts["supply"]))), set())
+        only = holder_blocks()
+        only["vesting_recipients"] = {"status": "unavailable"}
+        self.assertNotIn("Recipients of monthly unlocks<", cards(run({"meta": meta(), **only})["parts"]["supply"])["holders"])
+
+    def test_who_pays_for_messages_and_usage_against_the_average(self):
+        fees = lambda **extra: {"status": "active", "chains": ["ethereum", "base"], "windows": {"7d": {"known_usd": 90e3, "complete": True, "chain_slots": 14, "expected_chain_slots": 14, "top": [
+            {"app": "stargate", "known_usd": 45e3, "fee_pct": 50.0}, {"app": "etherfi", "known_usd": 9e3, "fee_pct": 10.0}], **extra}}}
+        card = cards(run({"meta": meta(), "lz_application_fees": fees()})["parts"]["value"])["payers"]
+        for part in ("$90K", "fees in total · chains: 2", "Stargate", "50%", "ether.fi", "Others", "40%"):
+            self.assertIn(part, card)
+        self.assertNotIn("incomplete", card)
+        card = cards(run({"meta": meta(), "lz_application_fees": fees(complete=False, chain_slots=11)})["parts"]["value"])["payers"]
+        self.assertIn("incomplete", card)
+        self.assertIn("Loaded 11 of 14 parts of the period.", card)
+        self.assertNotIn("payers", cards(run({"meta": meta()})["parts"]["value"]))
 
     def test_tier1_outflows_by_destination(self):
         d = {"meta": meta(), "tier1_flow": {"status": "active", "summary": {"windows": {

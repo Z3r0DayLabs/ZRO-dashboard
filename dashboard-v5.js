@@ -401,6 +401,16 @@
     wm_ex: "Exchange",
     wm_traded: "Traded",
     wm_net: "Bought minus sold",
+    dp_title: "Market depth",
+    dp_usual: "{pct} vs the usual {usd}",
+    dp_collecting: "usual size not known yet",
+    dp_sub: "waiting to buy at most {r} below the price, on {n} exchanges together.",
+    dp_buy: "buy {usd}",
+    dp_sell: "sell {usd}",
+    dp_split: "Buy orders {buy}, sell orders {sell}",
+    dp_col_buy: "Buy orders",
+    dp_col_sell: "Sell orders",
+    dp_col_loss: "Loss on a {usd} sale",
     oc_title: "Exchange ZRO on other chains",
     oc_sub: "On {n} chains besides Ethereum. The signal does not count it.",
     oc_sub_in: "On {n} chains besides Ethereum. The signal counts how much it changes.",
@@ -413,6 +423,9 @@
     wm_fl_i_what: "How much ZRO was bought at the sellers' prices minus how much was sold at the buyers' prices, for each exchange over the last 24\u00a0h.",
     wm_fl_i_src: "Public trade lists of the exchanges; for OKX hourly sums of all its ZRO pairs.",
     wm_fl_i_note: "The card says which exchanges the signal read in this run. Exchanges without a complete public trade list are missing, and the total volume they are compared with is what exchanges report themselves.",
+    dp_i_what: "Orders waiting on the exchanges at most 2\u00a0% below and above the current price, in USD. The fewer buy orders there are, the more a larger sale pushes the price down. The last column shows how much less than the current price a single sale brings on average on that exchange; a dash means the orders would not be enough for it.",
+    dp_i_src: "Public order books of Binance (ZRO/USDT), OKX (ZRO/USDT) and Coinbase (ZRO/USD), read once in every run. The usual size is the median of the runs of the last 7\u00a0days on the same exchanges.",
+    dp_i_note: "A snapshot of one moment. Traders can withdraw orders at any time, so the card does not predict the price. The signal does not use it. Other exchanges are not included.",
     oc_i_what: "ZRO that known exchange wallets hold outside Ethereum and the share of all ZRO on that chain.",
     oc_i_src: "Balances of tracked wallets on six chains, read directly from the blockchains in every run.",
     oc_i_note: "Exchange wallets without a public label are not recognised, so the real amount can be higher.",
@@ -544,6 +557,78 @@
     per_24h: "24\u00a0h",
     per_7d: "7\u00a0d",
     per_30d: "30\u00a0d",
+    rk_title: "Sell risk: what it consists of",
+    rk_parts: "Points by input in the last run",
+    rk_course: "Course of the sell risk over {d} days",
+    rk_line: "Line: from {n} the signal says reduce",
+    rk_chart: "Sell risk over {d} days: lowest {low}, highest {high}, now {now}",
+    rk_price: "Price fall",
+    rk_spot: "Spot selling",
+    rk_holders: "Whales and exchanges",
+    rk_leverage: "Leverage",
+    rk_supply: "New supply",
+    rk_tier1: "Tier 1 outflows",
+    rk_range: "A range means that the tracker does not know the exact value of an input.",
+    rk_i_what: "The inputs that add points to the sell risk of the decision signal, each with its maximum, and how the total developed. The band is the range between the lowest and the highest possible value.",
+    rk_i_src: "The tracker's decision module and its history of decisions.",
+    rk_i_note: "The points show what the signal reacts to, not a probability that the price will fall. The total is capped at 100. The rules of the signal changed during the period, so older values are not fully comparable.",
+    un_left: "Still to be unlocked",
+    un_left_v: "{zro} · {pct} of circulating",
+    un_parts: "Who gets each monthly tranche",
+    unp_strategic_partners: "Strategic partners",
+    unp_core_contributors: "Core contributors",
+    unp_layerzero_foundation: "Foundation",
+    xc_title: "Exchange balances · 24 h change",
+    xc_sub: "More ZRO on an exchange means it can be sold there, not that it was sold.",
+    xc_other: "Other exchanges",
+    xc_i_what: "How much ZRO was added to or left the tracked wallets of each exchange in the last 24 h.",
+    xc_i_src: "Transfers to and from the exchange wallets the tracker follows on Ethereum.",
+    xc_i_note: "Transfers between two exchanges show as a fall on one and a rise on the other. Wallets without a public label can be missing.",
+    mv_title: "Largest wallet moves · 24 h",
+    mv_sub: "Wallets that do not belong to exchanges.",
+    mv_to_cex: "to exchanges",
+    mv_from_cex: "from exchanges",
+    mv_mixed: "several directions",
+    mv_unknown: "direction unknown",
+    mv_probably: "Probably {name}",
+    mv_unnamed: "Owner unknown",
+    mv_none: "No wallet moved 25,000 ZRO or more.",
+    mv_i_what: "The wallets outside exchanges whose balance changed most in the last 24 h, and where the ZRO went or came from.",
+    mv_i_src: "Balances and transfers on Ethereum; names from public labels and from the tracker's own wallet review.",
+    mv_i_note: "A transfer to an exchange is not proof of a sale. A market maker such as Wintermute moves ZRO for its clients too.",
+    ho_title: "Who holds ZRO on Ethereum",
+    ho_layerzero: "LayerZero",
+    ho_strategic_partner: "Strategic partners",
+    ho_contributor_or_grant: "Contributors and early grants",
+    ho_layerzero_fund_recipient: "Recipients from LayerZero funds",
+    ho_coinbase_prime_client: "Coinbase Prime clients",
+    ho_buyers: "Buyers through exchanges and DEX",
+    ho_ftx_alameda: "Probably FTX/Alameda",
+    ho_exchanges: "Exchanges",
+    ho_other_known: "Market makers, custody, unclear",
+    ho_rest: "Everyone else",
+    ho_sub: "Identified wallets: {n}. The groups say where the ZRO came from, the owners are mostly not known.",
+    ho_vest: "Recipients of monthly unlocks",
+    ho_vest_line: "{n} known wallets receive {zro} a month.",
+    ho_vest_wait: "Have not sent on the latest monthly share: {n} (together {zro}).",
+    ho_vest_ring: "{pct} of the wallets have sent on the latest monthly share",
+    ho_vest_cap: "sent it on",
+    ho_i_what: "All ZRO on Ethereum split by who holds it: exchanges, identified large wallets by origin, and the rest. On the right, the wallets that receive monthly unlocks and whether they sent on the latest share.",
+    ho_i_src: "Balances on Ethereum; groups from the tracker's reviewed list of large wallets, checked every week.",
+    ho_i_note: "An origin is not an owner. ZRO on Zero and other chains is not included. A share that was sent on is not a proven sale.",
+    lz_vs: "Last 24 h against the 30-day average",
+    lz_vs_msg: "Messages",
+    lz_vs_vol: "Volume",
+    pay_title: "Who pays for LayerZero messages · 7 d",
+    pay_sub: "fees in total · chains: {n}",
+    pay_other: "Others",
+    pay_partial: "incomplete",
+    pay_partial_note: "Loaded {k} of {n} parts of the period.",
+    pay_i_what: "The applications that paid the most for LayerZero messages in the last 7 days and their share of all fees read.",
+    pay_i_src: "LayerZero V2 send events on Ethereum, Arbitrum, Base, Optimism, Polygon and Avalanche, read through public RPC.",
+    pay_i_note: "The fees go to the operators that deliver the messages, not to ZRO holders. BNB Chain is not included.",
+    wm_funding: "Funding rate",
+    wm_window: "Net in {h}",
   };
 
   const SIGNAL_TONE = { BUY: "good", STRONG_BUY: "good", SELL: "bad", STRONG_SELL: "bad", HOLD: "neutral", BUY_BLOCKED: "warn",
@@ -577,7 +662,13 @@
     const k = prefix + String(code == null ? "" : code).toLowerCase();
     return Object.prototype.hasOwnProperty.call(STRINGS, k) ? t(k) : null;
   };
-  const reason = (code) => label("reason_", code) || humanCode(code);
+  // Inputs the decision could not read in a run, by the names their cards use.
+  const GAP_NAMES = { OI: "cov_oi", FUNDING: "wm_funding", ROLLING_WHALE_FLOW: "rk_holders", ROLLING_BREADTH: "rk_holders" };
+  const gapName = (code) => {
+    const input = String(code || "").replace(/_UNAVAILABLE$/, ""), hours = /^CVD_(\d+)H$/.exec(input);
+    return input === code ? "" : hours ? t("cov_cvd") + " · " + t("unit_h", { n: hours[1] }) : GAP_NAMES[input] ? t(GAP_NAMES[input]) : "";
+  };
+  const reason = (code) => label("reason_", code) || gapName(code) || humanCode(code);
   const sigShort = (code) => label("sig_short_", code) || humanCode(code);
   const sentence = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const signalLabel = (s) => label("sig_name_", s) || humanCode(s);
@@ -673,6 +764,9 @@
       + body + "</article>";
   }
   // Caption above a value (already escaped HTML), for two or more values side by side.
+  // A published block without a value says so: nothing may look complete because it is absent.
+  const unread = (title, part) => card(title, '<p class="muted">' + esc(t("cov_not_checked")) + "</p>", part);
+  const pair = (cards) => (cards ? '<div class="pair">' + cards + "</div>" : "");
   const fact = (k, v, tone) => '<div class="fact"><div class="cap">' + esc(k) + '</div><div class="fact-v ' + (tone || "") + '">' + v + "</div></div>";
   const tileHead = (title, key) => '<div class="tile-h"><div class="tile-k">' + esc(title) + "</div>" + info(key, title) + "</div>";
   function table(head, rows, opts) {
@@ -929,6 +1023,33 @@
       + voteOutcomes(obj(v.evaluation), v.test_started_day) + "</div></div>", opts);
   }
 
+  // ── what the sell risk consists of (ZRO_monitoring digest.sell_risk, report only) ──
+  const RISK_PARTS = ["price", "spot", "holders", "leverage", "supply", "tier1"];
+  const span = (lo, hi) => { const one = (v) => fmtNum(v, Number.isInteger(v) ? 0 : 1); return lo === hi ? one(lo) : one(lo) + "–" + one(hi); };
+  // Band between the lowest and the highest possible value on a 0–100 scale, with the threshold as a line.
+  function bandChart(rows, threshold, text) {
+    const w = 600, h = 120, x = (i) => (i * w / (rows.length - 1)).toFixed(1), y = (v) => (h - clamp(v, 0, 100) / 100 * h).toFixed(1);
+    const up = rows.map((r, i) => (i ? "L" : "M") + x(i) + " " + y(r.upper)).join(" "), down = rows.map((r, i) => "L" + x(rows.length - 1 - i) + " " + y(rows[rows.length - 1 - i].lower)).join(" ");
+    return '<svg class="band" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" role="img" aria-label="' + esc(text) + '"><path class="band-f" d="' + up + " " + down + ' Z"/><path class="band-l" d="' + up + '"/><path class="band-l" d="'
+      + down.replace("L", "M") + '"/><line x1="0" x2="' + w + '" y1="' + y(threshold) + '" y2="' + y(threshold) + '"/></svg>';
+  }
+  function riskCard(d) {
+    const r = obj(d.sell_risk), parts = RISK_PARTS.map((id) => arr(r.parts).map(obj).find((x) => x.id === id)).filter((x) => x && isNum(x.low) && isNum(x.high) && isNum(x.max));
+    if (r.status !== "active" || !parts.length) return r.status ? unread(t("rk_title"), { key: "risk", cls: "wide", info: "rk" }) : "";
+    const bars = parts.slice().sort((a, b) => b.high - a.high).map((x) => '<div class="hbar"><span class="k">' + esc(t("rk_" + x.id)) + '</span><span class="track" aria-hidden="true"><i class="warn" style="width:' + (x.low / x.max * 100).toFixed(1)
+      + '%"></i>' + (x.high > x.low ? '<i class="maybe" style="width:' + ((x.high - x.low) / x.max * 100).toFixed(1) + '%"></i>' : "") + '</span><span class="v">' + esc(span(x.low, x.high)) + ' <span class="muted">/ ' + esc(fmtNum(x.max)) + "</span></span></div>").join("");
+    const rows = arr(r.history).map(obj).filter((x) => isNum(x.lower) && isNum(x.upper) && utcMs(x.at));
+    let course = "";
+    if (rows.length > 2) {
+      const days = Math.max(1, Math.round((utcMs(rows[rows.length - 1].at) - utcMs(rows[0].at)) / 864e5)), last = rows[rows.length - 1];
+      course = '<div><div class="cap">' + esc(t("rk_course", { d: fmtNum(days) })) + "</div>"
+        + bandChart(rows, SELL_THRESHOLD, t("rk_chart", { d: fmtNum(days), low: fmtNum(Math.min(...rows.map((x) => x.lower)), 0), high: fmtNum(Math.max(...rows.map((x) => x.upper)), 0), now: span(last.lower, last.upper) }))
+        + '<div class="axis"><span>' + esc(fmtDay(rows[0].at)) + "</span><span>" + esc(t("rk_line", { n: SELL_THRESHOLD })) + "</span><span>" + esc(fmtDay(last.at)) + "</span></div></div>";
+    }
+    return card(t("rk_title"), '<div class="cols"><div><div class="cap">' + esc(t("rk_parts")) + '</div><div class="hbars">' + bars + "</div>"
+      + (parts.some((x) => x.high > x.low) ? '<p class="note">' + esc(t("rk_range")) + "</p>" : "") + "</div>" + course + "</div>", { key: "risk", cls: "wide", info: "rk" });
+  }
+
   function unscheduled(u, id) { return arr(u.unscheduled_supply).find((x) => obj(x).id === id) || null; }
   // Months of the remaining monthly tranches, starting with the current one (the tracker's schedule is monthly).
   function trancheMonths(u) {
@@ -967,8 +1088,17 @@
           + months.map((dt, i) => '<span class="' + (i === 0 ? (u.occurred ? "done" : "next") : "") + '"><i></i>' + esc(fmt.format(dt)) + "</span>").join("") + "</div></div>";
       }
     }
+    const PART_TONE = { strategic_partners: "blue", core_contributors: "accent", layerzero_foundation: "warn" };
+    const parts = arr(u.components).map(obj).filter((x) => PART_TONE[x.category] && isNum(x.zro) && x.zro > 0);
+    if (parts.length > 1) {
+      const text = parts.map((x) => [PART_TONE[x.category], t("unp_" + x.category) + " " + compact(x.zro)]);
+      body += '<div class="strip"><div class="cap">' + esc(t("un_parts")) + "</div>" + stackBar(parts.map((x) => ({ v: x.zro, tone: PART_TONE[x.category] })), text.map((x) => x[1]).join(", "), "thin") + legend(text) + "</div>";
+    }
     const stake = unscheduled(u, "zero_genesis_staking_release"), fnd = unscheduled(u, "foundation_locked_until_zero_mainnet");
     let rows = "";
+    if (isNum(u.remaining_scheduled_zro) && u.remaining_scheduled_zro > 0 && isNum(pr.circulating_supply) && pr.circulating_supply > 0) {
+      rows += kv(t("un_left"), esc(t("un_left_v", { zro: fmtZro(u.remaining_scheduled_zro), pct: fmtPct(u.remaining_scheduled_zro / pr.circulating_supply * 100, 1) })), "warn");
+    }
     if (stake && stake.release_at_iso_utc) rows += kv(t("un_stake"), esc(fmtDay(stake.release_at_iso_utc)));
     if (fnd && isNum(fnd.zro)) {
       rows += fnd.status === "relock_ended"
@@ -1097,9 +1227,55 @@
     return card(t("wh_title"), b, { key: "whales", info: "wh" });
   }
 
+  // ── who holds and moves ZRO (ZRO_monitoring zro_holder_view_v1, report only) ──
+  function exchangeChanges(d) {
+    const x = obj(d.exchange_changes_24h), rows = arr(x.exchanges).map(obj).filter((r) => isNum(r.delta_zro) && r.delta_zro !== 0);
+    if (x.status !== "active" || !rows.length) return x.status ? unread(t("xc_title"), { key: "exchange-changes", info: "xc" }) : "";
+    const max = Math.max(...rows.map((r) => Math.abs(r.delta_zro)));
+    const line = (r) => {
+      const w = Math.max(Math.abs(r.delta_zro) / max * 50, 0.8), tone = r.delta_zro > 0 ? "bad" : "good";
+      return '<div class="hbar"><span class="k">' + esc(r.id === "other" ? t("xc_other") : venueList([r.id])) + '</span><span class="track mid-track" aria-hidden="true"><i class="' + tone + '" style="left:' + (r.delta_zro > 0 ? 50 : 50 - w).toFixed(1) + "%;width:" + w.toFixed(1)
+        + '%"></i></span><span class="v ' + tone + '">' + esc(compact(r.delta_zro, true)) + "</span></div>";
+    };
+    const order = rows.filter((r) => r.id !== "other").sort((a, b) => b.delta_zro - a.delta_zro).concat(rows.filter((r) => r.id === "other"));
+    return card(t("xc_title"), '<div class="hbars">' + order.map(line).join("") + '</div><p class="note">' + esc(t("xc_sub")) + "</p>", { key: "exchange-changes", info: "xc" });
+  }
+  // Working labels of the tracker ("Unknown #40", "nansen_..._member_14") name nobody; the origin of the ZRO says more.
+  function walletName(x) {
+    if (x.name) return x.name_certain === false ? t("mv_probably", { name: x.name }) : x.name;
+    if (x.label && !/^unknown|^anonymous|_/i.test(x.label)) return x.label;
+    return x.group && has("ho_" + x.group) ? t("ho_" + x.group) : t("mv_unnamed");
+  }
+  function moversCard(d) {
+    const m = obj(d.wallet_moves_24h);
+    if (m.status !== "active") return m.status ? unread(t("mv_title"), { key: "wallet-moves", info: "mv" }) : "";
+    const rows = arr(m.wallets).map(obj).filter((x) => isNum(x.delta_zro)).slice(0, 5);
+    const where = { to_exchange: "mv_to_cex", from_exchange: "mv_from_cex", mixed: "mv_mixed" };
+    const b = rows.length ? '<ul class="list moves">' + rows.map((x) => "<li><span><b>" + esc(walletName(x)) + '</b><span class="sub">' + esc(t(where[x.direction] || "mv_unknown")) + ' · <span class="mono">' + esc(short(x.address)) + "</span></span></span>"
+      + '<span class="v ' + toneOf(x.delta_zro) + '">' + esc(compact(x.delta_zro, true)) + "</span></li>").join("") + "</ul>" : '<p class="muted">' + esc(t("mv_none")) + "</p>";
+    return card(t("mv_title"), b + '<p class="note">' + esc(t("mv_sub")) + "</p>", { key: "wallet-moves", info: "mv" });
+  }
+  const HOLDER_TONE = { exchanges: "bad", ftx_alameda: "warn", layerzero: "accent", rest: "grey", other_known: "grey" };
+  function holdersCard(d) {
+    const h = obj(d.holder_groups), total = h.ethereum_supply_zro, groups = arr(h.groups).map(obj).filter((x) => has("ho_" + x.id) && isNum(x.zro) && x.zro > 0);
+    if (h.status !== "active" || !groups.length || !(total > 0)) return h.status ? unread(t("ho_title"), { key: "holders", cls: "wide", info: "ho" }) : "";
+    const end = (x) => (x.id === "rest" ? 2 : x.id === "other_known" ? 1 : 0), max = Math.max(...groups.map((x) => x.zro));
+    const rows = groups.sort((a, b) => end(a) - end(b) || b.zro - a.zro).map((x) => '<div class="hbar"><span class="k">' + esc(t("ho_" + x.id)) + '</span><span class="track" aria-hidden="true"><i class="' + (HOLDER_TONE[x.id] || "blue") + '" style="width:' + (x.zro / max * 100).toFixed(1)
+      + '%"></i></span><span class="v">' + esc(compact(x.zro)) + ' <span class="muted">· ' + esc(fmtPct(x.zro / total * 100, 0)) + "</span></span></div>").join("");
+    const v = obj(d.vesting_recipients);
+    let right = "";
+    if (v.status === "active" && v.wallets > 0 && isNum(v.monthly_zro)) {
+      const sent = (v.wallets - v.waiting_wallets) / v.wallets * 100;
+      right = '<div><div class="cap">' + esc(t("ho_vest")) + '</div><div class="ring-row"><div class="ring-box">' + ring(sent, "warn", fmtNum(v.wallets - v.waiting_wallets) + "/" + fmtNum(v.wallets), t("ho_vest_ring", { pct: fmtPct(sent, 0) }), "mid-ring")
+        + '<span class="ring-cap" aria-hidden="true">' + esc(t("ho_vest_cap")) + '</span></div><div class="un-text"><p class="sub">' + esc(t("ho_vest_line", { n: fmtNum(v.wallets), zro: fmtZro(v.monthly_zro) })) + '</p><p class="sub">'
+        + esc(t("ho_vest_wait", { n: fmtNum(v.waiting_wallets), zro: fmtZro(v.waiting_zro) })) + "</p></div></div></div>";
+    }
+    return card(t("ho_title"), '<div class="cols holders"><div><div class="hbars">' + rows + '</div><p class="note">' + esc(t("ho_sub", { n: fmtNum(h.identified_wallets) })) + "</p></div>" + right + "</div>", { key: "holders", cls: "wide", info: "ho" });
+  }
+
   // ── data completeness (ZRO_monitoring zro_input_coverage_v1, report only) ─────
   const VENUES = { okx: "OKX", gate: "Gate", binance: "Binance", bybit: "Bybit", hyperliquid: "Hyperliquid", bingx: "BingX", kucoin: "KuCoin", mexc: "MEXC",
-    bitget: "Bitget", upbit: "Upbit", bithumb: "Bithumb", coinbase: "Coinbase", kraken: "Kraken" };
+    bitget: "Bitget", upbit: "Upbit", bithumb: "Bithumb", coinbase: "Coinbase", kraken: "Kraken", bitvavo: "Bitvavo", btcturk: "BtcTurk", robinhood: "Robinhood" };
   const COV_REFERENCE = { untracked_among_300_largest: "large_holders", exchange_balances_other_chains: "exchanges", market_open_interest: "open_interest" };
   const COV_LABEL = { large_holders: "cov_large", exchanges: "cov_exchanges", circulating_supply: "cov_supply", open_interest: "cov_oi", spot_cvd: "cov_cvd", transfers: "cov_transfers" };
   const COV_NAMED = 3; // up to this many exchanges are listed by name
@@ -1173,21 +1349,23 @@
     // Version 1.0.0 compared OKX and Gate in USD and the others in ZRO; such changes cannot stand side by side.
     const sameUnit = m.version !== "1.0.0", decider = obj(obj(obj(obj(d.decision_support).observations).wider_market).open_interest_decided_by);
     const oiChange = (x) => (sameUnit && isNum(x.change_24h_pct) ? fmtPct(x.change_24h_pct, 1, true) : "—");
-    // A published block without a value says so: nothing may look complete because it is absent.
-    const unread = (title, part) => card(title, '<p class="muted">' + esc(t("cov_not_checked")) + "</p>", part);
+    const funding = obj(obj(d.trajectories).derivatives).funding_now_pct;
     let out = "";
     if (m.status && !(oiRows.length && isNum(oi.total_usd))) out += unread(t("wm_oi_title"), { key: "wider-oi", info: "wm_oi" });
     if (oiRows.length && isNum(oi.total_usd)) {
-      const used = oiRows.filter((x) => x.in_signal).map((x) => x.venue);
+      const used = oiRows.filter((x) => x.in_signal).map((x) => x.venue), changes = oiRows.some((x) => oiChange(x) !== "—");
       out += card(t("wm_oi_title"), '<div class="big-row"><span class="big">' + esc(fmtUsd(oi.total_usd)) + "</span>"
         + (sameUnit && isNum(oi.change_24h_pct) ? '<span class="cap">' + esc(h24 + ": " + fmtPct(oi.change_24h_pct, 1, true)) + "</span>" : "") + "</div>"
         + '<p class="sub">' + esc(!used.length ? t("wm_sig_none") : used.length === oiRows.length ? t("wm_oi_all", { n: fmtNum(oiRows.length) })
           : t("wm_oi_sub", { n: fmtNum(oiRows.length), venues: venueList(used), pct: fmtPct(oi.signal_usd / oi.total_usd * 100, 0) })) + "</p>"
-        + table([t("wm_ex"), "USD", h24], oiRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(fmtUsd(x.usd)), "num")
-          + td(esc(oiChange(x)), "num") + "</tr>"), { num: [1, 2] })
+        + table([t("wm_ex"), "USD"].concat(changes ? [h24] : []), oiRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(fmtUsd(x.usd)), "num")
+          + (changes ? td(esc(oiChange(x)), "num") : "") + "</tr>"), { num: [1, 2] })
+        + (isNum(funding) ? '<div class="kvs">' + kv(t("wm_funding"), esc(fmtPct(funding, 3, true))) + "</div>" : "")
         + (decider.venue && isNum(decider.change_without_pct) ? '<p class="note">' + esc(t("wm_oi_one", { venue: venueList([decider.venue]), pct: fmtPct(decider.change_without_pct, 1, true) })) + "</p>" : "")
         + missingLine(arr(oi.missing).map((x) => venueList([obj(x).venue]))), { key: "wider-oi", info: "wm_oi" });
     }
+    const oiCard = out;
+    out = "";
     if (m.status && !(flRows.length && isNum(fl.net_zro_24h))) out += unread(t("wm_fl_title"), { key: "wider-flow", info: "wm_fl" });
     if (flRows.length && isNum(fl.net_zro_24h)) {
       const day = obj(fl.closed_day), used = flRows.filter((x) => x.in_signal).map((x) => x.venue);
@@ -1196,9 +1374,12 @@
         + '<p class="sub">' + esc(!used.length ? t("wm_sig_none") : used.length === flRows.length ? t("wm_sig_all") : t("wm_sig_some", { venues: venueList(used) })) + "</p>"
         + table([t("wm_ex"), t("wm_traded"), t("wm_net")], flRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(compact(x.volume_zro_24h)), "num")
           + toned(x.net_zro_24h, compact(x.net_zro_24h, true)) + "</tr>"), { num: [1, 2] })
+        + '<div class="kvs">' + ["2h", "6h"].filter((h) => isNum(fl["net_zro_" + h])).map((h) => kv(t("wm_window", { h: t("unit_h", { n: h.slice(0, -1) }) }), esc(fmtZro(fl["net_zro_" + h], true)), toneOf(fl["net_zro_" + h]))).join("") + "</div>"
         + (day.day && isNum(day.net_zro) ? '<p class="note">' + esc(t("wm_day", { venue: venueList([day.venue]), date: fmtDay(day.day), net: fmtZro(day.net_zro, true), zro: fmtZro(day.volume_zro) })) + "</p>" : "")
         + missingLine(arr(fl.missing).map((x) => venueList([obj(x).venue]))), { key: "wider-flow", info: "wm_fl" });
     }
+    const market = out + oiCard;
+    out = "";
     if (oc.status && !chains.length) out += unread(t("oc_title"), { key: "other-chains", info: "oc" });
     if (chains.length) {
       const total = isNum(oc.exchange_zro) ? '<div class="big-row"><span class="big">' + esc(fmtZro(oc.exchange_zro)) + "</span>"
@@ -1208,7 +1389,7 @@
           + td(esc(isNum(x.exchange_pct_of_supply) ? fmtPct(x.exchange_pct_of_supply, 0) : "—"), "num") + "</tr>"), { num: [1, 2] })
         + missingLine(arr(oc.missing).map((x) => CHAIN_NAMES[obj(x).chain] || humanCode(obj(x).chain))), { key: "other-chains", info: "oc" });
     }
-    return out;
+    return { market, chains: out };
   }
 
   // ── demand and value ──────────────────────────────────────────────────────
@@ -1257,6 +1438,9 @@
     let b = "";
     const minis = [[compact(m.d30), t("lz_messages"), m.d30], [fmtUsd(vol.d30), t("lz_volume"), vol.d30]].filter((x) => isNum(x[2]));
     if (minis.length) b += '<div class="minis two">' + minis.map(([val, k]) => '<div class="mini"><b>' + esc(val) + "</b><span>" + esc(k) + "</span></div>").join("") + "</div>";
+    const against = (h24, d30, text) => (isNum(h24) && isNum(d30) && d30 > 0 ? [text(h24), (h24 / (d30 / 30) - 1) * 100] : null);
+    const vs = [[t("lz_vs_msg"), against(m.h24, m.d30, (x) => fmtNum(x))], [t("lz_vs_vol"), against(vol.h24, vol.d30, (x) => fmtUsd(x))]].filter((x) => x[1]);
+    if (vs.length) b += '<div class="cap gap">' + esc(t("lz_vs")) + '</div><div class="kvs flat">' + vs.map(([k, x]) => kv(k, esc(x[0]) + ' <span class="' + (toneOf(Math.round(x[1])) || "muted") + '">(' + esc(fmtPct(x[1], 0, true)) + ")</span>")).join("") + "</div>";
     const day1 = isNum(rev.d24) ? rev.d24 : rev.d1;
     const rows = [[t("avg_30d"), isNum(rev.d30) ? rev.d30 / 30 : null], [t("avg_7d"), isNum(rev.d7) ? rev.d7 / 7 : null], [t("last_24h"), day1]].filter((r) => isNum(r[1]));
     if (rows.length) {
@@ -1281,7 +1465,32 @@
     return b ? card(t("lz_title"), b, { key: "lz", info: "lz" }) : "";
   }
 
+  const APP_NAMES = { etherfi: "ether.fi", "o1-exchange": "o1.exchange", "usdt0": "USDT0" };
+  const appName = (id) => APP_NAMES[id] || String(id || "").split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  function payersCard(d) {
+    const f = obj(d.lz_application_fees), w = obj(obj(f.windows)["7d"]), top = arr(w.top).map(obj).filter((x) => isNum(x.known_usd) && isNum(x.fee_pct)).slice(0, 5);
+    if (!top.length || !(w.known_usd > 0)) return "";
+    const rest = Math.max(0, 100 - top.reduce((s, x) => s + x.fee_pct, 0));
+    const rows = top.map((x) => [appName(x.app), x.fee_pct, fmtPct(x.fee_pct, 0)]).concat([[t("pay_other"), rest, fmtPct(rest, 0)]]);
+    return card(t("pay_title"), '<div class="big-row"><span class="big">' + esc(fmtUsd(w.known_usd)) + '</span></div><p class="sub">' + esc(t("pay_sub", { n: fmtNum(arr(f.chains).length) })) + "</p>" + hbars(rows, "blue")
+      + (w.complete === true ? "" : '<p class="note">' + esc(t("pay_partial_note", { k: fmtNum(w.chain_slots), n: fmtNum(w.expected_chain_slots) })) + "</p>"),
+      { key: "payers", info: "pay", badge: w.complete === true ? null : [t("pay_partial"), "warn"] });
+  }
+
   // ── market ────────────────────────────────────────────────────────────────
+  function depthCard(d) {
+    const x = obj(d.market_depth), rows = arr(x.venues).map(obj).filter((r) => isNum(r.bid_usd) && isNum(r.ask_usd)), usual = obj(x.usual), part = { key: "depth", info: "dp" };
+    if (!rows.length || !isNum(x.bid_usd) || !isNum(x.ask_usd)) return x.status ? unread(t("dp_title"), part) : "";
+    const buy = fmtUsd(x.bid_usd), sell = fmtUsd(x.ask_usd);
+    return card(t("dp_title"), '<div class="big-row"><span class="big">' + esc(buy) + '</span><span class="cap">'
+      + esc(isNum(usual.bid_usd) && isNum(usual.bid_change_pct) ? t("dp_usual", { usd: fmtUsd(usual.bid_usd), pct: fmtPct(usual.bid_change_pct, 0, true) }) : t("dp_collecting")) + "</span></div>"
+      + '<p class="sub">' + esc(t("dp_sub", { r: fmtPct(x.range_pct, 0), n: fmtNum(rows.length) })) + "</p>"
+      + '<div class="split" role="img" aria-label="' + esc(t("dp_split", { buy, sell })) + '"><i class="good" style="flex:' + Math.round(x.bid_usd) + ' 1 0"></i><i class="bad" style="flex:' + Math.round(x.ask_usd) + ' 1 0"></i></div>'
+      + '<div class="axis" aria-hidden="true"><span class="good">' + esc(t("dp_buy", { usd: buy })) + '</span><span class="bad">' + esc(t("dp_sell", { usd: sell })) + "</span></div>"
+      + table([t("wm_ex"), t("dp_col_buy"), t("dp_col_sell"), t("dp_col_loss", { usd: fmtUsd(x.sale_usd) })], rows.map((r) => "<tr>" + td(esc(venueList([r.venue]))) + td(esc(fmtUsd(r.bid_usd)), "num") + td(esc(fmtUsd(r.ask_usd)), "num")
+        + td(esc(isNum(r.sale_loss_pct) ? fmtPct(r.sale_loss_pct, 2) : "—"), "num") + "</tr>"), { num: [1, 2, 3] })
+      + missingLine(arr(x.missing).map((r) => venueList([obj(r).venue]))), part);
+  }
   function marketCards(d) {
     const pi = obj(d.price_intelligence), comp = obj(pi.derivatives_composite), tr = obj(obj(d.trajectories).derivatives);
     const spot = obj(obj(obj(obj(pi.spot_execution).binance).windows)["24h"]);
@@ -1316,6 +1525,10 @@
         }).join("") + "</div>" + '<p class="note">' + esc(t("mk_hit_cap")) + "</p>";
       }
     }
+    // The cards of all exchanges replace the two narrow ones, also when nothing could be read: the signal does
+    // not fall back to the narrow figures either. Only older digests, without the block, keep them.
+    const wide = obj(d.market_sources).status ? widerCards(d).market : "";
+    if (wide) return wide + '<div class="stackcol">' + depthCard(d) + card(t("mk_regime"), reg, { key: "regime", info: "mk_reg" }) + "</div>";
     return card(t("mk_lev"), lev, { key: "leverage", info: "mk_lev" }) + card(t("mk_cvd"), cvd, { key: "spot", info: "mk_cvd" }) + card(t("mk_regime"), reg, { key: "regime", info: "mk_reg" });
   }
 
@@ -1476,12 +1689,12 @@
     return {
       status: header(d, nowMs),
       attention: attention(d, nowMs),
-      now: decisionTile(d) + priceTile(d) + unlockTile(d) + voteCard(d),
+      now: decisionTile(d) + priceTile(d) + unlockTile(d) + riskCard(d) + voteCard(d),
       balance: balanceCard(d),
-      supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d),
-      value: atlasCard(d) + chainsCard(d) + lzCard(d),
+      supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d) + pair(exchangeChanges(d) + moversCard(d)) + holdersCard(d),
+      value: atlasCard(d) + chainsCard(d) + lzCard(d) + payersCard(d),
       market: marketCards(d),
-      coverage: coverageCard(d) + widerCards(d),
+      coverage: coverageCard(d) + widerCards(d).chains,
       dates: keyDates(d),
       info_dates: info("dt", t("sec_dates")),
       info_events: info("ev", t("sec_events")),

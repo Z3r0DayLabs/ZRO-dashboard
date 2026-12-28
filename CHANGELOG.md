@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 — Collected data that was not visible
+
+- Asked for by the owner: data that the tracker collects and that matters must be visible at first glance. "Now" shows what the sell risk consists of and its course over 30 days, how much ZRO is still to be unlocked and who receives it. "Selling pressure" shows the 24-hour change on each exchange, the largest moves of other wallets, who holds the ZRO on Ethereum and the recipients of monthly unlocks. "Demand and value" compares the last 24 hours of LayerZero with the 30-day average and shows who pays for its messages. "Market" adds up the buy and sell orders at most 2 % from the price on Binance, OKX and Coinbase and compares the buy orders with the median of the last seven days. Needs ZRO_monitoring v2.31.0; older digests show no new card, and a published block without values says "not checked".
+- "Market" now has the cards of all exchanges for spot trading and open interest, which were under "Data completeness". They replace the two narrow cards (OKX + Gate, Binance), which stay only for digests without `market_sources`. When the exchanges could not be read, the cards say so, as the signal does not fall back to the narrow figures either.
+- Inputs missing in a run have names instead of codes ("Open interest", not "oi unavailable").
+- 85 new texts in 15 languages, eight new tests.
+
 ## 2026-12-28 — 24-hour change on the exchange card
 
 - "On exchanges" said "not yet" in the 24-hour row since 20 December, although the tracker had a validated value in most runs. The card waited for the status "available"; the tracker publishes "active". The row now shows the change in ZRO and in percentage points, and "not yet" only when the tracker has no validated comparison. One new test.
