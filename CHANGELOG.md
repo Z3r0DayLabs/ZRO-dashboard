@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — The cards say what the signal reads
+
+- Prepared for ZRO_monitoring v2.29.0, in which the decision reads all exchanges and six more chains. The cards take it from the data of the run, so digests before that release still show the narrower set: "The signal reads all of them", a list of exchanges, or that the signal could not use the input in this run.
+- "Data completeness": once the signal counts all known exchange balances, the row shows their amount instead of a share, because a share of known balances would always be 100 %. Next to it stands how many exchanges trade ZRO and have no known wallet.
+- Nine new texts and three changed texts in 15 languages, one new test. The English text of the spot card and the Italian text of "Repeat sellers" were reworded; both had failed the checks since the digest carries the new data.
+
 ## 2026-12-27 — More exchanges, six other chains, repeat sellers that still hold ZRO
 
 - ZRO_monitoring v2.28.0 publishes `digest.market_sources` and `digest.other_chains`. "Data completeness" has three new cards: open interest on up to nine exchanges with its 24-hour change, bought minus sold on eight spot exchanges (Bybit publishes finished days only and is a separate line), and ZRO in exchange wallets on Arbitrum, Optimism, BNB Smart Chain, Polygon, Base and Avalanche. Report only: the decision signal still reads OKX and Gate, Binance ZRO/USDT and Ethereum. The cards name what was not read; a published block without values says "not checked". Older digests show no new card.

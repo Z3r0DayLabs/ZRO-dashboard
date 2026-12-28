@@ -377,6 +377,27 @@ class BehaviourTests(unittest.TestCase):
         older = run({"meta": meta(), "input_coverage": input_coverage()})["parts"]["coverage"]
         self.assertEqual(re.findall(r'data-card="([\w-]+)"', older), ["coverage"])
 
+    def test_signal_that_reads_all_exchanges_and_chains(self):
+        market = market_sources()
+        for row in market["open_interest"]["venues"] + market["spot_flow"]["venues"]:
+            row["in_signal"] = True
+        block = input_coverage(unreachable_rules=[])
+        block["inputs"]["exchanges"].update(covered_pct=None, other_chains_in_signal=True, exchanges_without_wallet=27, exchanges_without_wallet_measured="2026-12-27")
+        block["inputs"]["open_interest"].update(venues=["binance", "bingx", "gate", "okx"], covered_pct=100.0)
+        block["inputs"]["spot_cvd"] = {"status": "active", "venues": ["binance", "upbit"], "covered_pct": 23.1, "market_volume_24h_usd": 25.7e6}
+        d = {"meta": meta(), "input_coverage": block, "market_sources": market, "other_chains": other_chains(),
+             "decision_support": decision(observations={"cex_measurement": {"other_chains": {"compared": ["arbitrum"], "missing": []}}})}
+        text = run(d)["parts"]["coverage"]
+        for part in ("3 exchanges together. The signal reads all of them.", "The signal reads all of them.</p>", "The signal counts how much it changes.",
+                     "Ethereum: 100.2M\u00a0ZRO. Other chains: 22.4M\u00a0ZRO.", ">122.6M\u00a0ZRO<", "Missing: 27 exchanges that trade ZRO and have no known wallet (checked Dec 27, 2026)",
+                     "Exchanges read: 4 of 9 large ones", "Exchanges read: 2. Whole market as reported by exchanges: $25.7M"):
+            self.assertIn(part, text)
+        for part in ("does not count it", "Ethereum only", "not checked", "this rule cannot fire"):
+            self.assertNotIn(part, text)
+        for row in market["open_interest"]["venues"] + market["spot_flow"]["venues"]:
+            row["in_signal"] = False
+        self.assertEqual(run(d)["parts"]["coverage"].count("The signal could not use this input in this run."), 2)
+
     def test_more_exchanges_and_chains_without_values_say_so(self):
         for wider in (market_sources(status="unavailable", open_interest=None, spot_flow=None), {"status": "unavailable"}):
             text = run({"meta": meta(), "input_coverage": input_coverage(), "market_sources": wider, "other_chains": {"status": "unavailable", "chains": []}})["parts"]["coverage"]

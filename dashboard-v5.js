@@ -312,7 +312,7 @@
     info_note: "Keep in mind",
     info_upd_run: "Every tracker run, about every {h}\u00a0h.",
     sig_i_what: "The tracker's rule-based signal: buy, hold or reduce. Two scores drive it: buy readiness (trend or dip path; buying needs 60 or more and low sell risk) and sell risk (reduce from 60); the bars show each score or score range against its threshold. Guards, such as an unlock in the next hours, can block buying, so the card shows the market direction and the state of buying separately. The strip shows how often each signal appeared in the last 30\u00a0days; the price change after each signal is under Details.",
-    sig_i_src: "Decision engine zro_decision_v2 in the ZRO Tracker. Inputs: ZRO price and ZRO/BTC, Binance spot buying and selling, large-wallet flows, exchange balances, open interest and funding, unlocks against buybacks, and the unlock calendar. History from the tracker's decision log.",
+    sig_i_src: "Decision engine zro_decision_v2 in the ZRO Tracker. Inputs: ZRO price and ZRO/BTC, spot buying and selling, large-wallet flows, exchange balances, open interest and funding, unlocks against buybacks, and the unlock calendar. History from the tracker's decision log.",
     sig_i_note: "Heuristic rules, not backtested. A score shown as a range means some inputs are uncertain.",
     vote_title: "Test signal: vote of 5 indicators",
     vote_badge: "test",
@@ -357,10 +357,14 @@
     cov_large_sub: "Not followed: {u} of {n}, {zro}",
     cov_exchanges: "ZRO on exchanges",
     cov_exchanges_sub: "Ethereum only. On other chains: {zro} (measured {date})",
+    cov_exchanges_all: "Ethereum: {eth}. Other chains: {zro}.",
+    cov_exchanges_unknown: "Missing: {n} exchanges that trade ZRO and have no known wallet (checked {date})",
     cov_oi: "Open interest",
     cov_oi_sub: "Only {venues}. {n} large exchanges together: {usd} (measured {date})",
+    cov_oi_read: "Exchanges read: {k} of {n} large ones, which hold {usd} together. Smaller ones are not counted.",
     cov_cvd: "Spot buying and selling",
     cov_cvd_sub: "Only {venue}. Whole market: {usd} in 24\u00a0h",
+    cov_cvd_read: "Exchanges read: {k}. Whole market as reported by exchanges: {usd} in 24\u00a0h",
     cov_supply: "Circulating supply",
     cov_supply_sub: "As reported by CoinGecko. Unlocked by LayerZero's schedule: {zro}",
     cov_not_checked: "not checked",
@@ -385,6 +389,10 @@
     cov_i_note: "The decision signal does not use this card. The owners of the listed wallets are not known; they can be exchanges, custodians or investors.",
     wm_oi_title: "Open interest by exchange",
     wm_oi_sub: "{n} exchanges together. The signal reads {venues}, {pct} of it.",
+    wm_oi_all: "{n} exchanges together. The signal reads all of them.",
+    wm_sig_all: "The signal reads all of them.",
+    wm_sig_some: "The signal reads {venues}.",
+    wm_sig_none: "The signal could not use this input in this run.",
     wm_fl_title: "Spot buying and selling by exchange",
     wm_fl_sub: "Bought minus sold in the last 24\u00a0h on {n} exchanges, which carry {pct} of the reported volume.",
     wm_day: "{venue} publishes only finished days. {date}: {net}, traded {zro}.",
@@ -394,15 +402,16 @@
     wm_net: "Bought minus sold",
     oc_title: "Exchange ZRO on other chains",
     oc_sub: "On {n} chains besides Ethereum. The signal does not count it.",
+    oc_sub_in: "On {n} chains besides Ethereum. The signal counts how much it changes.",
     oc_chain: "Chain",
     oc_held: "On exchanges",
     oc_share: "Share of ZRO there",
     wm_oi_i_what: "The value of open ZRO futures on each exchange and its change in 24\u00a0h. Each contract is counted once. The change of the total compares only exchanges read both now and 24\u00a0h ago.",
     wm_oi_i_src: "Public interfaces of the exchanges. Binance and Bybit block the region the tracker runs in, so their values come from CoinGecko.",
-    wm_oi_i_note: "The decision signal reads only OKX and Gate. Open interest does not show who is buying or selling.",
-    wm_fl_i_what: "How much ZRO buyers took from the order books minus how much sellers sold into them, for each exchange over the last 24\u00a0h.",
+    wm_oi_i_note: "The card says which exchanges the signal read in this run. Open interest does not show who is buying or selling.",
+    wm_fl_i_what: "How much ZRO was bought at the sellers' prices minus how much was sold at the buyers' prices, for each exchange over the last 24\u00a0h.",
     wm_fl_i_src: "Public trade lists of the exchanges; for OKX hourly sums of all its ZRO pairs.",
-    wm_fl_i_note: "The decision signal reads only the ZRO/USDT pair on Binance. Exchanges without a complete public trade list are missing, and the total volume they are compared with is what exchanges report themselves.",
+    wm_fl_i_note: "The card says which exchanges the signal read in this run. Exchanges without a complete public trade list are missing, and the total volume they are compared with is what exchanges report themselves.",
     oc_i_what: "ZRO that known exchange wallets hold outside Ethereum and the share of all ZRO on that chain.",
     oc_i_src: "Balances of tracked wallets on six chains, read directly from the blockchains in every run.",
     oc_i_note: "Exchange wallets without a public label are not recognised, so the real amount can be higher.",
@@ -1089,6 +1098,7 @@
     bitget: "Bitget", upbit: "Upbit", bithumb: "Bithumb", coinbase: "Coinbase", kraken: "Kraken" };
   const COV_REFERENCE = { untracked_among_300_largest: "large_holders", exchange_balances_other_chains: "exchanges", market_open_interest: "open_interest" };
   const COV_LABEL = { large_holders: "cov_large", exchanges: "cov_exchanges", circulating_supply: "cov_supply", open_interest: "cov_oi", spot_cvd: "cov_cvd", transfers: "cov_transfers" };
+  const COV_NAMED = 3; // up to this many exchanges are listed by name
   const COV_HOLDERS = 100; // length of the public holder list the tracker reads
   const covName = (id) => (COV_LABEL[id] ? t(COV_LABEL[id], { n: fmtNum(COV_HOLDERS) }) : humanCode(id));
   // Decision inputs watched for standing still; one without a label shows its code in words.
@@ -1129,11 +1139,16 @@
     const opts = { key: "coverage", cls: "wide", info: "cov" };
     if (!Object.keys(inputs).length) return card(t("cov_title"), '<p class="muted">' + esc(t("att_cov_none")) + "</p>", opts);
     const h = obj(inputs.large_holders), ex = obj(inputs.exchanges), oi = obj(inputs.open_interest), cvd = obj(inputs.spot_cvd), su = obj(inputs.circulating_supply), w = obj(h.wider_check), mv = obj(c.transfers);
+    const counted = ex.other_chains_in_signal === true && isNum(ex.visible_zro); // all known balances are read, so there is no share to show
     const rows = covRow("large_holders", h, [isNum(h.untracked) ? t("cov_large_sub", { u: fmtNum(h.untracked), n: fmtNum(h.holders_checked), zro: fmtZro(h.untracked_zro) }) : ""])
-      + covRow("exchanges", ex, [isNum(ex.other_chains_zro) ? t("cov_exchanges_sub", { zro: fmtZro(ex.other_chains_zro), date: fmtDay(ex.other_chains_measured) }) : ""])
-      + covRow("open_interest", oi, [arr(oi.venues).length && isNum(oi.market_usd) ? t("cov_oi_sub", { venues: venueList(oi.venues), n: fmtNum(oi.market_venues), usd: fmtUsd(oi.market_usd), date: fmtDay(oi.market_measured) }) : "",
+      + covRow("exchanges", ex, [isNum(ex.other_chains_zro) ? t(counted ? "cov_exchanges_all" : "cov_exchanges_sub", counted ? { eth: fmtZro(ex.visible_zro), zro: fmtZro(ex.other_chains_zro) } : { zro: fmtZro(ex.other_chains_zro), date: fmtDay(ex.other_chains_measured) }) : "",
+        ex.exchanges_without_wallet > 0 ? t("cov_exchanges_unknown", { n: fmtNum(ex.exchanges_without_wallet), date: fmtDay(ex.exchanges_without_wallet_measured) }) : ""],
+        counted ? fmtZro(ex.visible_zro + (isNum(ex.other_chains_zro) ? ex.other_chains_zro : 0)) : "")
+      + covRow("open_interest", oi, [!(arr(oi.venues).length && isNum(oi.market_usd)) ? "" : oi.venues.length > COV_NAMED ? t("cov_oi_read", { k: fmtNum(oi.venues.length), n: fmtNum(oi.market_venues), usd: fmtUsd(oi.market_usd) })
+        : t("cov_oi_sub", { venues: venueList(oi.venues), n: fmtNum(oi.market_venues), usd: fmtUsd(oi.market_usd), date: fmtDay(oi.market_measured) }),
         oi.source_changes > 0 ? t("cov_oi_changes", { k: fmtNum(oi.source_changes), n: fmtNum(oi.runs_compared) }) : ""])
-      + covRow("spot_cvd", cvd, [isNum(cvd.market_volume_24h_usd) ? t("cov_cvd_sub", { venue: [VENUES[cvd.venue] || humanCode(cvd.venue), cvd.symbol].filter(Boolean).join(" "), usd: fmtUsd(cvd.market_volume_24h_usd) }) : ""])
+      + covRow("spot_cvd", cvd, [!isNum(cvd.market_volume_24h_usd) ? "" : Array.isArray(cvd.venues) ? t("cov_cvd_read", { k: fmtNum(cvd.venues.length), usd: fmtUsd(cvd.market_volume_24h_usd) })
+        : t("cov_cvd_sub", { venue: [VENUES[cvd.venue] || humanCode(cvd.venue), cvd.symbol].filter(Boolean).join(" "), usd: fmtUsd(cvd.market_volume_24h_usd) })])
       + covRow("circulating_supply", su, [isNum(su.official_unlocked_zro) ? t("cov_supply_sub", { zro: fmtZro(su.official_unlocked_zro) }) : ""], isNum(su.zro) ? fmtZro(su.zro) : "");
     let list = "";
     if (isNum(h.untracked)) list += '<div class="cap">' + esc(t(h.untracked > 0 ? "cov_list" : "cov_list_none", { n: fmtNum(h.holders_checked) })) + "</div>" + untrackedTable(h);
@@ -1143,13 +1158,14 @@
     return card(t("cov_title"), '<div class="cols"><div class="scores">' + rows + weakSpots(c) + "</div><div>" + list + "</div></div>", opts);
   }
 
-  // ── the market the signal does not read (ZRO_monitoring zro_market_sources_v1 and zro_other_chains_v1, report only) ──
+  // ── the whole market next to what the signal read of it (ZRO_monitoring zro_market_sources_v1 and zro_other_chains_v1) ──
   const toned = (v, text) => td('<span class="' + toneOf(v) + '">' + esc(text) + "</span>", "num");
   const missingLine = (names) => (names.length ? '<p class="note">' + esc(t("wm_missing", { venues: names.join(", ") })) + "</p>" : "");
   function widerCards(d) {
     const m = obj(d.market_sources), oi = obj(m.open_interest), fl = obj(m.spot_flow), oc = obj(d.other_chains), h24 = t("unit_h", { n: 24 });
     const oiRows = arr(oi.venues).map(obj).filter((x) => isNum(x.usd)), flRows = arr(fl.venues).map(obj).filter((x) => isNum(x.net_zro_24h));
     const chains = arr(oc.chains).map(obj).filter((x) => isNum(x.exchange_zro));
+    const inSignal = obj(obj(obj(obj(d.decision_support).observations).cex_measurement).other_chains); // published since v2.29.0
     // A published block without a value says so: nothing may look complete because it is absent.
     const unread = (title, part) => card(title, '<p class="muted">' + esc(t("cov_not_checked")) + "</p>", part);
     let out = "";
@@ -1158,16 +1174,18 @@
       const used = oiRows.filter((x) => x.in_signal).map((x) => x.venue);
       out += card(t("wm_oi_title"), '<div class="big-row"><span class="big">' + esc(fmtUsd(oi.total_usd)) + "</span>"
         + (isNum(oi.change_24h_pct) ? '<span class="cap">' + esc(h24 + ": " + fmtPct(oi.change_24h_pct, 1, true)) + "</span>" : "") + "</div>"
-        + (used.length ? '<p class="sub">' + esc(t("wm_oi_sub", { n: fmtNum(oiRows.length), venues: venueList(used), pct: fmtPct(oi.signal_usd / oi.total_usd * 100, 0) })) + "</p>" : "")
+        + '<p class="sub">' + esc(!used.length ? t("wm_sig_none") : used.length === oiRows.length ? t("wm_oi_all", { n: fmtNum(oiRows.length) })
+          : t("wm_oi_sub", { n: fmtNum(oiRows.length), venues: venueList(used), pct: fmtPct(oi.signal_usd / oi.total_usd * 100, 0) })) + "</p>"
         + table([t("wm_ex"), "USD", h24], oiRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(fmtUsd(x.usd)), "num")
           + td(esc(isNum(x.change_24h_pct) ? fmtPct(x.change_24h_pct, 1, true) : "—"), "num") + "</tr>"), { num: [1, 2] })
         + missingLine(arr(oi.missing).map((x) => venueList([obj(x).venue]))), { key: "wider-oi", info: "wm_oi" });
     }
     if (m.status && !(flRows.length && isNum(fl.net_zro_24h))) out += unread(t("wm_fl_title"), { key: "wider-flow", info: "wm_fl" });
     if (flRows.length && isNum(fl.net_zro_24h)) {
-      const day = obj(fl.closed_day);
+      const day = obj(fl.closed_day), used = flRows.filter((x) => x.in_signal).map((x) => x.venue);
       out += card(t("wm_fl_title"), '<div class="big ' + toneOf(fl.net_zro_24h) + '">' + esc(fmtZro(fl.net_zro_24h, true)) + "</div>"
         + '<p class="sub">' + esc(t("wm_fl_sub", { n: fmtNum(flRows.length), pct: isNum(fl.covered_pct) ? fmtPct(fl.covered_pct, 0) : "—" })) + "</p>"
+        + '<p class="sub">' + esc(!used.length ? t("wm_sig_none") : used.length === flRows.length ? t("wm_sig_all") : t("wm_sig_some", { venues: venueList(used) })) + "</p>"
         + table([t("wm_ex"), t("wm_traded"), t("wm_net")], flRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(compact(x.volume_zro_24h)), "num")
           + toned(x.net_zro_24h, compact(x.net_zro_24h, true)) + "</tr>"), { num: [1, 2] })
         + (day.day && isNum(day.net_zro) ? '<p class="note">' + esc(t("wm_day", { venue: venueList([day.venue]), date: fmtDay(day.day), net: fmtZro(day.net_zro, true), zro: fmtZro(day.volume_zro) })) + "</p>" : "")
@@ -1177,7 +1195,7 @@
     if (chains.length) {
       const total = isNum(oc.exchange_zro) ? '<div class="big-row"><span class="big">' + esc(fmtZro(oc.exchange_zro)) + "</span>"
         + (isNum(oc.exchange_change_24h_zro) ? '<span class="cap">' + esc(h24 + ": " + fmtZro(oc.exchange_change_24h_zro, true)) + "</span>" : "") + "</div>" : "";
-      out += card(t("oc_title"), total + '<p class="sub">' + esc(t("oc_sub", { n: fmtNum(chains.length) })) + "</p>"
+      out += card(t("oc_title"), total + '<p class="sub">' + esc(t(arr(inSignal.compared).length ? "oc_sub_in" : "oc_sub", { n: fmtNum(chains.length) })) + "</p>"
         + table([t("oc_chain"), t("oc_held"), t("oc_share")], chains.map((x) => "<tr>" + td(esc(CHAIN_NAMES[x.chain] || humanCode(x.chain))) + td(esc(compact(x.exchange_zro)), "num")
           + td(esc(isNum(x.exchange_pct_of_supply) ? fmtPct(x.exchange_pct_of_supply, 0) : "—"), "num") + "</tr>"), { num: [1, 2] })
         + missingLine(arr(oc.missing).map((x) => CHAIN_NAMES[obj(x).chain] || humanCode(obj(x).chain))), { key: "other-chains", info: "oc" });
