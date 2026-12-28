@@ -4,7 +4,8 @@
 
 - Prepared for ZRO_monitoring v2.29.0, in which the decision reads all exchanges and six more chains. The cards take it from the data of the run, so digests before that release still show the narrower set: "The signal reads all of them", a list of exchanges, or that the signal could not use the input in this run.
 - "Data completeness": once the signal counts all known exchange balances, the row shows their amount instead of a share, because a share of known balances would always be 100 %. Next to it stands how many exchanges trade ZRO and have no known wallet.
-- Nine new texts and three changed texts in 15 languages, one new test. The English text of the spot card and the Italian text of "Repeat sellers" were reworded; both had failed the checks since the digest carries the new data.
+- "Open interest by exchange": when the direction of the total depends on one exchange, the card names it and shows the change without it. The 24-hour changes of `market_sources` 1.0.0 are hidden, because that version compared OKX and Gate in USD and the other exchanges in ZRO.
+- Ten new texts and three changed texts in 15 languages, one new test. The English text of the spot card and the Italian text of "Repeat sellers" were reworded; both had failed the checks since the digest carries the new data.
 
 ## 2026-12-27 — More exchanges, six other chains, repeat sellers that still hold ZRO
 

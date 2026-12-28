@@ -316,6 +316,7 @@
  "wm_oi_title": "各交易所未平仓合约",
  "wm_oi_sub": "交易所合计：{n} 家。信号只读取 {venues}，占其中 {pct}。",
  "wm_oi_all": "交易所合计：{n} 家。信号全部读取。",
+ "wm_oi_one": "若不计 {venue}，合计变化为 {pct}。这些数据由交易所自行申报。",
  "wm_sig_all": "信号读取所有这些交易所。",
  "wm_sig_some": "信号读取 {venues}。",
  "wm_sig_none": "本次运行中信号无法使用此项输入。",

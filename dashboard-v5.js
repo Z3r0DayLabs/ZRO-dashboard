@@ -390,6 +390,7 @@
     wm_oi_title: "Open interest by exchange",
     wm_oi_sub: "{n} exchanges together. The signal reads {venues}, {pct} of it.",
     wm_oi_all: "{n} exchanges together. The signal reads all of them.",
+    wm_oi_one: "Without {venue} the total would have changed by {pct}. Exchanges report these figures themselves.",
     wm_sig_all: "The signal reads all of them.",
     wm_sig_some: "The signal reads {venues}.",
     wm_sig_none: "The signal could not use this input in this run.",
@@ -406,7 +407,7 @@
     oc_chain: "Chain",
     oc_held: "On exchanges",
     oc_share: "Share of ZRO there",
-    wm_oi_i_what: "The value of open ZRO futures on each exchange and its change in 24\u00a0h. Each contract is counted once. The change of the total compares only exchanges read both now and 24\u00a0h ago.",
+    wm_oi_i_what: "The value of open ZRO futures on each exchange in USD and its change in 24\u00a0h. Each contract is counted once. The change of the total compares only exchanges read both now and 24\u00a0h ago.",
     wm_oi_i_src: "Public interfaces of the exchanges. Binance and Bybit block the region the tracker runs in, so their values come from CoinGecko.",
     wm_oi_i_note: "The card says which exchanges the signal read in this run. Open interest does not show who is buying or selling.",
     wm_fl_i_what: "How much ZRO was bought at the sellers' prices minus how much was sold at the buyers' prices, for each exchange over the last 24\u00a0h.",
@@ -1166,6 +1167,9 @@
     const oiRows = arr(oi.venues).map(obj).filter((x) => isNum(x.usd)), flRows = arr(fl.venues).map(obj).filter((x) => isNum(x.net_zro_24h));
     const chains = arr(oc.chains).map(obj).filter((x) => isNum(x.exchange_zro));
     const inSignal = obj(obj(obj(obj(d.decision_support).observations).cex_measurement).other_chains); // published since v2.29.0
+    // Version 1.0.0 compared OKX and Gate in USD and the others in ZRO; such changes cannot stand side by side.
+    const sameUnit = m.version !== "1.0.0", decider = obj(obj(obj(obj(d.decision_support).observations).wider_market).open_interest_decided_by);
+    const oiChange = (x) => (sameUnit && isNum(x.change_24h_pct) ? fmtPct(x.change_24h_pct, 1, true) : "—");
     // A published block without a value says so: nothing may look complete because it is absent.
     const unread = (title, part) => card(title, '<p class="muted">' + esc(t("cov_not_checked")) + "</p>", part);
     let out = "";
@@ -1173,11 +1177,12 @@
     if (oiRows.length && isNum(oi.total_usd)) {
       const used = oiRows.filter((x) => x.in_signal).map((x) => x.venue);
       out += card(t("wm_oi_title"), '<div class="big-row"><span class="big">' + esc(fmtUsd(oi.total_usd)) + "</span>"
-        + (isNum(oi.change_24h_pct) ? '<span class="cap">' + esc(h24 + ": " + fmtPct(oi.change_24h_pct, 1, true)) + "</span>" : "") + "</div>"
+        + (sameUnit && isNum(oi.change_24h_pct) ? '<span class="cap">' + esc(h24 + ": " + fmtPct(oi.change_24h_pct, 1, true)) + "</span>" : "") + "</div>"
         + '<p class="sub">' + esc(!used.length ? t("wm_sig_none") : used.length === oiRows.length ? t("wm_oi_all", { n: fmtNum(oiRows.length) })
           : t("wm_oi_sub", { n: fmtNum(oiRows.length), venues: venueList(used), pct: fmtPct(oi.signal_usd / oi.total_usd * 100, 0) })) + "</p>"
         + table([t("wm_ex"), "USD", h24], oiRows.map((x) => "<tr>" + td(esc(venueList([x.venue]))) + td(esc(fmtUsd(x.usd)), "num")
-          + td(esc(isNum(x.change_24h_pct) ? fmtPct(x.change_24h_pct, 1, true) : "—"), "num") + "</tr>"), { num: [1, 2] })
+          + td(esc(oiChange(x)), "num") + "</tr>"), { num: [1, 2] })
+        + (decider.venue && isNum(decider.change_without_pct) ? '<p class="note">' + esc(t("wm_oi_one", { venue: venueList([decider.venue]), pct: fmtPct(decider.change_without_pct, 1, true) })) + "</p>" : "")
         + missingLine(arr(oi.missing).map((x) => venueList([obj(x).venue]))), { key: "wider-oi", info: "wm_oi" });
     }
     if (m.status && !(flRows.length && isNum(fl.net_zro_24h))) out += unread(t("wm_fl_title"), { key: "wider-flow", info: "wm_fl" });

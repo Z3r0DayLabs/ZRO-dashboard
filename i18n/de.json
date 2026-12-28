@@ -316,6 +316,7 @@
  "wm_oi_title": "Open Interest nach Börse",
  "wm_oi_sub": "Börsen insgesamt: {n}. Das Signal liest {venues}, also {pct} davon.",
  "wm_oi_all": "Börsen insgesamt: {n}. Das Signal liest alle.",
+ "wm_oi_one": "Ohne {venue} hätte sich die Summe um {pct} geändert. Diese Zahlen melden die Börsen selbst.",
  "wm_sig_all": "Das Signal liest alle diese Börsen.",
  "wm_sig_some": "Das Signal liest {venues}.",
  "wm_sig_none": "Das Signal konnte diese Eingabe in diesem Lauf nicht verwenden.",

@@ -316,6 +316,7 @@
  "wm_oi_title": "Intérêt ouvert par plateforme",
  "wm_oi_sub": "Plateformes au total : {n}. Le signal lit {venues}, soit {pct}.",
  "wm_oi_all": "Plateformes au total : {n}. Le signal les lit toutes.",
+ "wm_oi_one": "Sans {venue}, le total aurait varié de {pct}. Ces chiffres sont déclarés par les plateformes elles-mêmes.",
  "wm_sig_all": "Le signal lit toutes ces plateformes.",
  "wm_sig_some": "Le signal lit {venues}.",
  "wm_sig_none": "Le signal n’a pas pu utiliser cette donnée lors de cette exécution.",

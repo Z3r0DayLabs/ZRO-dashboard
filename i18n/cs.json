@@ -316,6 +316,7 @@
  "wm_oi_title": "Open interest podle burz",
  "wm_oi_sub": "Burz celkem: {n}. Signál čte {venues}, tedy {pct} z toho.",
  "wm_oi_all": "Burz celkem: {n}. Signál čte všechny.",
+ "wm_oi_one": "Bez burzy {venue} by se součet změnil o {pct}. Tyto údaje si burzy vykazují samy.",
  "wm_sig_all": "Signál čte všechny tyto burzy.",
  "wm_sig_some": "Signál čte {venues}.",
  "wm_sig_none": "Signál tento údaj v tomto běhu nemohl použít.",

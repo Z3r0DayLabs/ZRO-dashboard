@@ -374,6 +374,9 @@ class BehaviourTests(unittest.TestCase):
             self.assertEqual(cards[key].count('<details class="info">'), 1, key)
             for part in texts:
                 self.assertIn(part, cards[key], key)
+        mixed = run({**d, "market_sources": market_sources(version="1.0.0")})["parts"]["coverage"]  # changes in ZRO next to changes in USD
+        self.assertNotIn("+3.8%", mixed)
+        self.assertNotIn("+1.4%", mixed)
         older = run({"meta": meta(), "input_coverage": input_coverage()})["parts"]["coverage"]
         self.assertEqual(re.findall(r'data-card="([\w-]+)"', older), ["coverage"])
 
@@ -386,9 +389,11 @@ class BehaviourTests(unittest.TestCase):
         block["inputs"]["open_interest"].update(venues=["binance", "bingx", "gate", "okx"], covered_pct=100.0)
         block["inputs"]["spot_cvd"] = {"status": "active", "venues": ["binance", "upbit"], "covered_pct": 23.1, "market_volume_24h_usd": 25.7e6}
         d = {"meta": meta(), "input_coverage": block, "market_sources": market, "other_chains": other_chains(),
-             "decision_support": decision(observations={"cex_measurement": {"other_chains": {"compared": ["arbitrum"], "missing": []}}})}
+             "decision_support": decision(observations={"cex_measurement": {"other_chains": {"compared": ["arbitrum"], "missing": []}},
+                                                        "wider_market": {"open_interest_decided_by": {"venue": "bingx", "change_without_pct": -6.3}}})}
         text = run(d)["parts"]["coverage"]
         for part in ("3 exchanges together. The signal reads all of them.", "The signal reads all of them.</p>", "The signal counts how much it changes.",
+                     "Without BingX the total would have changed by −6.3%.",
                      "Ethereum: 100.2M\u00a0ZRO. Other chains: 22.4M\u00a0ZRO.", ">122.6M\u00a0ZRO<", "Missing: 27 exchanges that trade ZRO and have no known wallet (checked Dec 27, 2026)",
                      "Exchanges read: 4 of 9 large ones", "Exchanges read: 2. Whole market as reported by exchanges: $25.7M"):
             self.assertIn(part, text)
