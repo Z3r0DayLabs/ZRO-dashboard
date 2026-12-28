@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 — Wallets probably of FTX/Alameda
+
+- Owner's decision, ZRO_monitoring v2.30.0 (`digest.estate_wallets`): a new card in "Selling pressure" shows the ZRO left in three wallets that most likely belong to the FTX/Alameda estate, the last move with its split by exchange, and the latest nine moves with the share that reached exchanges. Tokens that went back to the wallets are shown as such. The owner is inferred, and the split behind a market maker is an estimate; the card says both. Moves that went to Coinbase Prime are named, because it also stores tokens for clients and a sale is less certain there.
+- "Needs attention" reports a move for 72 hours after its last step: a small test transfer first, then the amount that left and what has reached exchanges. It also reports transfers that could not be read, so a gap is not taken for calm.
+- Report only, the decision signal does not use it. Digests without the field show no card, an unread balance says so instead of showing zero.
+- 23 new texts in 15 languages, three new tests.
+
 ## 2026-12-28 — Collected data that was not visible
 
 - Asked for by the owner: data that the tracker collects and that matters must be visible at first glance. "Now" shows what the sell risk consists of and its course over 30 days, how much ZRO is still to be unlocked and who receives it. "Selling pressure" shows the 24-hour change on each exchange, the largest moves of other wallets, who holds the ZRO on Ethereum and the recipients of monthly unlocks. "Demand and value" compares the last 24 hours of LayerZero with the 30-day average and shows who pays for its messages. "Market" adds up the buy and sell orders at most 2 % from the price on Binance, OKX and Coinbase and compares the buy orders with the median of the last seven days. Needs ZRO_monitoring v2.31.0; older digests show no new card, and a published block without values says "not checked".

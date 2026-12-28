@@ -164,8 +164,25 @@ def holder_blocks():
                 move("e", -90e3, "to_exchange", name="FTX/Alameda estate", name_certain=False, group="ftx_alameda")]}}
 
 
+def movement(**changes):
+    move = {"id": "m1", "level": "on_exchange", "first_iso_utc": "2026-12-18T18:07:11Z", "main_iso_utc": "2026-12-19T00:49:23Z", "last_iso_utc": "2026-12-19T22:31:00Z",
+            "zro": 2.05e6, "exchange_zro": 1.845e6, "exchange_pct": 90.0, "returned_zro": 0.0, "dex_zro": 0.0,
+            "exchanges": [{"name": "Kraken", "zro": 1.23e6}, {"name": "Bybit", "zro": 0.41e6}, {"name": "OKX", "zro": 0.123e6}, {"name": "Gate", "zro": 0.041e6}, {"name": "KuCoin", "zro": 0.041e6}],
+            "via": ["Wintermute"], "estimated": True, "between_own_wallets": False, "tx": "0x" + "8f" * 32}
+    move.update(changes)
+    return move
+
+
+def estate_wallets(**changes):
+    block = {"status": "active", "decision_effect": "none", "error_code": None, "owner": "ftx_alameda_estate", "owner_certainty": "inferred",
+             "wallets": [{"address": "0x" + "c2" * 20, "zro": 12.3e6}], "total_zro": 12.3e6, "pct_circulating": 1.88, "missing": None,
+             "movements": [movement(), movement(id="m0", main_iso_utc="2026-06-03T08:00:00Z", last_iso_utc="2026-06-04T08:00:00Z", zro=5.71e6, exchange_zro=0.4e6, exchange_pct=7.0, returned_zro=5.3e6)]}
+    block.update(changes)
+    return block
+
+
 def new_blocks():
-    return {"meta": meta(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
+    return {"meta": meta(), "estate_wallets": estate_wallets(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
                 {"code": "CIRCULATING_SUPPLY_JUMP", "from_zro": 399.9e6, "to_zro": 655.3e6, "change_pct": 63.9, "at_iso_utc": "2026-12-19T07:00:00Z"},
                 {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"},
@@ -471,6 +488,50 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("Empty addresses: 13.", text)
         older = run({"meta": meta(), "price_outlook": {"seller_exhaustion": seller}})["parts"]["supply"]
         self.assertNotIn("Empty addresses", older)
+
+    def test_estate_wallets_card(self):
+        def card(**changes):
+            supply = run({"meta": meta(), "estate_wallets": estate_wallets(**changes)})["parts"]["supply"]
+            return re.search(r'<article class="card wide"[^>]*data-card="estate".*?</article>', supply, re.S).group(0)
+        text = card()
+        for part in ("Wallets probably of FTX/Alameda", "12.3M\u00a0ZRO", "1.9% of circulating supply", "About 6 times the last move.",
+                     'href="https://etherscan.io/tx/0x' + "8f" * 32 + '"', "Last move · Dec 19, 2026", "2.05M\u00a0ZRO", "90% on exchanges",
+                     'aria-label="Kraken 60%, Bybit 20%, OKX 6%, Other exchanges (2) 4%, Not seen on an exchange 10%"',
+                     "Route through Wintermute. The split by exchange is an estimate.", "Jun 3, 2026", "5.71M · 7%"):
+            self.assertIn(part, text)
+        self.assertEqual(text.count('<details class="info">'), 1)
+        self.assertNotIn("Back in the wallets", text)  # only the move from June went back
+        test = card(movements=[movement(level="test", zro=15.0, exchange_zro=0.0, exchange_pct=0.0, exchanges=[], via=[], estimated=False)])
+        self.assertIn("15 · test transfer", test)
+        for part in ("times the last move", "on exchanges</span>", "estimate."):  # the info box names the estimate with a bracket behind it
+            self.assertNotIn(part, test)
+        moved = card(movements=[movement(level="moved", exchange_zro=0.0, exchange_pct=0.0, exchanges=[], estimated=False)])
+        self.assertIn("not on an exchange yet", moved)
+        back = card(movements=[movement(exchange_zro=0.0, exchange_pct=0.0, exchanges=[], returned_zro=2.05e6)])
+        self.assertIn('aria-label="Back in the wallets 100%"', back)
+        self.assertNotIn("Coinbase Prime", text)
+        prime = card(movements=[movement(), movement(id="m2", main_iso_utc="2026-09-29T15:53:23Z", exchanges=[{"name": "Coinbase Prime", "zro": 1.845e6}])])
+        self.assertIn("Sep 29, 2026: went to Coinbase Prime, which also stores tokens for its clients. A sale is less certain there.", prime)
+
+    def test_estate_wallets_say_what_is_missing(self):
+        gap = "Some transfers from the wallets probably of FTX/Alameda could not be read. A new move may be missing here."
+        out = run({"meta": meta(), "estate_wallets": estate_wallets(total_zro=None, pct_circulating=None, movements=[], missing={"from_block": 1, "to_block": 2})})
+        for part in ("The balance could not be read in this run.", "No move has been seen yet.", gap):
+            self.assertIn(part, out["parts"]["supply"])
+        self.assertNotIn(">0\u00a0ZRO<", out["parts"]["supply"])
+        self.assertIn(gap, [i["text"] for i in out["attention"]])
+        off = run({"meta": meta(), "estate_wallets": {"status": "unavailable", "error_code": "X"}})["parts"]["supply"]
+        self.assertIn("This data is unavailable in this run.", off)
+        self.assertNotIn('data-card="estate"', run({"meta": meta()})["parts"]["supply"])  # digest older than ZRO_monitoring v2.30.0
+
+    def test_estate_move_needs_attention_for_three_days(self):
+        def texts(**changes):
+            return [i["text"] for i in run({"meta": meta(), "estate_wallets": estate_wallets(movements=[movement(**changes)])})["attention"]]
+        # The time of day depends on the time zone of the machine, so only its place is checked.
+        self.assertTrue(any(re.fullmatch(r"2\.05M\u00a0ZRO left wallets probably of FTX/Alameda \(Dec 1[89], 2026, [^)]+\)\. On exchanges so far: 1\.8[45]M\u00a0ZRO\. "
+                                         r"That is a possible sale, not a proven one\.", t) for t in texts()), texts())
+        self.assertTrue(any(t.startswith("Test transfer of 15\u00a0ZRO") for t in texts(level="test", zro=15.0, exchange_zro=0.0)))
+        self.assertFalse(any("FTX/Alameda" in t for t in texts(last_iso_utc="2026-12-17T08:59:00Z")))
 
     def test_data_completeness_never_shows_an_unchecked_input_as_covered(self):
         block = input_coverage(status="partial")
@@ -792,7 +853,8 @@ class BehaviourTests(unittest.TestCase):
         coverage.update(constant_inputs=[{"input": hostile, "runs": 70}], unreachable_rules=[hostile])
         coverage["warnings"] = [{"code": "INPUT_CHECK_UNAVAILABLE", "input": hostile}, {"code": "SOURCE_MISSING", "source": hostile}, {"code": "CONSTANT_INPUT", "input": hostile},
                                 {"code": "LARGE_TRANSFER_TO_UNTRACKED", "address": hostile, "zro": 2e6, "received_from": {"address": hostile, "label": hostile}}]
-        d = {"meta": meta(), "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
+        estate = estate_wallets(movements=[movement(tx=hostile, via=[hostile], exchanges=[{"name": hostile, "zro": 1e6}])])
+        d = {"meta": meta(), "estate_wallets": estate, "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
              "alerts_detail": [{"severity": "LOW", "label": hostile, "direction": "IN", "zro": 5}],
              "key_dates": {"items": [{"date": "2027-01-01", "title": hostile, "source": hostile, "source_url": "javascript:alert(1)"}]},
              "intelligence_events": {"items": [{"event_date": "2026-12-18", "title": hostile, "types": [hostile], "primary_source": "javascript:alert(1)"}]},
