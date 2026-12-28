@@ -2,7 +2,7 @@
 
 ## 2026-12-28 — Market context
 
-- "Market" starts with a new card: how ZRO, BTC and Nasdaq 100 futures moved over the same 4 h, 24 h, 7 d and 30 d, and an estimate of how much of the ZRO move matches BTC, how much the Nasdaq 100 adds and what is specific to ZRO, with betas and R². When the futures do not trade, the card says "market closed", never 0 %; a price that could not be read is "missing". Events with an exact time and a source are placed before or after the start of the move, and an event after it is never named as its trigger. The price tile shows the 24-hour change of BTC and the Nasdaq 100 next to that of ZRO. Needs ZRO_monitoring v2.32.0; older digests show no card.
+- "Market" starts with a new card: how ZRO, BTC and Nasdaq 100 futures moved over the same 4 h, 24 h, 7 d and 30 d, and an estimate of how much of the ZRO move matches BTC, how much the Nasdaq 100 adds and what is specific to ZRO, with betas and R². When the futures do not trade, the card says "market closed", never 0 %; a price that could not be read is "missing". Events with an exact time and a source are placed before or after the start of the move, and an event after it is never named as its trigger. The price tile shows the 24-hour change of BTC and the Nasdaq 100 next to that of ZRO, with its own end time, because the futures prices come delayed and these periods end about half an hour before the run. Needs ZRO_monitoring v2.32.0; older digests show no card.
 - 29 new texts in 15 languages, two new tests.
 
 ## 2026-12-28 — Wallets probably of FTX/Alameda

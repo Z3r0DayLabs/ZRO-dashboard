@@ -1178,9 +1178,10 @@
     if (!isNum(pr.zro_change_7d_pct) && !isNum(pr.zro_change_30d_pct)) pills += pill(t("pr_7d30d") + " " + t("pr_not_collected"), "muted");
     let b = '<div class="tile-v">' + esc(fmtPrice(pr.zro_usd)) + '</div><div class="pills">' + pills + "</div>";
     // The same 24 h for BTC and the Nasdaq 100, so that a fall of the whole market is visible next to the price.
-    const day = obj(obj(obj(d.market_context).windows)["24h"]), own = obj(day.split).zro_specific_pp;
+    // The futures prices come delayed and these windows end about half an hour before the run, so the line has its own time and ZRO change.
+    const mc = obj(d.market_context), day = obj(obj(mc.windows)["24h"]), own = obj(day.split).zro_specific_pp;
     if (obj(day.btc).status) {
-      b += '<p class="sub">' + esc(t("per_24h") + ": BTC " + contextValue(obj(day.btc)) + " · Nasdaq 100 " + contextValue(obj(day.nq))
+      b += '<p class="sub">' + esc(t("per_24h") + " · " + fmtStamp(mc.window_end_iso_utc) + ": ZRO " + contextValue(obj(day.zro)) + " · BTC " + contextValue(obj(day.btc)) + " · Nasdaq 100 " + contextValue(obj(day.nq))
         + (isNum(own) ? " · " + t("mc_tile", { pp: fmtPp(own, 1) }) : "")) + "</p>";
     }
     b += areaChart(series, t("pr_spark", { n: series.length, from: fmtNum(series[0]), to: fmtNum(series[series.length - 1]) }));

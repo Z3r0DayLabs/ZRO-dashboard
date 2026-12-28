@@ -510,7 +510,7 @@ class BehaviourTests(unittest.TestCase):
             self.assertIn(part, card)
         self.assertNotIn("javascript:", card)
         self.assertNotIn(">0.0%<", card)   # a closed market is never shown as an unchanged price
-        self.assertIn("24\u00a0h: BTC −2.9% · Nasdaq 100 market closed · specific to ZRO −5.8\u00a0pp (estimate)", parts["now"])
+        self.assertRegex(parts["now"], r"24\u00a0h · [^<]*2026[^<]*: ZRO −8.8% · BTC −2.9% · Nasdaq 100 market closed · specific to ZRO −5.8\u00a0pp \(estimate\)")
 
     def test_market_context_without_data_says_so(self):
         gone = {"status": "missing", "change_pct": None, "reason": "STALE"}
