@@ -352,7 +352,7 @@
  "wm_oi_title": "Interés abierto por exchange",
  "wm_oi_sub": "Exchanges en total: {n}. La señal lee {venues}, es decir, el {pct}.",
  "wm_oi_all": "Exchanges en total: {n}. La señal los lee todos.",
- "wm_oi_one": "Sin {venue}, el total habría cambiado un {pct}. Estas cifras las declaran los propios exchanges.",
+ "wm_oi_one": "Sin {venue}, el total habría cambiado un {pct}. Estas cifras las declaran los propios exchanges, por eso una señal solo vale si también se cumple sin ese exchange.",
  "wm_sig_all": "La señal lee todos estos exchanges.",
  "wm_sig_some": "La señal lee {venues}.",
  "wm_sig_none": "La señal no pudo usar este dato en esta ejecución.",

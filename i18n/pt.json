@@ -352,7 +352,7 @@
  "wm_oi_title": "Contratos em aberto por corretora",
  "wm_oi_sub": "Corretoras no total: {n}. O sinal lê {venues}, ou seja, {pct}.",
  "wm_oi_all": "Corretoras no total: {n}. O sinal lê todas.",
- "wm_oi_one": "Sem a {venue}, o total teria mudado {pct}. Esses números são declarados pelas próprias corretoras.",
+ "wm_oi_one": "Sem a {venue}, o total teria mudado {pct}. Esses números são declarados pelas próprias corretoras, por isso um sinal só vale se também se mantiver sem essa corretora.",
  "wm_sig_all": "O sinal lê todas essas corretoras.",
  "wm_sig_some": "O sinal lê {venues}.",
  "wm_sig_none": "O sinal não pôde usar este dado nesta execução.",

@@ -449,7 +449,7 @@
     wm_oi_title: "Open interest by exchange",
     wm_oi_sub: "{n} exchanges together. The signal reads {venues}, {pct} of it.",
     wm_oi_all: "{n} exchanges together. The signal reads all of them.",
-    wm_oi_one: "Without {venue} the total would have changed by {pct}. Exchanges report these figures themselves.",
+    wm_oi_one: "Without {venue} the total would have changed by {pct}. Exchanges report these figures themselves, so a signal counts only if it also holds without that exchange.",
     wm_sig_all: "The signal reads all of them.",
     wm_sig_some: "The signal reads {venues}.",
     wm_sig_none: "The signal could not use this input in this run.",

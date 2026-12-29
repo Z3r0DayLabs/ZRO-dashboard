@@ -352,7 +352,7 @@
  "wm_oi_title": "Open interest per bursa",
  "wm_oi_sub": "Jumlah bursa: {n}. Sinyal membaca {venues}, yaitu {pct} dari total.",
  "wm_oi_all": "Jumlah bursa: {n}. Sinyal membaca semuanya.",
- "wm_oi_one": "Tanpa {venue}, totalnya akan berubah {pct}. Angka ini dilaporkan oleh bursa sendiri.",
+ "wm_oi_one": "Tanpa {venue}, totalnya akan berubah {pct}. Angka ini dilaporkan oleh bursa sendiri, jadi sinyal hanya berlaku jika tetap muncul tanpa bursa tersebut.",
  "wm_sig_all": "Sinyal membaca semua bursa ini.",
  "wm_sig_some": "Sinyal membaca {venues}.",
  "wm_sig_none": "Sinyal tidak dapat memakai input ini pada proses ini.",

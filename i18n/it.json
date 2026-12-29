@@ -352,7 +352,7 @@
  "wm_oi_title": "Open interest per exchange",
  "wm_oi_sub": "Exchange in totale: {n}. Il segnale legge {venues}, cioè il {pct}.",
  "wm_oi_all": "Exchange in totale: {n}. Il segnale li legge tutti.",
- "wm_oi_one": "Senza {venue} il totale sarebbe cambiato del {pct}. Queste cifre sono dichiarate dagli exchange stessi.",
+ "wm_oi_one": "Senza {venue} il totale sarebbe cambiato del {pct}. Queste cifre sono dichiarate dagli exchange stessi, perciò un segnale vale solo se risulta anche senza quell’exchange.",
  "wm_sig_all": "Il segnale legge tutti questi exchange.",
  "wm_sig_some": "Il segnale legge {venues}.",
  "wm_sig_none": "Il segnale non ha potuto usare questo dato in questa esecuzione.",

@@ -352,7 +352,7 @@
  "wm_oi_title": "Hợp đồng mở theo sàn",
  "wm_oi_sub": "Tổng số sàn: {n}. Tín hiệu đọc {venues}, tức {pct} tổng số.",
  "wm_oi_all": "Tổng số sàn: {n}. Tín hiệu đọc tất cả.",
- "wm_oi_one": "Nếu không có {venue}, tổng số đã thay đổi {pct}. Các số liệu này do sàn tự báo cáo.",
+ "wm_oi_one": "Nếu không có {venue}, tổng số đã thay đổi {pct}. Các số liệu này do sàn tự báo cáo, nên tín hiệu chỉ có giá trị khi vẫn đúng nếu không tính sàn đó.",
  "wm_sig_all": "Tín hiệu đọc tất cả các sàn này.",
  "wm_sig_some": "Tín hiệu đọc {venues}.",
  "wm_sig_none": "Tín hiệu không dùng được dữ liệu này trong lần chạy này.",

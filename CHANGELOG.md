@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — A signal must hold without the one exchange that decides it
+
+- Since ZRO_monitoring v2.34.0 a signal counts only if it also holds without the exchange that alone decides how open interest is read (owner's decision). The note on the open interest card says so, in 15 languages.
+
 ## 2026-12-29 — Price forecast with the Claude signal (test)
 
 - Asked for by the owner, ZRO_monitoring v2.33.0 (`digest.price_forecast`): a new card in "Now" shows the forecast of the ZRO price for 24 h, 7 d and 30 d with an exact price, an 80 % range and the chance of a rise, the test signal that follows from the 7-day chance, and a chart of the forecasts against the real price. A dotted line marks the day from which every forecast was saved before the real price was known.
