@@ -219,8 +219,24 @@ def price_forecast(saved=True, **changes):
     return block
 
 
+def new_client(**changes):
+    """A candidate of ZRO_monitoring v2.35.0 (zro_new_client_v1) with a verified issuer, real values of CADC."""
+    row = {"token": "0x49a6f6aeab68ea001beaa4815186eb22fbdccf2a", "symbol": "CADC", "name": "CADC", "stage": "live", "deployed_iso_utc": "2026-07-08T04:24:47Z",
+           "contracts": ["0xe0f9483de044b8e0c069a8561bdb580778854143"], "watch_since_iso_utc": "2026-07-09T03:29:47Z", "strong_since_iso_utc": "2026-08-20T13:59:11Z",
+           "verifiers": ["LayerZero Labs", "Fidelity Center for Applied Technology"], "networks": ["Base", "Polygon"], "networks_total": 2,
+           "first_transfer": {"iso_utc": "2026-11-12T15:50:39Z", "amount": 0.1, "direction": "in", "network": "Polygon", "status": "DELIVERED", "tx": "0x" + "4b" * 32},
+           "issuer_verified": True, "issuer": {"issuer": "Loon", "url": "https://loon.finance/cadc", "checked_date": "2026-12-29"},
+           "announcement": {"announced": True, "date": "2026-10-29", "source": "https://layerzero.network/blog/loon-cadc-oft-standard"}}
+    return {**row, **changes}
+
+
+def new_clients(*rows, **changes):
+    return {"status": "active", "error_code": None, "decision_effect": "none", "note": "Technická stopa, nie oznámenie partnerstva.",
+            "candidates": list(rows) or [new_client()], **changes}
+
+
 def new_blocks():
-    return {"meta": meta(), "estate_wallets": estate_wallets(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
+    return {"meta": meta(), "estate_wallets": estate_wallets(), "new_clients": new_clients(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
                 {"code": "CIRCULATING_SUPPLY_JUMP", "from_zro": 399.9e6, "to_zro": 655.3e6, "change_pct": 63.9, "at_iso_utc": "2026-12-19T07:00:00Z"},
                 {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"},
@@ -618,6 +634,33 @@ class BehaviourTests(unittest.TestCase):
         prime = card(movements=[movement(), movement(id="m2", main_iso_utc="2026-09-29T15:53:23Z", exchanges=[{"name": "Coinbase Prime", "zro": 1.845e6}])])
         self.assertIn("Sep 29, 2026: went to Coinbase Prime, which also stores tokens for its clients. A sale is less certain there.", prime)
 
+    def test_new_clients_card(self):
+        def card(block):
+            value = run({"meta": meta(), "new_clients": block})["parts"]["value"]
+            return re.search(r'<article class="card wide"[^>]*data-card="clients".*?</article>', value, re.S).group(0)
+        text = card(new_clients())
+        for part in ("Technical trace, not an announcement of a partnership.", 'href="https://etherscan.io/token/0x49a6f6aeab68ea001beaa4815186eb22fbdccf2a"',
+                     'href="https://loon.finance/cadc"', "Issuer: Loon, address checked Dec 29, 2026", "Jul 8, 2026", "Base, Polygon", "in use",
+                     "LayerZero Labs, Fidelity Center for Applied Technology", "Nov 12, 2026", "0.10 CADC from Polygon", ">Oct 29, 2026</a>"):
+            self.assertIn(part, text)
+        self.assertNotIn("have not been read yet", text)
+        # The page is public: an unverified candidate is not shown even if the tracker published it by mistake.
+        hidden = card(new_clients(new_client(symbol="SECRET", issuer_verified=False), new_client(symbol="ALSO", issuer_verified="true")))
+        self.assertNotIn("SECRET", hidden)
+        self.assertNotIn("ALSO", hidden)
+        self.assertIn("No candidate with a verified issuer yet.", hidden)
+        waiting = card(new_clients(new_client(stage="strong", first_transfer=None, announcement=None, verifiers=["Canary", "0xf3ba0a3135a46f4782f587bbfffa653499371ff1"])))
+        for part in ("strong trace", "none seen yet", "not known", "Canary, 0xf3ba0a…"):
+            self.assertIn(part, waiting)
+
+    def test_new_clients_say_what_is_missing(self):
+        gap = "Some Ethereum blocks have not been read yet."
+        self.assertIn(gap, run({"meta": meta(), "new_clients": new_clients(status="partial", missing={"since_iso_utc": "2026-12-29T19:00:00Z"})})["parts"]["value"])
+        off = run({"meta": meta(), "new_clients": {"status": "unavailable", "error_code": "X"}})["parts"]["value"]
+        self.assertIn("This data is unavailable in this run.", off)
+        self.assertNotIn("No candidate", off)
+        self.assertNotIn('data-card="clients"', run({"meta": meta()})["parts"]["value"])  # digest older than ZRO_monitoring v2.35.0
+
     def test_estate_wallets_say_what_is_missing(self):
         gap = "Some transfers from the wallets probably of FTX/Alameda could not be read. A new move may be missing here."
         out = run({"meta": meta(), "estate_wallets": estate_wallets(total_zro=None, pct_circulating=None, movements=[], missing={"from_block": 1, "to_block": 2})})
@@ -959,7 +1002,9 @@ class BehaviourTests(unittest.TestCase):
         coverage["warnings"] = [{"code": "INPUT_CHECK_UNAVAILABLE", "input": hostile}, {"code": "SOURCE_MISSING", "source": hostile}, {"code": "CONSTANT_INPUT", "input": hostile},
                                 {"code": "LARGE_TRANSFER_TO_UNTRACKED", "address": hostile, "zro": 2e6, "received_from": {"address": hostile, "label": hostile}}]
         estate = estate_wallets(movements=[movement(tx=hostile, via=[hostile], exchanges=[{"name": hostile, "zro": 1e6}])])
-        d = {"meta": meta(), "estate_wallets": estate, "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
+        client = new_client(symbol=hostile, name=hostile, token=hostile, verifiers=[hostile], networks=[hostile], issuer={"issuer": hostile, "url": "javascript:alert(1)", "checked_date": hostile},
+                            first_transfer={"iso_utc": "2026-11-12T15:50:39Z", "amount": 1, "direction": "in", "network": hostile}, announcement={"announced": True, "date": hostile, "source": "javascript:alert(1)"})
+        d = {"meta": meta(), "estate_wallets": estate, "new_clients": new_clients(client), "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
              "alerts_detail": [{"severity": "LOW", "label": hostile, "direction": "IN", "zro": 5}],
              "key_dates": {"items": [{"date": "2027-01-01", "title": hostile, "source": hostile, "source_url": "javascript:alert(1)"}]},
              "intelligence_events": {"items": [{"event_date": "2026-12-18", "title": hostile, "types": [hostile], "primary_source": "javascript:alert(1)"}]},

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 — New LayerZero clients in preparation
+
+- Asked for by the owner, ZRO_monitoring v2.35.0 (`digest.new_clients`): a new card in "Demand and value" lists tokens whose issuer registered a contract with LayerZero on Ethereum: stage, deployment, verifiers, networks, first transfer and the announcement if one is known.
+- Only candidates whose token address was found on the page of the issuer are shown, with the sentence "Technical trace, not an announcement of a partnership." The tracker leaves the others out of the public digest, and the card does not show them either.
+- Report only, the decision signal does not use it. Digests without the field show no card; blocks that were not read are named.
+- 22 new texts in 15 languages, two new tests.
+
 ## 2026-12-29 — A signal must hold without the one exchange that decides it
 
 - Since ZRO_monitoring v2.34.0 a signal counts only if it also holds without the exchange that alone decides how open interest is read (owner's decision). The note on the open interest card says so, in 15 languages.

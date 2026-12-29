@@ -165,6 +165,11 @@
     t1_rule: "Arrived on exchanges in 7\u00a0days: {zro}. Buying is blocked from {limit}.",
     t1_rule_dex: "Arrived on exchanges and DEX in 7\u00a0days: {zro}. Buying is blocked from {limit}.",
     t1_unavailable: "Tier 1 outflow data is unavailable in this run ({status}).",
+    nc_title: "New LayerZero clients in preparation", nc_note: "Technical trace, not an announcement of a partnership.",
+    nc_none: "No candidate with a verified issuer yet.", nc_gap: "Some Ethereum blocks have not been read yet. A new client or a first transfer may be missing here.",
+    nc_token: "Token", nc_stage: "Stage", nc_deployed: "Contract deployed", nc_verifiers: "Verifiers", nc_networks: "Networks", nc_transfer: "First transfer", nc_announced: "Announced",
+    nc_watch: "in preparation", nc_strong: "strong trace", nc_live: "in use", nc_issuer: "Issuer: {name}, address checked {date}",
+    nc_out: "to {network}", nc_in: "from {network}", nc_no_transfer: "none seen yet", nc_not_known: "not known",
     ew_title: "Wallets probably of FTX/Alameda",
     ew_held: "still in the wallets",
     ew_left: "About {n} times the last move.",
@@ -405,6 +410,9 @@
     ew_i_what: "ZRO left in three Ethereum wallets that most likely belong to the bankruptcy estate of FTX/Alameda, their last move, where the tokens went and how much reached exchanges.",
     ew_i_src: "Balances are read on-chain in every run. Every ZRO transfer out of the wallets is followed through the tracker's transfer ledger (Etherscan) until it reaches an exchange. Moves before 28 Dec 2026 were calculated afterwards from the same on-chain data.",
     ew_i_note: "The owner is inferred from the transfers, not confirmed. A transfer to an exchange is a possible sale, not a proven one. Behind a market maker such as Wintermute the tokens mix with others, so the split is an estimate (FIFO). This card does not enter the decision signal; the main wallet is also a Tier 1 holder, so its outflows already count there.",
+    nc_i_what: "Tokens whose issuer registered a contract with LayerZero on Ethereum: when it was deployed, which verifiers must confirm each message, the networks it is set up for and the first transfer. Only tokens whose address was found on the issuer's own page are listed.",
+    nc_i_src: "Events of the LayerZero contracts on Ethereum (EndpointV2 and SendUln302), accepted only when two independent nodes agree; names of verifiers and networks from LayerZero metadata; transfers from LayerZero Scan. The issuer's page and the announcement are checked by hand.",
+    nc_i_note: "A registered contract does not prove a partnership, and anyone can choose the name of a token. The rule was derived from clients that were already known, so its hit rate is not known yet. An effect on the ZRO price has not been shown, and the decision signal does not use this card. Clients without a contract on Ethereum are missing.",
     rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, and the largest remaining balance. Addresses that have moved 95\u00a0% or more are counted apart.",
     rs_i_src: "Addresses the tracker detected sending ZRO to exchange wallets on Ethereum (10,000 ZRO or more in total); their balances are read on-chain every run.",
     rs_i_note: "A deposit to an exchange is not a realised sale. A check on 27 Dec 2026 found that the empty addresses are mostly personal deposit addresses of exchange customers, often filled from another exchange.",
@@ -1709,6 +1717,32 @@
       { key: "payers", info: "pay", badge: w.complete === true ? null : [t("pay_partial"), "warn"] });
   }
 
+  // Companies that prepare a token on LayerZero (ZRO_monitoring zro_new_client_v1, report only). The digest holds only
+  // candidates whose issuer was verified; the check here is a second lock, because the page is public.
+  const NC_STAGES = { watch: "", strong: "warn", live: "good" };
+  function clientsCard(d) {
+    const x = obj(d.new_clients), part = { key: "clients", info: "nc", cls: "wide" };
+    if (!x.status) return "";
+    if (x.status === "unavailable" || !Array.isArray(x.candidates)) return card(t("nc_title"), '<p class="muted">' + esc(t("ew_unavailable")) + "</p>", part);
+    const rows = x.candidates.map(obj).filter((c) => c.issuer_verified === true && NC_STAGES[c.stage] != null);
+    const linkTo = (href, text) => { const url = safeUrl(href); return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + "</a>" : esc(text); };
+    const names = (list) => arr(list).map((n) => (/^0x[0-9a-f]{40}$/.test(n) ? n.slice(0, 8) + "…" : String(n))).join(", ") || "—";
+    const body = rows.map((c) => {
+      const issuer = obj(c.issuer), move = obj(c.first_transfer), said = obj(c.announcement);
+      const token = /^0x[0-9a-f]{40}$/.test(c.token || "") ? "https://etherscan.io/token/" + c.token : null;
+      const moved = move.iso_utc ? esc(fmtDay(move.iso_utc)) + '<span class="sub">' + esc([isNum(move.amount) ? fmtNum(move.amount, move.amount < 100 ? 2 : 0) + " " + (c.symbol || "") : "",
+        t(move.direction === "in" ? "nc_in" : "nc_out", { network: move.network || "—" })].filter(Boolean).join(" ")) + "</span>" : esc(t("nc_no_transfer"));
+      return "<tr>" + td("<b>" + linkTo(token, c.symbol || c.name || "—") + "</b>" + (c.name && c.name !== c.symbol ? " " + esc(c.name) : "")
+          + '<span class="sub">' + linkTo(issuer.url, t("nc_issuer", { name: issuer.issuer || "—", date: fmtDay(issuer.checked_date) })) + "</span>")
+        + td(chip(t("nc_" + c.stage), NC_STAGES[c.stage])) + td(esc(fmtDay(c.deployed_iso_utc))) + td(esc(names(c.verifiers))) + td(esc(names(c.networks))) + td(moved)
+        + td(said.announced === true ? linkTo(said.source, fmtDay(said.date)) : esc(t("nc_not_known"))) + "</tr>";
+    });
+    return card(t("nc_title"), '<p class="sub">' + esc(t("nc_note")) + "</p>"
+      + (body.length ? table([t("nc_token"), t("nc_stage"), t("nc_deployed"), t("nc_verifiers"), t("nc_networks"), t("nc_transfer"), t("nc_announced")], body)
+        : '<p class="muted">' + esc(t("nc_none")) + "</p>")
+      + (x.missing || x.status !== "active" ? '<p class="warn-text">' + esc(t("nc_gap")) + "</p>" : ""), part);
+  }
+
   // ── market ────────────────────────────────────────────────────────────────
   function depthCard(d) {
     const x = obj(d.market_depth), rows = arr(x.venues).map(obj).filter((r) => isNum(r.bid_usd) && isNum(r.ask_usd)), usual = obj(x.usual), part = { key: "depth", info: "dp" };
@@ -1975,7 +2009,7 @@
       now: decisionTile(d) + priceTile(d) + unlockTile(d) + riskCard(d) + forecastCard(d) + voteCard(d),
       balance: balanceCard(d),
       supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d) + pair(exchangeChanges(d) + moversCard(d)) + holdersCard(d) + estateCard(d),
-      value: atlasCard(d) + chainsCard(d) + lzCard(d) + payersCard(d),
+      value: atlasCard(d) + chainsCard(d) + lzCard(d) + payersCard(d) + clientsCard(d),
       market: marketCards(d),
       coverage: coverageCard(d) + widerCards(d).chains,
       dates: keyDates(d),
