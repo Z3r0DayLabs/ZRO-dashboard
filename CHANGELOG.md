@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 — One card for followed wallets, one for exchanges, and the ZRO on Zero
+
+- Asked for by the owner, the three proposals left from the audit of the cards. Seven cards now stand on top and 19 in the groups under Details. No value was dropped, and the decision signal does not change.
+- "Followed large wallets" replaces the card of the wallets probably of FTX/Alameda and the card of two wallets with an unknown owner. Each holder has its own column, and the latest moves of all of them stand in one list by date.
+- "ZRO on exchanges" joins the balances on Ethereum, the 24-hour change by exchange and the balances on six other chains. The new headline is their total; when one of the two amounts is missing, there is no total, only the part that was read.
+- The key date on which the stake on Zero unlocks (31 March 2027) names how much ZRO is on that chain now, staked and unstaked together. The tracker does not know how much of it is staked, and the text says so.
+- Three new texts, three merged explanations and three changed texts in 15 languages, three new tests.
+
 ## 2026-12-30 — The page opens with what says most about the price
 
 - Owner's decision after an audit of all 29 cards against the later price of ZRO: eight cards stay on top (signal, price, unlock, market context, monthly balance, two cards of followed wallets, key dates). The other 21 moved to Details, into six closed groups that name their cards. Nothing was deleted, the tracker collects the same data, and the decision signal does not change.

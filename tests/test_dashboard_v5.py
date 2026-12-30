@@ -514,12 +514,12 @@ class BehaviourTests(unittest.TestCase):
         d = {"meta": meta(), "input_coverage": input_coverage(), "market_sources": market_sources(), "other_chains": other_chains()}
         groups = run(d)["groups"]
         market, chains = cards(groups["grp_trading"]), cards(groups["grp_exchanges"])
-        self.assertEqual((list(market), list(chains)), (["wider-flow", "wider-oi", "regime"], ["other-chains"]))
+        self.assertEqual((list(market), list(chains)), (["wider-flow", "wider-oi", "regime"], ["cex"]))
         shown = {**market, **chains}
         for key, texts in {
                 "wider-oi": ("$24.2M", "24\u00a0h: +1.4%", "3 exchanges together. The signal reads OKX, Gate, 21% of it.", "Not read in this run: Bybit", "+3.8%", "−2.8%", ">—<"),
                 "wider-flow": ("−206K\u00a0ZRO", "on 2 exchanges, which carry 19% of the reported volume", "Upbit", "+305K", "Bybit publishes only finished days. Dec 26, 2026: +95.8K\u00a0ZRO, traded 5.91M\u00a0ZRO."),
-                "other-chains": ("16.8M\u00a0ZRO", "24\u00a0h: +30K\u00a0ZRO", "Arbitrum", "BNB Smart Chain", "55%", "Not read in this run: Base")}.items():
+                "cex": ("Exchange ZRO on other chains", "16.8M\u00a0ZRO", "24\u00a0h: +30K\u00a0ZRO", "Arbitrum", "BNB Smart Chain", "55%", "Not read in this run: Base")}.items():
             self.assertEqual(shown[key].count('<details class="info">'), 1, key)
             for part in texts:
                 self.assertIn(part, shown[key], key)
@@ -556,7 +556,7 @@ class BehaviourTests(unittest.TestCase):
                      "Ethereum: 100.2M\u00a0ZRO. Other chains: 22.4M\u00a0ZRO.", ">122.6M\u00a0ZRO<", "Missing: 27 exchanges that trade ZRO and have no known wallet (checked Dec 27, 2026)",
                      "Exchanges read: 4 of 9 large ones", "Exchanges read: 2. Whole market as reported by exchanges: $25.7M"):
             self.assertIn(part, text)
-        for part in ("does not count it", "Ethereum only", "not checked", "this rule cannot fire"):
+        for part in ("does not count it", "Ethereum only. On other chains", "not checked", "this rule cannot fire"):
             self.assertNotIn(part, text)
         for row in market["open_interest"]["venues"] + market["spot_flow"]["venues"]:
             row["in_signal"] = False
@@ -565,7 +565,7 @@ class BehaviourTests(unittest.TestCase):
     def test_more_exchanges_and_chains_without_values_say_so(self):
         for wider in (market_sources(status="unavailable", open_interest=None, spot_flow=None), {"status": "unavailable"}):
             text = run({"meta": meta(), "input_coverage": input_coverage(), "market_sources": wider, "other_chains": {"status": "unavailable", "chains": []}})["parts"]["details"]
-            for key in ("wider-oi", "wider-flow", "other-chains"):
+            for key in ("wider-oi", "wider-flow", "cex"):
                 self.assertRegex(text, r'data-card="' + key + r'"(?:(?!</article>).)*<p class="muted">not checked</p>')
 
     def test_market_depth_against_its_usual_size(self):
@@ -633,9 +633,9 @@ class BehaviourTests(unittest.TestCase):
     def test_estate_wallets_card(self):
         def card(**changes):
             supply = run({"meta": meta(), "estate_wallets": estate_wallets(**changes)})["parts"]["supply"]
-            return re.search(r'<article class="card wide"[^>]*data-card="estate".*?</article>', supply, re.S).group(0)
+            return re.search(r'<article class="card wide"[^>]*data-card="followed".*?</article>', supply, re.S).group(0)
         text = card()
-        for part in ("Wallets probably of FTX/Alameda", "12.3M\u00a0ZRO", "1.9% of circulating supply", "About 6 times the last move.",
+        for part in ("Followed large wallets", "Probably FTX/Alameda", "12.3M\u00a0ZRO", "1.9% of circulating supply", "About 6 times the last move.",
                      'href="https://etherscan.io/tx/0x' + "8f" * 32 + '"', "Last move · Dec 19, 2026", "2.05M\u00a0ZRO", "90% on exchanges",
                      'aria-label="Kraken 60%, Bybit 20%, OKX 6%, Other exchanges (2) 4%, Not seen on an exchange 10%"',
                      "Route through Wintermute. The split by exchange is an estimate.", "Jun 3, 2026", "5.71M · 7%"):
@@ -643,7 +643,9 @@ class BehaviourTests(unittest.TestCase):
         self.assertEqual(text.count('<details class="info">'), 1)
         self.assertNotIn("Back in the wallets", text)  # only the move from June went back
         test = card(movements=[movement(level="test", zro=15.0, exchange_zro=0.0, exchange_pct=0.0, exchanges=[], via=[], estimated=False)])
-        self.assertIn("15 · test transfer", test)
+        self.assertIn("Last move · Dec 19, 2026", test)
+        self.assertIn(">test transfer</span>", test)
+        self.assertNotIn("Latest moves", test)      # one move needs no list
         for part in ("times the last move", "on exchanges</span>", "estimate."):  # the info box names the estimate with a bracket behind it
             self.assertNotIn(part, test)
         moved = card(movements=[movement(level="moved", exchange_zro=0.0, exchange_pct=0.0, exchanges=[], estimated=False)])
@@ -657,14 +659,14 @@ class BehaviourTests(unittest.TestCase):
     def test_watched_wallets_card(self):
         def card(*args, **changes):
             supply = run({"meta": meta(), "watched_wallets": watched_wallets(*args, **changes)})["parts"]["supply"]
-            return re.search(r'<article class="card wide"[^>]*data-card="watched".*?</article>', supply, re.S).group(0)
+            return re.search(r'<article class="card wide"[^>]*data-card="followed".*?</article>', supply, re.S).group(0)
         text = card()
-        for part in ("Two large wallets with an unknown owner", "ZRO from a LayerZero fund", "29M\u00a0ZRO", "4.4% of circulating supply", "Last received: 29M\u00a0ZRO · Nov 30, 2026",
+        for part in ("Followed large wallets", "Owner unknown", "ZRO from a LayerZero fund", "29M\u00a0ZRO", "4.4% of circulating supply", "Last received: 29M\u00a0ZRO · Nov 30, 2026",
                      f'href="https://etherscan.io/address/{FUND}"', "No move has been seen yet.", "ZRO from LayerZero&#39;s initial token distribution", "Last move · Nov 29, 2026", "6.06M\u00a0ZRO",
-                     "100% on exchanges", 'aria-label="Binance 100%"', "Only the origin of the tokens is verified; who owns the wallets is not known."):
+                     "100% on exchanges", 'aria-label="Binance 100%"', "For the other two wallets only the origin of the ZRO is verified, their owner is not known."):
             self.assertIn(part, text)
         self.assertNotIn("Latest moves", text)      # one move needs no list
-        self.assertNotIn("FTX", text)
+        self.assertNotIn("Probably FTX/Alameda", text)
         both = card(genesis={"movements": [movement(id="g2"), movement(id="g1", main_iso_utc="2026-11-29T05:51:11Z")]})
         self.assertIn("Latest moves and the share that reached exchanges", both)
         gap = card(fund={"total_zro": None, "pct_circulating": None, "last_received": None}, missing={"from_block": 1, "to_block": 2})
@@ -672,7 +674,21 @@ class BehaviourTests(unittest.TestCase):
             self.assertIn(part, gap)
         off = run({"meta": meta(), "watched_wallets": {"status": "unavailable", "error_code": "X"}})["parts"]["supply"]
         self.assertIn("This data is unavailable in this run.", off)
-        self.assertNotIn('data-card="watched"', run({"meta": meta()})["parts"]["supply"])  # digest older than ZRO_monitoring v2.37.0
+        self.assertNotIn('data-card="followed"', run({"meta": meta()})["parts"]["supply"])  # digest older than ZRO_monitoring v2.37.0
+
+    def test_followed_wallets_share_one_list_of_moves(self):
+        d = {"meta": meta(), "estate_wallets": estate_wallets(), "watched_wallets": watched_wallets()}
+        supply = run(d)["parts"]["supply"]
+        self.assertEqual((supply.count("<article"), supply.count('<details class="info">')), (1, 1))
+        rows = re.findall(r'<span class="k">([^<]*)</span>.*?<span class="v">([^<]*)</span>', supply.split('class="gap-top fw-moves"')[1])
+        self.assertEqual([k for k, _ in rows], ["Dec 19, 2026 · FTX/Alameda", "Nov 29, 2026 · 0x8dab…abab", "Jun 3, 2026 · FTX/Alameda"])
+        self.assertEqual(rows[1][1], "6.06M · 100%")
+        # One block that failed does not hide the other, and the gap of each is named.
+        d["estate_wallets"] = {"status": "unavailable", "error_code": "X"}
+        d["watched_wallets"]["missing"] = {"from_block": 1, "to_block": 2}
+        supply = run(d)["parts"]["supply"]
+        for part in ("Probably FTX/Alameda", "This data is unavailable in this run.", "29M\u00a0ZRO", "Some transfers from the two large wallets with an unknown owner could not be read."):
+            self.assertIn(part, supply)
 
     def test_watched_wallet_move_needs_attention_for_three_days(self):
         def texts(**changes):
@@ -740,7 +756,7 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn(gap, [i["text"] for i in out["attention"]])
         off = run({"meta": meta(), "estate_wallets": {"status": "unavailable", "error_code": "X"}})["parts"]["supply"]
         self.assertIn("This data is unavailable in this run.", off)
-        self.assertNotIn('data-card="estate"', run({"meta": meta()})["parts"]["supply"])  # digest older than ZRO_monitoring v2.30.0
+        self.assertNotIn('data-card="followed"', run({"meta": meta()})["parts"]["supply"])  # digest older than ZRO_monitoring v2.30.0
 
     def test_estate_move_needs_attention_for_three_days(self):
         def texts(**changes):
@@ -884,6 +900,27 @@ class BehaviourTests(unittest.TestCase):
         for missing in ({"delta_vs_24h_status": "unavailable", "delta_vs_24h_pp": None}, {"delta_vs_24h_status": "active"}, {}):
             self.assertIn("not yet", card(**missing))
 
+    def test_exchanges_stand_in_one_card(self):
+        d = {"meta": meta(), "cex_aggregate": {"total_zro": 118.4e6, "pct_circulating": 18.07, "tracked_hot_wallets": 180}, "other_chains": other_chains(), **holder_blocks()}
+        card = cards(run(d)["groups"]["grp_exchanges"])["cex"]
+        self.assertEqual(re.findall(r'data-part="(\w+)"', card), ["stock", "changes", "chains"])
+        self.assertIn('<div class="big">135.2M\u00a0ZRO</div><p class="sub">in known exchange wallets on 3 chains</p>', card)   # 118.4M + 16.8M
+        self.assertEqual(card.count('<details class="info">'), 1)
+        d["other_chains"] = {"status": "unavailable", "chains": []}
+        card = cards(run(d)["groups"]["grp_exchanges"])["cex"]
+        self.assertNotIn("in known exchange wallets", card)   # no sum when a part is missing
+        self.assertIn("118.4M\u00a0ZRO", card)
+        self.assertRegex(card, r'data-part="chains"><div class="cap">Exchange ZRO on other chains</div><p class="muted">not checked</p>')
+
+    def test_stake_unlock_names_the_amount_on_zero(self):
+        items = [{"date": "2027-03-31", "date_precision": "day", "title": "Zero upgrade"}, {"date": "2027-03-31", "date_precision": "after", "title": "Vote"}, {"date": "2027-06-20", "date_precision": "day", "title": "Last tranche"}]
+        d = {"meta": meta(), "key_dates": {"items": items}, "cross_chain_supply": {"chains": {"zero_native": {"total_supply_zro": 230529458.19}}},
+             "unlock_calendar": {"status": "scheduled", "unscheduled_supply": [{"id": "zero_genesis_staking_release", "zro": None, "release_at_iso_utc": "2027-03-31T00:00:00Z"}]}}
+        dates = run(d)["parts"]["dates"]
+        self.assertEqual(dates.count("On Zero now: 230.5M\u00a0ZRO, staked and unstaked together"), 2)   # timeline and the list for phones
+        d["cross_chain_supply"]["chains"]["zero_native"] = {"status": "error", "total_supply_zro": None}
+        self.assertNotIn("On Zero now", run(d)["parts"]["dates"])
+
     def test_unlock_tile(self):
         d = {"meta": meta(), "price": {"circulating_supply": 655.09e6},
              "unlock_calendar": {"status": "scheduled", "date": "2027-01-20", "unlock_at_iso_utc": "2027-01-20T02:31:00Z", "days_to": 31, "hours_to": 737.5,
@@ -935,7 +972,7 @@ class BehaviourTests(unittest.TestCase):
     def test_who_holds_and_who_moves_zro(self):
         shown = cards(run({"meta": meta(), **holder_blocks()})["parts"]["details"])
         for key, texts in {
-                "exchange-changes": ("Upbit", "+710K", "Binance", "−480K", "Other exchanges", "not that it was sold"),
+                "cex": ("Exchange balances · 24 h change", "Upbit", "+710K", "Binance", "−480K", "Other exchanges", "not that it was sold"),
                 "wallet-moves": ("<b>Wintermute 4</b>", "to exchanges", "<b>Owner unknown</b>", "direction unknown", "<b>Coinbase Prime clients</b>", "from exchanges", "<b>GSR Markets (0xe92)</b>",
                                  "several directions", "<b>Probably FTX/Alameda estate</b>"),
                 "holders": ("Strategic partners", "157.9M", "22%", "Probably FTX/Alameda", "Identified wallets: 140.", "so growth does not prove buying", "14 known wallets receive 7.84M\u00a0ZRO a month.",
@@ -949,7 +986,7 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("No wallet moved 25,000 ZRO or more.", cards(run({"meta": meta(), **quiet})["groups"]["grp_holders"])["wallet-moves"])
 
     def test_blocks_without_data_say_so_and_never_show_zero(self):
-        names = {"risk", "exchange-changes", "wallet-moves", "holders"}
+        names = {"risk", "cex", "wallet-moves", "holders"}
         parts = run({"meta": meta(), **{key: {**block, "status": "unavailable"} for key, block in holder_blocks().items()}})["parts"]
         shown = cards(parts["details"])
         for name in names:
@@ -1053,14 +1090,15 @@ class BehaviourTests(unittest.TestCase):
         self.assertNotIn('<span class="muted">without', html(run(d)))
 
     def test_the_page_opens_with_what_says_most_about_the_price(self):
-        # Owner's decision of 2026-12-30 after the audit of the cards: eight stay on top, the others are kept in closed groups.
+        # Owner's decision of 2026-12-30 after the audit of the cards: the others are kept in closed groups. The cards of followed wallets
+        # and those of exchanges were merged the same day.
         published = json.loads((ROOT / "digest.json").read_text(encoding="utf-8"))
         out = run({**new_blocks(), **published})
         parts = out["parts"]
         self.assertEqual(re.findall(r'data-tile="([\w-]+)"', parts["now"]), ["decision", "price", "unlock"])
-        self.assertEqual({name: list(cards(parts[name])) for name in ("now", "market", "supply")}, {"now": [], "market": ["context"], "supply": ["estate", "watched"]})
+        self.assertEqual({name: list(cards(parts[name])) for name in ("now", "market", "supply")}, {"now": [], "market": ["context"], "supply": ["followed"]})
         self.assertEqual({name: list(cards(text)) for name, text in out["groups"].items()}, {
-            "grp_signal": ["risk", "forecast", "vote"], "grp_exchanges": ["cex", "exchange-changes", "other-chains", "tier1", "sellers"], "grp_holders": ["whales", "wallet-moves", "holders"],
+            "grp_signal": ["risk", "forecast", "vote"], "grp_exchanges": ["cex", "tier1", "sellers"], "grp_holders": ["whales", "wallet-moves", "holders"],
             "grp_trading": ["wider-flow", "wider-oi", "depth", "regime"], "sec_value": ["lz", "payers", "atlas", "zero", "clients"], "sec_coverage": ["coverage"]})
         self.assertNotIn('<details class="grp" open', parts["details"])
         for name, text in out["groups"].items():   # a closed group names every card inside

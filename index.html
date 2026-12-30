@@ -183,6 +183,7 @@ section[hidden]{display:none}
 .band-f{fill:var(--warn-bar);fill-opacity:.28}.band-l{fill:none;stroke:var(--warn-bar);stroke-width:1.6;vector-effect:non-scaling-stroke}.band line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 /* narrow places: the bar goes under its label */
 .drow .hbars{grid-template-columns:minmax(0,1fr) auto}.drow .hbar{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.drow .hbar .k{white-space:normal}.drow .hbar .track{grid-column:1/-1;grid-row:2;height:8px}
+@media (max-width:700px){.fw-moves .hbars{grid-template-columns:minmax(0,1fr) auto}.fw-moves .hbar{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.fw-moves .hbar .track{grid-column:1/-1;grid-row:2;height:8px}}
 @media (max-width:1000px){.holders .hbars{grid-template-columns:minmax(0,1fr) auto}.holders .hbar{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.holders .hbar .track{grid-column:1/-1;grid-row:2;height:8px}}
 /* rings and donut */
 .ring{display:block;flex:none;width:86px;height:86px}
@@ -243,6 +244,7 @@ section[hidden]{display:none}
 .tl-lab{position:absolute;width:max-content;max-width:min(260px,44%);font-size:12.5px;line-height:1.3}
 .tl-lab.al-c{transform:translateX(-50%);text-align:center}.tl-lab.al-r{transform:translateX(-100%);text-align:right}
 .tl-lab b{display:block;font-size:12px}
+.tl-amt{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .tl-lab a,.tl-band-lab a,.tl-v a,.tl-undated a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .tl-lab a:hover,.tl-band-lab a:hover,.tl-v a:hover,.tl-undated a:hover{text-decoration-color:currentColor}
 .tl-stem{position:absolute;bottom:-14px;width:2px;margin-left:-1px;background:var(--bad);opacity:.7}
