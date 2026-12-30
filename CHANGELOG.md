@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 — Two large wallets with an unknown owner
+
+- Asked for by the owner, ZRO_monitoring v2.37.0 (`digest.watched_wallets`): a new card in "Selling pressure" follows two wallets the same way as the wallets probably of FTX/Alameda: 0xa958…c30d (29M ZRO from a LayerZero fund) and 0x8dab…ac99 (ZRO from LayerZero's initial token distribution, 6.06M sent to Binance on 29 Nov 2026). It shows the balance, the last delivery, the last move and the exchanges it reached.
+- Only the origin of the tokens is verified. The card says that the owner is not known and that a transfer to an exchange is a possible sale, not a proven one.
+- A new move, also a small test transfer, appears under "Needs attention" for 72 hours. Transfers that could not be read are named, never shown as "no move". Digests without the field show no card.
+- The last move and the list of moves are now shared by both wallet cards; the FTX/Alameda card looks as before. 11 new texts in 15 languages, two new tests.
+
 ## 2026-12-29 — New LayerZero clients in preparation
 
 - Asked for by the owner, ZRO_monitoring v2.35.0 (`digest.new_clients`): a new card in "Demand and value" lists tokens whose issuer registered a contract with LayerZero on Ethereum: stage, deployment, verifiers, networks, first transfer and the announcement if one is known.

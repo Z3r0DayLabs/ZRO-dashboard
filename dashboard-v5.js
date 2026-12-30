@@ -111,6 +111,8 @@
     att_cov_constant: "Inputs that have not changed for unusually long and may be broken: {list}.",
     att_ew_test: "Test transfer of {zro} from a wallet probably of FTX/Alameda ({date}). A larger move may follow.",
     att_ew_moved: "{zro} left wallets probably of FTX/Alameda ({date}). On exchanges so far: {arrived}. That is a possible sale, not a proven one.",
+    att_ww_test: "Test transfer of {zro} from wallet {wallet}, owner unknown ({date}). A larger move may follow.",
+    att_ww_moved: "{zro} left wallet {wallet}, owner unknown ({date}). On exchanges so far: {arrived}. That is a possible sale, not a proven one.",
     sig_title: "Decision signal",
     sig_missing: "Missing inputs",
     sig_ready: "Buy readiness ({path})",
@@ -188,6 +190,12 @@
     ew_none: "No move has been seen yet.",
     ew_unavailable: "This data is unavailable in this run.",
     ew_gap: "Some transfers from the wallets probably of FTX/Alameda could not be read. A new move may be missing here.",
+    ww_title: "Two large wallets with an unknown owner",
+    ww_from_fund: "ZRO from a LayerZero fund",
+    ww_from_genesis: "ZRO from LayerZero's initial token distribution",
+    ww_held: "still in the wallet",
+    ww_received: "Last received: {zro} · {date}",
+    ww_gap: "Some transfers from the two large wallets with an unknown owner could not be read. A new move may be missing here.",
     rs_title: "Repeat sellers",
     wh_title: "Large wallets · 24\u00a0h",
     wh_range: "0\u00a0to\u00a0{zro}",
@@ -410,6 +418,9 @@
     ew_i_what: "ZRO left in three Ethereum wallets that most likely belong to the bankruptcy estate of FTX/Alameda, their last move, where the tokens went and how much reached exchanges.",
     ew_i_src: "Balances are read on-chain in every run. Every ZRO transfer out of the wallets is followed through the tracker's transfer ledger (Etherscan) until it reaches an exchange. Moves before 28 Dec 2026 were calculated afterwards from the same on-chain data.",
     ew_i_note: "The owner is inferred from the transfers, not confirmed. A transfer to an exchange is a possible sale, not a proven one. Behind a market maker such as Wintermute the tokens mix with others, so the split is an estimate (FIFO). This card does not enter the decision signal; the main wallet is also a Tier 1 holder, so its outflows already count there.",
+    ww_i_what: "Two large Ethereum wallets whose ZRO came from LayerZero: how much they hold, what they last received, their last move and how much of it reached exchanges.",
+    ww_i_src: "Balances are read on-chain in every run. Every ZRO transfer out of the wallets is followed through the tracker's transfer ledger (Etherscan) until it reaches an exchange. Moves before 30 Dec 2026 were calculated afterwards from the same on-chain data.",
+    ww_i_note: "Only the origin of the tokens is verified; who owns the wallets is not known. A transfer to an exchange is a possible sale, not a proven one. This card does not enter the decision signal.",
     nc_i_what: "Tokens whose issuer registered a contract with LayerZero on Ethereum: when it was deployed, which verifiers must confirm each message, the networks it is set up for and the first transfer. Only tokens whose address was found on the issuer's own page are listed.",
     nc_i_src: "Events of the LayerZero contracts on Ethereum (EndpointV2 and SendUln302), accepted only when two independent nodes agree; names of verifiers and networks from LayerZero metadata; transfers from LayerZero Scan. The issuer's page and the announcement are checked by hand.",
     nc_i_note: "A registered contract does not prove a partnership, and anyone can choose the name of a token. The rule was derived from clients that were already known, so its hit rate is not known yet. An effect on the ZRO price has not been shown, and the decision signal does not use this card. Clients without a contract on Ethereum are missing.",
@@ -991,13 +1002,18 @@
     if (v.missing && v.reason !== "PRIMARY_V2_NOT_PUBLISHED") push("warn", t("att_signal_missing", { reason: reason(v.reason) }));
     const hist = arr(obj(d.decision_support).data_gaps).find((g) => /^DECISION_(HISTORY|EVALUATION)/.test(g));
     if (hist) push("warn", t("att_history", { reason: reason(hist) }));
-    const ew = obj(d.estate_wallets), move = obj(arr(ew.movements)[0]), stepMs = utcMs(move.last_iso_utc);
+    const lastMoveNews = (holder, prefix, more) => {
+      const move = obj(arr(holder.movements)[0]), stepMs = utcMs(move.last_iso_utc);
+      if (!isNum(move.zro) || stepMs == null || (nowMs == null ? Date.now() : nowMs) - stepMs > EW_NEWS_H * 36e5) return;
+      const vars = { zro: fmtZro(move.zro), date: fmtStamp(move.main_iso_utc), ...more };
+      if (move.level === "test") push("warn", t(prefix + "_test", vars));
+      else push("bad", t(prefix + "_moved", { ...vars, arrived: fmtZro(move.exchange_zro) }));
+    };
+    const ew = obj(d.estate_wallets), ww = obj(d.watched_wallets);
     if (ew.missing) push("warn", t("ew_gap"));
-    if (isNum(move.zro) && stepMs != null && (nowMs == null ? Date.now() : nowMs) - stepMs <= EW_NEWS_H * 36e5) {
-      const vars = { zro: fmtZro(move.zro), date: fmtStamp(move.main_iso_utc) };
-      if (move.level === "test") push("warn", t("att_ew_test", vars));
-      else push("bad", t("att_ew_moved", { ...vars, arrived: fmtZro(move.exchange_zro) }));
-    }
+    else if (ww.missing) push("warn", t("ww_gap"));       // both are read from the same transfers, so one line is enough
+    lastMoveNews(ew, "att_ew", {});
+    arr(ww.holders).map(obj).forEach((h) => lastMoveNews(h, "att_ww", { wallet: short(obj(arr(h.wallets)[0]).address) }));
     const cov = arr(obj(d.input_coverage).warnings).map(obj), some = (code) => cov.filter((w) => w.code === code);
     const fresh = some("NEW_LARGE_HOLDER"), jump = some("CIRCULATING_SUPPLY_JUMP")[0];
     if (fresh.length) push("warn", t("att_cov_holder", { n: fmtNum(fresh.length), zro: fmtZro(fresh.reduce((s, w) => s + (isNum(w.zro) ? w.zro : 0), 0)) }));
@@ -1400,19 +1416,8 @@
   const EW_TONES = ["bad", "warn", "blue"];      // the three largest exchanges by name, the rest together
   const EW_MOVES = 9;
   const EW_NEWS_H = 72;                           // a move needs attention this long after its last step
-  function estateCard(d) {
-    const e = obj(d.estate_wallets);
-    if (!e.status) return "";
-    const part = { key: "estate", info: "ew", cls: "wide" };
-    if (e.status !== "active") return card(t("ew_title"), '<p class="muted">' + esc(t("ew_unavailable")) + "</p>", part);
-    const moves = arr(e.movements).map(obj).filter((m) => isNum(m.zro) && m.zro > 0), last = moves[0];
-    let left = isNum(e.total_zro)
-      ? '<div class="big">' + esc(fmtZro(e.total_zro)) + '</div><div class="cap">' + esc(t("ew_held")) + "</div>"
-        + (isNum(e.pct_circulating) ? '<p class="sub">' + esc(t("un_share", { pct: fmtPct(e.pct_circulating, 1) })) + "</p>" : "")
-        + (last && last.level !== "test" && e.total_zro / last.zro >= 1.5 ? '<p class="sub">' + esc(t("ew_left", { n: fmtNum(Math.round(e.total_zro / last.zro)) })) + "</p>" : "")
-      : '<p class="warn-text">' + esc(t("ew_no_balance")) + "</p>";
-    if (e.missing) left += '<p class="warn-text">' + esc(t("ew_gap")) + "</p>";
-    if (!last) return card(t("ew_title"), '<div class="cols"><div>' + left + '</div><div><p class="muted">' + esc(t("ew_none")) + "</p></div></div>", part);
+  const realMoves = (holder) => arr(holder.movements).map(obj).filter((m) => isNum(m.zro) && m.zro > 0);
+  function lastMove(last) {
     const named = arr(last.exchanges).map(obj).filter((x) => isNum(x.zro) && x.zro > 0), top = named.slice(0, EW_TONES.length), rest = named.slice(EW_TONES.length);
     const back = (isNum(last.returned_zro) ? last.returned_zro : 0), dex = (isNum(last.dex_zro) ? last.dex_zro : 0);
     const open = last.zro - (isNum(last.exchange_zro) ? last.exchange_zro : 0) - back - dex;
@@ -1424,18 +1429,51 @@
     const share = (v) => fmtPct(v / last.zro * 100, 0);
     const state = last.level === "test" ? ["ew_test", "warn"] : last.exchange_zro > 0 ? ["ew_arrived", "bad"] : ["ew_moved", "warn"];
     const url = /^0x[0-9a-f]{64}$/.test(last.tx || "") ? "https://etherscan.io/tx/" + last.tx : null, title = t("ew_last", { date: fmtDay(last.main_iso_utc) });
-    const middle = '<div class="cap">' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + "</a>" : esc(title)) + "</div>"
+    return '<div class="cap">' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + "</a>" : esc(title)) + "</div>"
       + '<div class="big-row"><span class="big">' + esc(fmtZro(last.zro)) + "</span>" + chip(t(state[0], { pct: share(last.exchange_zro || 0) }), state[1]) + "</div>"
       + stackBar(segs, segs.map((x) => x.label + " " + share(x.v)).join(", "))
       + '<div class="lrows">' + segs.map((x) => '<div class="lrow"><span>' + sw(x.tone) + esc(x.label) + '</span><span class="v">' + esc(compact(x.v) + " · " + share(x.v)) + "</span></div>").join("") + "</div>"
       + (arr(last.via).length ? '<p class="note">' + esc(t("ew_via", { list: last.via.join(", ") }) + (last.estimated ? " " + t("ew_est") : "")) + "</p>" : "");
+  }
+  function moveList(moves) {
     const shown = moves.slice(0, EW_MOVES);
     // Coinbase Prime trades and stores, so an arrival there says less than one on another exchange.
     const prime = shown.filter((m) => { const x = arr(m.exchanges).map(obj).find((x) => x.name === "Coinbase Prime"); return x && x.zro > m.zro / 2; });
-    const right = '<div class="cap">' + esc(t("ew_list")) + "</div>"
+    return '<div class="cap">' + esc(t("ew_list")) + "</div>"
       + hbars(shown.map((m) => [fmtDay(m.main_iso_utc), m.zro, compact(m.zro) + " · " + (m.level === "test" ? t("ew_test") : fmtPct(m.exchange_pct, 0))]), "warn")
       + (prime.length ? '<p class="note">' + esc(t("ew_prime", { dates: prime.map((m) => fmtDay(m.main_iso_utc)).join(", ") })) + "</p>" : "");
-    return card(t("ew_title"), '<div class="cols three"><div>' + left + "</div><div>" + middle + "</div><div>" + right + "</div></div>", part);
+  }
+  function estateCard(d) {
+    const e = obj(d.estate_wallets);
+    if (!e.status) return "";
+    const part = { key: "estate", info: "ew", cls: "wide" };
+    if (e.status !== "active") return card(t("ew_title"), '<p class="muted">' + esc(t("ew_unavailable")) + "</p>", part);
+    const moves = realMoves(e), last = moves[0];
+    let left = isNum(e.total_zro)
+      ? '<div class="big">' + esc(fmtZro(e.total_zro)) + '</div><div class="cap">' + esc(t("ew_held")) + "</div>"
+        + (isNum(e.pct_circulating) ? '<p class="sub">' + esc(t("un_share", { pct: fmtPct(e.pct_circulating, 1) })) + "</p>" : "")
+        + (last && last.level !== "test" && e.total_zro / last.zro >= 1.5 ? '<p class="sub">' + esc(t("ew_left", { n: fmtNum(Math.round(e.total_zro / last.zro)) })) + "</p>" : "")
+      : '<p class="warn-text">' + esc(t("ew_no_balance")) + "</p>";
+    if (e.missing) left += '<p class="warn-text">' + esc(t("ew_gap")) + "</p>";
+    if (!last) return card(t("ew_title"), '<div class="cols"><div>' + left + '</div><div><p class="muted">' + esc(t("ew_none")) + "</p></div></div>", part);
+    return card(t("ew_title"), '<div class="cols three"><div>' + left + "</div><div>" + lastMove(last) + "</div><div>" + moveList(moves) + "</div></div>", part);
+  }
+  // Two more large holders, same module since ZRO_monitoring v2.37.0: the origin of the ZRO is known, the owner is not.
+  const WW_ORIGIN = { layerzero_fund_recipient: "ww_from_fund", genesis_recipient: "ww_from_genesis" };
+  function watchedCard(d) {
+    const w = obj(d.watched_wallets);
+    if (!w.status) return "";
+    const part = { key: "watched", info: "ww", cls: "wide" }, holders = arr(w.holders).map(obj).filter((h) => WW_ORIGIN[h.origin]);
+    if (w.status !== "active" || !holders.length) return card(t("ww_title"), '<p class="muted">' + esc(t("ew_unavailable")) + "</p>", part);
+    const column = (h) => {
+      const address = obj(arr(h.wallets)[0]).address, got = obj(h.last_received), moves = realMoves(h);
+      return '<div><div class="cap">' + esc(t(WW_ORIGIN[h.origin])) + (/^0x[0-9a-f]{40}$/.test(address || "") ? ' · <a class="mono nowrap" href="https://etherscan.io/address/' + esc(address) + '" target="_blank" rel="noopener noreferrer">' + esc(short(address)) + "</a>" : "") + "</div>"
+        + (isNum(h.total_zro) ? '<div class="big">' + esc(fmtZro(h.total_zro)) + '</div><div class="cap">' + esc(t("ww_held")) + "</div>"
+          + (isNum(h.pct_circulating) ? '<p class="sub">' + esc(t("un_share", { pct: fmtPct(h.pct_circulating, 1) })) + "</p>" : "") : '<p class="warn-text">' + esc(t("ew_no_balance")) + "</p>")
+        + (isNum(got.zro) ? '<p class="sub">' + esc(t("ww_received", { zro: fmtZro(got.zro), date: fmtDay(got.iso_utc) })) + "</p>" : "")
+        + '<div class="gap-top">' + (moves.length ? lastMove(moves[0]) + (moves.length > 1 ? '<div class="gap-top">' + moveList(moves) + "</div>" : "") : '<p class="sub">' + esc(t("ew_none")) + "</p>") + "</div></div>";
+    };
+    return card(t("ww_title"), '<div class="cols">' + holders.map(column).join("") + "</div>" + (w.missing ? '<p class="warn-text">' + esc(t("ww_gap")) + "</p>" : ""), part);
   }
   function sellersCard(d) {
     const se = obj(obj(d.price_outlook).seller_exhaustion), hold = obj(se.by_balance), split = isNum(hold.sellers_with_balance);
@@ -2008,7 +2046,7 @@
       attention: attention(d, nowMs),
       now: decisionTile(d) + priceTile(d) + unlockTile(d) + riskCard(d) + forecastCard(d) + voteCard(d),
       balance: balanceCard(d),
-      supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d) + pair(exchangeChanges(d) + moversCard(d)) + holdersCard(d) + estateCard(d),
+      supply: cexCard(d) + tier1Card(d) + sellersCard(d) + whalesCard(d) + pair(exchangeChanges(d) + moversCard(d)) + holdersCard(d) + estateCard(d) + watchedCard(d),
       value: atlasCard(d) + chainsCard(d) + lzCard(d) + payersCard(d) + clientsCard(d),
       market: marketCards(d),
       coverage: coverageCard(d) + widerCards(d).chains,

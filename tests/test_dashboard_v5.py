@@ -181,6 +181,22 @@ def estate_wallets(**changes):
     return block
 
 
+FUND, GENESIS = "0xa9" + "58" * 19, "0x8d" + "ab" * 19
+
+
+def watched_wallets(fund=None, genesis=None, **changes):
+    """Block of ZRO_monitoring v2.37.0: two holders whose owner is not known."""
+    holder = lambda origin, address, zro, pct, got, day, moves: {"origin": origin, "owner_certainty": "unknown", "wallets": [{"address": address, "zro": zro}], "total_zro": zro, "pct_circulating": pct,
+                                                                 "movements": moves, "movements_total": len(moves), "last_received": {"zro": got, "iso_utc": day}}
+    sale = movement(id="g1", first_iso_utc="2026-11-29T05:51:11Z", main_iso_utc="2026-11-29T05:51:11Z", last_iso_utc="2026-11-29T06:00:23Z", zro=6056250.0, exchange_zro=6056250.0, exchange_pct=100.0,
+                    exchanges=[{"name": "Binance", "zro": 6056250.0}], via=[], estimated=False)
+    block = {"status": "active", "version": "2.37.0", "decision_effect": "none", "error_code": None, "missing": None, "holders": [
+        {**holder("layerzero_fund_recipient", FUND, 28999991.0, 4.43, 28999988.0, "2026-11-30T09:17:35Z", []), **(fund or {})},
+        {**holder("genesis_recipient", GENESIS, 356250.0, 0.05, 356250.0, "2026-12-24T09:35:47Z", [sale]), **(genesis or {})}]}
+    block.update(changes)
+    return block
+
+
 def market_context(**changes):
     """Block of ZRO_monitoring v2.32.0 (zro_market_context_v1): two open periods, two in which NQ did not trade."""
     ok = lambda pct: {"status": "ok", "change_pct": pct}
@@ -236,7 +252,7 @@ def new_clients(*rows, **changes):
 
 
 def new_blocks():
-    return {"meta": meta(), "estate_wallets": estate_wallets(), "new_clients": new_clients(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
+    return {"meta": meta(), "estate_wallets": estate_wallets(), "watched_wallets": watched_wallets(), "new_clients": new_clients(), "indicator_vote": indicator_vote(), "market_sources": market_sources(), "other_chains": other_chains(), "input_coverage": input_coverage(warnings=[
                 {"code": "NEW_LARGE_HOLDER", "address": NEW_HOLDER, "zro": 29e6},
                 {"code": "CIRCULATING_SUPPLY_JUMP", "from_zro": 399.9e6, "to_zro": 655.3e6, "change_pct": 63.9, "at_iso_utc": "2026-12-19T07:00:00Z"},
                 {"code": "INPUT_CHECK_UNAVAILABLE", "input": "spot_cvd"}, {"code": "REFERENCE_OUTDATED", "reference": "market_open_interest", "measured": "2026-10-01"},
@@ -634,6 +650,38 @@ class BehaviourTests(unittest.TestCase):
         prime = card(movements=[movement(), movement(id="m2", main_iso_utc="2026-09-29T15:53:23Z", exchanges=[{"name": "Coinbase Prime", "zro": 1.845e6}])])
         self.assertIn("Sep 29, 2026: went to Coinbase Prime, which also stores tokens for its clients. A sale is less certain there.", prime)
 
+    def test_watched_wallets_card(self):
+        def card(*args, **changes):
+            supply = run({"meta": meta(), "watched_wallets": watched_wallets(*args, **changes)})["parts"]["supply"]
+            return re.search(r'<article class="card wide"[^>]*data-card="watched".*?</article>', supply, re.S).group(0)
+        text = card()
+        for part in ("Two large wallets with an unknown owner", "ZRO from a LayerZero fund", "29M\u00a0ZRO", "4.4% of circulating supply", "Last received: 29M\u00a0ZRO · Nov 30, 2026",
+                     f'href="https://etherscan.io/address/{FUND}"', "No move has been seen yet.", "ZRO from LayerZero&#39;s initial token distribution", "Last move · Nov 29, 2026", "6.06M\u00a0ZRO",
+                     "100% on exchanges", 'aria-label="Binance 100%"', "Only the origin of the tokens is verified; who owns the wallets is not known."):
+            self.assertIn(part, text)
+        self.assertNotIn("Latest moves", text)      # one move needs no list
+        self.assertNotIn("FTX", text)
+        both = card(genesis={"movements": [movement(id="g2"), movement(id="g1", main_iso_utc="2026-11-29T05:51:11Z")]})
+        self.assertIn("Latest moves and the share that reached exchanges", both)
+        gap = card(fund={"total_zro": None, "pct_circulating": None, "last_received": None}, missing={"from_block": 1, "to_block": 2})
+        for part in ("The balance could not be read in this run.", "Some transfers from the two large wallets with an unknown owner could not be read."):
+            self.assertIn(part, gap)
+        off = run({"meta": meta(), "watched_wallets": {"status": "unavailable", "error_code": "X"}})["parts"]["supply"]
+        self.assertIn("This data is unavailable in this run.", off)
+        self.assertNotIn('data-card="watched"', run({"meta": meta()})["parts"]["supply"])  # digest older than ZRO_monitoring v2.37.0
+
+    def test_watched_wallet_move_needs_attention_for_three_days(self):
+        def texts(**changes):
+            return [i["text"] for i in run({"meta": meta(), "watched_wallets": watched_wallets(fund={"movements": [movement(**changes)]})})["attention"]]
+        self.assertTrue(any(re.fullmatch(r"2\.05M\u00a0ZRO left wallet 0xa958…5858, owner unknown \(Dec 1[89], 2026, [^)]+\)\. On exchanges so far: 1\.8[45]M\u00a0ZRO\. "
+                                         r"That is a possible sale, not a proven one\.", t) for t in texts()), texts())
+        self.assertTrue(any(t.startswith("Test transfer of 15\u00a0ZRO from wallet 0xa958…5858") for t in texts(level="test", zro=15.0, exchange_zro=0.0)))
+        self.assertFalse(any("owner unknown" in t for t in texts(last_iso_utc="2026-12-17T08:59:00Z")))
+        # Both wallet blocks come from the same transfers: one line about missing blocks, not two.
+        hole = {"from_block": 1, "to_block": 2}
+        lines = lambda **blocks: sum("could not be read. A new move" in i["text"] for i in run({"meta": meta(), **blocks})["attention"])
+        self.assertEqual((lines(estate_wallets=estate_wallets(missing=hole), watched_wallets=watched_wallets(missing=hole)), lines(watched_wallets=watched_wallets(missing=hole))), (1, 1))
+
     def test_new_clients_card(self):
         def card(block):
             value = run({"meta": meta(), "new_clients": block})["parts"]["value"]
@@ -1004,7 +1052,8 @@ class BehaviourTests(unittest.TestCase):
         estate = estate_wallets(movements=[movement(tx=hostile, via=[hostile], exchanges=[{"name": hostile, "zro": 1e6}])])
         client = new_client(symbol=hostile, name=hostile, token=hostile, verifiers=[hostile], networks=[hostile], issuer={"issuer": hostile, "url": "javascript:alert(1)", "checked_date": hostile},
                             first_transfer={"iso_utc": "2026-11-12T15:50:39Z", "amount": 1, "direction": "in", "network": hostile}, announcement={"announced": True, "date": hostile, "source": "javascript:alert(1)"})
-        d = {"meta": meta(), "estate_wallets": estate, "new_clients": new_clients(client), "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
+        watched = watched_wallets(fund={"wallets": [{"address": hostile, "zro": 1.0}], "movements": [movement(tx=hostile, via=[hostile], exchanges=[{"name": hostile, "zro": 1e6}])]})
+        d = {"meta": meta(), "estate_wallets": estate, "watched_wallets": watched, "new_clients": new_clients(client), "input_coverage": coverage, "tier1_integrity": {"breached": [{"entity": hostile, "drift_pct": -10, "stable_count": 2}], "captured_at": "2026-06-29 09:20:22"},
              "alerts_detail": [{"severity": "LOW", "label": hostile, "direction": "IN", "zro": 5}],
              "key_dates": {"items": [{"date": "2027-01-01", "title": hostile, "source": hostile, "source_url": "javascript:alert(1)"}]},
              "intelligence_events": {"items": [{"event_date": "2026-12-18", "title": hostile, "types": [hostile], "primary_source": "javascript:alert(1)"}]},
