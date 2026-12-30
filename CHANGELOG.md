@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 — The page opens with what says most about the price
+
+- Owner's decision after an audit of all 29 cards against the later price of ZRO: eight cards stay on top (signal, price, unlock, market context, monthly balance, two cards of followed wallets, key dates). The other 21 moved to Details, into six closed groups that name their cards. Nothing was deleted, the tracker collects the same data, and the decision signal does not change.
+- The price tile has a chart of daily closing prices over three months instead of ZRO/BTC over the last 12 runs (two days). BTC starts at the same height, monthly unlocks and transfers from the followed wallets to exchanges are marked, and the 80 % range of the 7-day test forecast stands below. BTC needs ZRO_monitoring v2.39.0; without it the chart shows ZRO alone.
+- Corrected: the regime rings counted cases without a clear move as misses and named 2, 6 and 24 h although the price was read later (now the measured median time; needs ZRO_monitoring v2.39.0). The headline of the open interest card shows the change with and without the exchange that alone decides how it is read. Wallets of exchanges no longer carry an alert in "Movements above threshold", because exchanges move ZRO between their own wallets. The payers card marks an incomplete total as a lower bound. The holders card says that a group also grows when the tracker identifies more wallets.
+- 15 new and 6 changed texts in 15 languages, one text removed, three new tests.
+
 ## 2026-12-30 — New clients: weaker traces and a shorter list
 
 - Asked for by the owner, ZRO_monitoring v2.36.0 (`weaker` in `digest.new_clients.candidates`): a token whose verifiers only repeat the default setting of LayerZero is labelled "weaker trace" instead of "strong trace". A token that is already in use keeps "in use" and carries the label below it. Digests without the field look as before.

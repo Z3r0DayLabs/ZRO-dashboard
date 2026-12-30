@@ -53,7 +53,6 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute
 section[hidden]{display:none}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-.grid.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .card,.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;min-width:0}
 .card.wide{grid-column:1/-1}
 .tile{border-top:4px solid var(--line)}
@@ -164,10 +163,17 @@ section[hidden]{display:none}
 .tranches .done i{background:var(--warn-bar);border-color:var(--warn-bar)}
 .tranches .next i{border:2px solid var(--warn-bar)}
 .tranches .done,.tranches .next{color:var(--ink);font-weight:600}
-/* market: three columns from 3 x 330 px, below that the last column becomes a row of its own */
-#s-market{container-type:inline-size}#market{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}#market .tbl th{white-space:normal;vertical-align:bottom}
+.grid.market .tbl th{white-space:normal;vertical-align:bottom}
+/* groups of cards under Details; the trading group has three columns from 3 x 330 px, below that the last one becomes a row of its own */
+.grp{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+.grp>summary{cursor:pointer;padding:12px 16px;font-size:14px}
+.grp>summary .sub{display:block;margin:2px 0 0 1.15em}
+.grp-b{padding:2px 14px 14px;container-type:inline-size}
+/* an open "i" box lies over the groups below it */
+.grp-b:has(details.info[open]){position:relative;z-index:5}
+.grid.market{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#details .drows{margin-top:14px}
 .stackcol{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:start}@container (max-width:1017.9px){.stackcol{grid-column:1/-1}}
-.pair{grid-column:1/-1;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .track .maybe{background:repeating-linear-gradient(135deg,var(--warn-bar) 0 3px,transparent 3px 7px)}
 .track.mid-track{position:relative;display:block}.track.mid-track i{position:absolute;top:0;bottom:0;min-width:2px;border-radius:2px}
 .track.mid-track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
@@ -202,10 +208,11 @@ section[hidden]{display:none}
 .donut-row .lrows{flex:1}
 .rings{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
 .rh{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);text-align:center}
-/* price area chart */
-.area{display:block;width:100%;height:86px;margin:14px 0 6px}
-.area-f{fill:var(--accent);fill-opacity:.14}
-.area-l{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+/* daily prices in the price tile: the axes of the forecast chart in a small size */
+.pr-plot{height:150px;margin:16px 4px 26px 44px}
+.pr-u{stroke:var(--warn-bar);stroke-width:1.5;stroke-dasharray:3 4}
+.pr-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.sw.pr-us{width:0;height:11px;border-radius:0;border-left:2px dashed var(--warn-bar);margin-left:3px}.sw.pr-ds{border-radius:50%;background:var(--bad)}
 /* balance */
 .bal-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .bal-net{display:flex;align-items:flex-start;gap:10px;text-align:right}
@@ -330,11 +337,9 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;display:flex;flex-wrap:
 
   <section id="s-attention" aria-labelledby="h-attention" hidden><h2 id="h-attention" data-i18n="sec_attention">Needs attention</h2><div id="attention"></div></section>
   <section id="s-now" aria-labelledby="h-now"><h2 id="h-now" data-i18n="sec_now">Now</h2><div class="grid" id="now"></div></section>
-  <section id="s-balance" aria-labelledby="h-balance" hidden><h2 id="h-balance" data-i18n="sec_balance">Supply vs demand this month</h2><div class="grid" id="balance"></div></section>
-  <section id="s-supply" aria-labelledby="h-supply" hidden><h2 id="h-supply" data-i18n="sec_supply">Selling pressure</h2><div class="grid four" id="supply"></div></section>
-  <section id="s-value" aria-labelledby="h-value" hidden><h2 id="h-value" data-i18n="sec_value">Demand and value</h2><div class="grid two" id="value"></div></section>
   <section id="s-market" aria-labelledby="h-market" hidden><h2 id="h-market" data-i18n="sec_market">Market · context, no proven predictive value</h2><div class="grid" id="market"></div></section>
-  <section id="s-coverage" aria-labelledby="h-coverage" hidden><h2 id="h-coverage" data-i18n="sec_coverage">Data completeness</h2><div class="grid" id="coverage"></div></section>
+  <section id="s-balance" aria-labelledby="h-balance" hidden><h2 id="h-balance" data-i18n="sec_balance">Supply vs demand this month</h2><div class="grid" id="balance"></div></section>
+  <section id="s-supply" aria-labelledby="h-supply" hidden><h2 id="h-supply" data-i18n="sec_supply">Selling pressure</h2><div class="grid" id="supply"></div></section>
   <section id="s-dates" aria-labelledby="h-dates" hidden><div class="sec-h"><h2 id="h-dates" data-i18n="sec_dates">Key dates</h2><div class="sec-info" id="info_dates"></div></div><div class="grid" id="dates"></div></section>
   <section id="s-events" aria-labelledby="h-events" hidden><div class="sec-h"><h2 id="h-events" data-i18n="sec_events">Events · last 7 days</h2><div class="sec-info" id="info_events"></div></div><div class="grid" id="events"></div></section>
   <section id="s-details" aria-labelledby="h-details" hidden><h2 id="h-details" data-i18n="sec_details">Details</h2><div id="details"></div></section>

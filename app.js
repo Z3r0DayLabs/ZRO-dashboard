@@ -16,7 +16,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var api = window.ZroDashboard;
-    var SECTIONS = ["attention", "now", "balance", "supply", "value", "market", "coverage", "dates", "events", "details"];
+    var SECTIONS = ["attention", "now", "market", "balance", "supply", "dates", "events", "details"];
     var DIGEST = null;
     var DICT = {};
     var enabled = api.LANGUAGES.map(function (l) { return l.code; });
