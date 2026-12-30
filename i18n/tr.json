@@ -666,13 +666,14 @@
  "nc_announced": "Duyuruldu",
  "nc_watch": "hazırlanıyor",
  "nc_strong": "güçlü iz",
+ "nc_weaker": "daha zayıf iz",
  "nc_live": "kullanımda",
  "nc_issuer": "İhraççı: {name}, adres kontrolü {date}",
  "nc_out": "hedef ağ: {network}",
  "nc_in": "kaynak ağ: {network}",
  "nc_no_transfer": "henüz yok",
  "nc_not_known": "bilinmiyor",
- "nc_i_what": "İhraççısı Ethereum’da LayerZero’ya sözleşme kaydettirmiş tokenlar: sözleşmenin ne zaman dağıtıldığı, her mesajı hangi doğrulayıcıların onaylaması gerektiği, hangi ağlar için ayarlandığı ve ilk transferin ne zaman yapıldığı. Yalnızca adresi ihraççının kendi sayfasında bulunan tokenlar listelenir.",
+ "nc_i_what": "İhraççısı Ethereum’da LayerZero’ya sözleşme kaydettirmiş tokenlar: sözleşmenin ne zaman dağıtıldığı, her mesajı hangi doğrulayıcıların onaylaması gerektiği, hangi ağlar için ayarlandığı ve ilk transferin ne zaman yapıldığı. Yalnızca adresi ihraççının kendi sayfasında bulunan tokenlar listelenir. “Daha zayıf iz”, doğrulayıcıların yalnızca LayerZero’nun varsayılan ayarını tekrarladığı anlamına gelir; bu da ihraççının niyeti hakkında az şey söyler.",
  "nc_i_src": "Ethereum’daki LayerZero sözleşmelerinin (EndpointV2 ve SendUln302) olayları; yalnızca iki bağımsız düğüm aynı yanıtı verdiğinde kabul edilir. Doğrulayıcı ve ağ adları LayerZero meta verilerinden, transferler LayerZero Scan’den alınır. İhraççının sayfası ve duyuru elle kontrol edilir.",
  "nc_i_note": "Kayıtlı bir sözleşme ortaklığı kanıtlamaz ve bir tokenın adını herkes seçebilir. Kural, zaten bilinen müşterilerden çıkarıldığı için isabet oranı henüz bilinmiyor. ZRO fiyatına etkisi gösterilmemiştir ve karar sinyali bu kartı kullanmaz. Ethereum’da sözleşmesi olmayan müşteriler burada yer almaz."
 }

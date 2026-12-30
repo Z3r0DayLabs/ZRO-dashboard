@@ -666,13 +666,14 @@
  "nc_announced": "Đã công bố",
  "nc_watch": "đang chuẩn bị",
  "nc_strong": "dấu vết rõ",
+ "nc_weaker": "dấu vết yếu hơn",
  "nc_live": "đang sử dụng",
  "nc_issuer": "Tổ chức phát hành: {name}, địa chỉ được kiểm tra ngày {date}",
  "nc_out": "đến {network}",
  "nc_in": "từ {network}",
  "nc_no_transfer": "chưa có",
  "nc_not_known": "chưa rõ",
- "nc_i_what": "Các token mà tổ chức phát hành đã đăng ký hợp đồng với LayerZero trên Ethereum: thời điểm triển khai, những bên xác minh phải xác nhận mỗi thông điệp, các mạng đã được thiết lập và lần chuyển đầu tiên. Chỉ liệt kê token có địa chỉ được tìm thấy trên trang của chính tổ chức phát hành.",
+ "nc_i_what": "Các token mà tổ chức phát hành đã đăng ký hợp đồng với LayerZero trên Ethereum: thời điểm triển khai, những bên xác minh phải xác nhận mỗi thông điệp, các mạng đã được thiết lập và lần chuyển đầu tiên. Chỉ liệt kê token có địa chỉ được tìm thấy trên trang của chính tổ chức phát hành. “Dấu vết yếu hơn” nghĩa là các bên xác minh chỉ lặp lại thiết lập mặc định của LayerZero, điều này cho biết rất ít về ý định của tổ chức phát hành.",
  "nc_i_src": "Sự kiện của các hợp đồng LayerZero trên Ethereum (EndpointV2 và SendUln302), chỉ được chấp nhận khi hai nút độc lập cho cùng kết quả; tên bên xác minh và mạng lấy từ siêu dữ liệu LayerZero; các lần chuyển lấy từ LayerZero Scan. Trang của tổ chức phát hành và thông báo được kiểm tra thủ công.",
  "nc_i_note": "Hợp đồng đã đăng ký không chứng minh quan hệ hợp tác, và bất kỳ ai cũng có thể đặt tên cho token. Quy tắc được rút ra từ những khách hàng đã biết, nên tỷ lệ đúng của nó chưa được biết. Chưa chứng minh được ảnh hưởng đến giá ZRO và tín hiệu quyết định không dùng thẻ này. Khách hàng không có hợp đồng trên Ethereum không có ở đây."
 }

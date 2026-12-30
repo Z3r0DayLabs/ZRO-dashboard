@@ -666,13 +666,14 @@
  "nc_announced": "Oznámené",
  "nc_watch": "v príprave",
  "nc_strong": "silná stopa",
+ "nc_weaker": "slabšia stopa",
  "nc_live": "v prevádzke",
  "nc_issuer": "Emitent: {name}, adresa overená {date}",
  "nc_out": "do siete {network}",
  "nc_in": "zo siete {network}",
  "nc_no_transfer": "zatiaľ žiadny",
  "nc_not_known": "nie je známe",
- "nc_i_what": "Tokeny, ktorých emitent si na Ethereu zaregistroval kontrakt v LayerZero: kedy bol nasadený, ktorí overovatelia musia potvrdiť každú správu, pre ktoré siete je nastavený a kedy bol prvý prevod. Uvedené sú iba tokeny, ktorých adresa sa našla na stránke samotného emitenta.",
+ "nc_i_what": "Tokeny, ktorých emitent si na Ethereu zaregistroval kontrakt v LayerZero: kedy bol nasadený, ktorí overovatelia musia potvrdiť každú správu, pre ktoré siete je nastavený a kedy bol prvý prevod. Uvedené sú iba tokeny, ktorých adresa sa našla na stránke samotného emitenta. „Slabšia stopa“ znamená, že overovatelia iba opakujú predvolené nastavenie LayerZero, čo o zámere emitenta hovorí málo.",
  "nc_i_src": "Udalosti kontraktov LayerZero na Ethereu (EndpointV2 a SendUln302), prijaté iba vtedy, keď sa zhodnú dva nezávislé uzly; mená overovateľov a sietí z metadát LayerZero; prevody z LayerZero Scan. Stránka emitenta a oznámenie sa kontrolujú ručne.",
  "nc_i_note": "Zaregistrovaný kontrakt nie je dôkaz partnerstva a názov tokenu si môže zvoliť ktokoľvek. Pravidlo vzniklo na klientoch, ktorí už boli známi, preto jeho úspešnosť zatiaľ nie je známa. Vplyv na cenu ZRO nie je preukázaný a rozhodovací signál túto kartu nepoužíva. Klienti bez kontraktu na Ethereu tu chýbajú."
 }

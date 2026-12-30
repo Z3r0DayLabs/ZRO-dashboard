@@ -666,13 +666,14 @@
  "nc_announced": "Oznámeno",
  "nc_watch": "v přípravě",
  "nc_strong": "silná stopa",
+ "nc_weaker": "slabší stopa",
  "nc_live": "v provozu",
  "nc_issuer": "Emitent: {name}, adresa ověřena {date}",
  "nc_out": "do sítě {network}",
  "nc_in": "ze sítě {network}",
  "nc_no_transfer": "zatím žádný",
  "nc_not_known": "není známo",
- "nc_i_what": "Tokeny, jejichž emitent si na Ethereu zaregistroval kontrakt v LayerZero: kdy byl nasazen, kteří ověřovatelé musí potvrdit každou zprávu, pro které sítě je nastaven a kdy proběhl první převod. Uvedeny jsou jen tokeny, jejichž adresa se našla na stránce samotného emitenta.",
+ "nc_i_what": "Tokeny, jejichž emitent si na Ethereu zaregistroval kontrakt v LayerZero: kdy byl nasazen, kteří ověřovatelé musí potvrdit každou zprávu, pro které sítě je nastaven a kdy proběhl první převod. Uvedeny jsou jen tokeny, jejichž adresa se našla na stránce samotného emitenta. „Slabší stopa“ znamená, že ověřovatelé jen opakují výchozí nastavení LayerZero, což o záměru emitenta vypovídá málo.",
  "nc_i_src": "Události kontraktů LayerZero na Ethereu (EndpointV2 a SendUln302), přijaté jen tehdy, když se shodnou dva nezávislé uzly; jména ověřovatelů a sítí z metadat LayerZero; převody z LayerZero Scan. Stránka emitenta a oznámení se kontrolují ručně.",
  "nc_i_note": "Zaregistrovaný kontrakt není důkazem partnerství a název tokenu si může zvolit kdokoli. Pravidlo vzniklo na klientech, kteří už byli známí, proto jeho úspěšnost zatím není známa. Vliv na cenu ZRO není prokázán a rozhodovací signál tuto kartu nepoužívá. Klienti bez kontraktu na Ethereu zde chybějí."
 }

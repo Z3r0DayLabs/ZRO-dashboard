@@ -666,13 +666,14 @@
  "nc_announced": "Angekündigt",
  "nc_watch": "in Vorbereitung",
  "nc_strong": "starke Spur",
+ "nc_weaker": "schwächere Spur",
  "nc_live": "in Betrieb",
  "nc_issuer": "Emittent: {name}, Adresse geprüft am {date}",
  "nc_out": "nach {network}",
  "nc_in": "von {network}",
  "nc_no_transfer": "noch keiner",
  "nc_not_known": "nicht bekannt",
- "nc_i_what": "Token, deren Emittent auf Ethereum einen Vertrag bei LayerZero registriert hat: wann er bereitgestellt wurde, welche Verifizierer jede Nachricht bestätigen müssen, für welche Netzwerke er eingerichtet ist und wann der erste Transfer stattfand. Aufgeführt sind nur Token, deren Adresse auf der Seite des Emittenten selbst gefunden wurde.",
+ "nc_i_what": "Token, deren Emittent auf Ethereum einen Vertrag bei LayerZero registriert hat: wann er bereitgestellt wurde, welche Verifizierer jede Nachricht bestätigen müssen, für welche Netzwerke er eingerichtet ist und wann der erste Transfer stattfand. Aufgeführt sind nur Token, deren Adresse auf der Seite des Emittenten selbst gefunden wurde. „Schwächere Spur“ bedeutet, dass die Verifizierer nur der Standardeinstellung von LayerZero entsprechen, was wenig über die Absicht des Emittenten aussagt.",
  "nc_i_src": "Ereignisse der LayerZero-Verträge auf Ethereum (EndpointV2 und SendUln302), nur übernommen, wenn zwei unabhängige Knoten übereinstimmen; Namen der Verifizierer und Netzwerke aus den LayerZero-Metadaten; Transfers aus LayerZero Scan. Die Seite des Emittenten und die Ankündigung werden von Hand geprüft.",
  "nc_i_note": "Ein registrierter Vertrag beweist keine Partnerschaft, und den Namen eines Tokens kann jeder frei wählen. Die Regel wurde aus bereits bekannten Kunden abgeleitet, daher ist ihre Trefferquote noch nicht bekannt. Ein Einfluss auf den ZRO-Preis ist nicht nachgewiesen, und das Entscheidungssignal verwendet diese Karte nicht. Kunden ohne Vertrag auf Ethereum fehlen."
 }

@@ -666,13 +666,14 @@
  "nc_announced": "Annunciato",
  "nc_watch": "in preparazione",
  "nc_strong": "traccia forte",
+ "nc_weaker": "traccia più debole",
  "nc_live": "in uso",
  "nc_issuer": "Emittente: {name}, indirizzo verificato il {date}",
  "nc_out": "verso {network}",
  "nc_in": "da {network}",
  "nc_no_transfer": "ancora nessuno",
  "nc_not_known": "non noto",
- "nc_i_what": "Token il cui emittente ha registrato un contratto presso LayerZero su Ethereum: quando è stato pubblicato, quali verificatori devono confermare ogni messaggio, per quali reti è configurato e quando è avvenuto il primo trasferimento. Sono elencati solo i token il cui indirizzo è stato trovato sulla pagina dell’emittente stesso.",
+ "nc_i_what": "Token il cui emittente ha registrato un contratto presso LayerZero su Ethereum: quando è stato pubblicato, quali verificatori devono confermare ogni messaggio, per quali reti è configurato e quando è avvenuto il primo trasferimento. Sono elencati solo i token il cui indirizzo è stato trovato sulla pagina dell’emittente stesso. «Traccia più debole» significa che i verificatori ripetono soltanto l’impostazione predefinita di LayerZero, il che dice poco sulle intenzioni dell’emittente.",
  "nc_i_src": "Eventi dei contratti LayerZero su Ethereum (EndpointV2 e SendUln302), accettati solo quando due nodi indipendenti concordano; nomi di verificatori e reti dai metadati di LayerZero; trasferimenti da LayerZero Scan. La pagina dell’emittente e l’annuncio sono controllati a mano.",
  "nc_i_note": "Un contratto registrato non dimostra una partnership, e chiunque può scegliere il nome di un token. La regola è stata ricavata da clienti già noti, quindi la sua percentuale di successo non è ancora nota. Un effetto sul prezzo di ZRO non è dimostrato e il segnale decisionale non usa questa scheda. Mancano i clienti senza un contratto su Ethereum."
 }

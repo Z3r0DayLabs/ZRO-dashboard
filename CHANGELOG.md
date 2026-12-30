@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — New clients: weaker traces and a shorter list
+
+- Asked for by the owner, ZRO_monitoring v2.36.0 (`weaker` in `digest.new_clients.candidates`): a token whose verifiers only repeat the default setting of LayerZero is labelled "weaker trace" instead of "strong trace". A token that is already in use keeps "in use" and carries the label below it. Digests without the field look as before.
+- The card shows the first six tokens; the others open under "more", because the number of verified issuers grows.
+- One new text and a longer explanation in 15 languages, one new test.
+
 ## 2026-12-30 — Two large wallets with an unknown owner
 
 - Asked for by the owner, ZRO_monitoring v2.37.0 (`digest.watched_wallets`): a new card in "Selling pressure" follows two wallets the same way as the wallets probably of FTX/Alameda: 0xa958…c30d (29M ZRO from a LayerZero fund) and 0x8dab…ac99 (ZRO from LayerZero's initial token distribution, 6.06M sent to Binance on 29 Nov 2026). It shows the balance, the last delivery, the last move and the exchanges it reached.

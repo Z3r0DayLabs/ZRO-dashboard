@@ -701,6 +701,24 @@ class BehaviourTests(unittest.TestCase):
         for part in ("strong trace", "none seen yet", "not known", "Canary, 0xf3ba0a…"):
             self.assertIn(part, waiting)
 
+    def test_new_clients_weaker_trace_and_long_list(self):
+        def card(*rows):
+            value = run({"meta": meta(), "new_clients": new_clients(*rows)})["parts"]["value"]
+            return re.search(r'<article class="card wide"[^>]*data-card="clients".*?</article>', value, re.S).group(0)
+        strong = card(new_client(stage="strong", weaker=True))
+        self.assertIn("weaker trace", strong)
+        self.assertNotIn(">strong trace<", strong)
+        live = card(new_client(stage="live", weaker=True))   # in use is a fact, the trace stays weaker
+        self.assertIn(">in use<", live)
+        self.assertIn('<span class="sub">weaker trace</span>', live)
+        for unknown in (False, None):
+            self.assertNotIn(">weaker trace<", card(new_client(stage="strong", weaker=unknown)))
+        rows = [new_client(symbol=f"TOK{i}") for i in range(9)]
+        self.assertNotIn('<details class="more"', card(*rows[:6]))
+        shown, hidden = card(*rows).split('<details class="more">', 1)
+        self.assertEqual([len(re.findall(r">TOK\d<", part)) for part in (shown, hidden)], [6, 3])
+        self.assertTrue(hidden.startswith("<summary>3 more</summary>"))
+
     def test_new_clients_say_what_is_missing(self):
         gap = "Some Ethereum blocks have not been read yet."
         self.assertIn(gap, run({"meta": meta(), "new_clients": new_clients(status="partial", missing={"since_iso_utc": "2026-12-29T19:00:00Z"})})["parts"]["value"])

@@ -666,13 +666,14 @@
  "nc_announced": "Annoncé",
  "nc_watch": "en préparation",
  "nc_strong": "trace forte",
+ "nc_weaker": "trace plus faible",
  "nc_live": "en service",
  "nc_issuer": "Émetteur : {name}, adresse vérifiée le {date}",
  "nc_out": "vers {network}",
  "nc_in": "depuis {network}",
  "nc_no_transfer": "aucun pour l’instant",
  "nc_not_known": "inconnu",
- "nc_i_what": "Jetons dont l’émetteur a enregistré un contrat auprès de LayerZero sur Ethereum : date de déploiement, vérificateurs qui doivent confirmer chaque message, réseaux configurés et premier transfert. Seuls figurent les jetons dont l’adresse a été trouvée sur la page de l’émetteur lui-même.",
+ "nc_i_what": "Jetons dont l’émetteur a enregistré un contrat auprès de LayerZero sur Ethereum : date de déploiement, vérificateurs qui doivent confirmer chaque message, réseaux configurés et premier transfert. Seuls figurent les jetons dont l’adresse a été trouvée sur la page de l’émetteur lui-même. « Trace plus faible » signifie que les vérificateurs reprennent simplement le réglage par défaut de LayerZero, ce qui en dit peu sur l’intention de l’émetteur.",
  "nc_i_src": "Événements des contrats LayerZero sur Ethereum (EndpointV2 et SendUln302), retenus seulement si deux nœuds indépendants concordent ; noms des vérificateurs et des réseaux tirés des métadonnées de LayerZero ; transferts de LayerZero Scan. La page de l’émetteur et l’annonce sont vérifiées à la main.",
  "nc_i_note": "Un contrat enregistré ne prouve pas un partenariat, et chacun peut choisir le nom d’un jeton. La règle a été tirée de clients déjà connus ; son taux de réussite n’est donc pas encore connu. Aucun effet sur le prix du ZRO n’a été démontré, et le signal de décision n’utilise pas cette carte. Les clients sans contrat sur Ethereum n’y figurent pas."
 }

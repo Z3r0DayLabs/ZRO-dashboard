@@ -666,13 +666,14 @@
  "nc_announced": "Anunciado",
  "nc_watch": "em preparação",
  "nc_strong": "vestígio forte",
+ "nc_weaker": "vestígio mais fraco",
  "nc_live": "em uso",
  "nc_issuer": "Emissor: {name}, endereço verificado em {date}",
  "nc_out": "para {network}",
  "nc_in": "de {network}",
  "nc_no_transfer": "nenhuma até agora",
  "nc_not_known": "não se sabe",
- "nc_i_what": "Tokens cujo emissor registrou um contrato na LayerZero no Ethereum: quando foi implantado, quais verificadores precisam confirmar cada mensagem, para quais redes está configurado e quando ocorreu a primeira transferência. Só constam tokens cujo endereço foi encontrado na página do próprio emissor.",
+ "nc_i_what": "Tokens cujo emissor registrou um contrato na LayerZero no Ethereum: quando foi implantado, quais verificadores precisam confirmar cada mensagem, para quais redes está configurado e quando ocorreu a primeira transferência. Só constam tokens cujo endereço foi encontrado na página do próprio emissor. “Vestígio mais fraco” significa que os verificadores apenas repetem a configuração padrão da LayerZero, o que diz pouco sobre a intenção do emissor.",
  "nc_i_src": "Eventos dos contratos da LayerZero no Ethereum (EndpointV2 e SendUln302), aceitos apenas quando dois nós independentes coincidem; nomes de verificadores e redes dos metadados da LayerZero; transferências do LayerZero Scan. A página do emissor e o anúncio são verificados manualmente.",
  "nc_i_note": "Um contrato registrado não prova uma parceria, e qualquer pessoa pode escolher o nome de um token. A regra foi obtida a partir de clientes já conhecidos, por isso a sua taxa de acerto ainda não é conhecida. Não está demonstrado um efeito no preço do ZRO e o sinal de decisão não usa este cartão. Faltam os clientes sem contrato no Ethereum."
 }

@@ -170,7 +170,7 @@
     nc_title: "New LayerZero clients in preparation", nc_note: "Technical trace, not an announcement of a partnership.",
     nc_none: "No candidate with a verified issuer yet.", nc_gap: "Some Ethereum blocks have not been read yet. A new client or a first transfer may be missing here.",
     nc_token: "Token", nc_stage: "Stage", nc_deployed: "Contract deployed", nc_verifiers: "Verifiers", nc_networks: "Networks", nc_transfer: "First transfer", nc_announced: "Announced",
-    nc_watch: "in preparation", nc_strong: "strong trace", nc_live: "in use", nc_issuer: "Issuer: {name}, address checked {date}",
+    nc_watch: "in preparation", nc_strong: "strong trace", nc_weaker: "weaker trace", nc_live: "in use", nc_issuer: "Issuer: {name}, address checked {date}",
     nc_out: "to {network}", nc_in: "from {network}", nc_no_transfer: "none seen yet", nc_not_known: "not known",
     ew_title: "Wallets probably of FTX/Alameda",
     ew_held: "still in the wallets",
@@ -421,7 +421,7 @@
     ww_i_what: "Two large Ethereum wallets whose ZRO came from LayerZero: how much they hold, what they last received, their last move and how much of it reached exchanges.",
     ww_i_src: "Balances are read on-chain in every run. Every ZRO transfer out of the wallets is followed through the tracker's transfer ledger (Etherscan) until it reaches an exchange. Moves before 30 Dec 2026 were calculated afterwards from the same on-chain data.",
     ww_i_note: "Only the origin of the tokens is verified; who owns the wallets is not known. A transfer to an exchange is a possible sale, not a proven one. This card does not enter the decision signal.",
-    nc_i_what: "Tokens whose issuer registered a contract with LayerZero on Ethereum: when it was deployed, which verifiers must confirm each message, the networks it is set up for and the first transfer. Only tokens whose address was found on the issuer's own page are listed.",
+    nc_i_what: "Tokens whose issuer registered a contract with LayerZero on Ethereum: when it was deployed, which verifiers must confirm each message, the networks it is set up for and the first transfer. Only tokens whose address was found on the issuer's own page are listed. “Weaker trace” means that the verifiers only repeat the default setting of LayerZero, which says little about the issuer's intent.",
     nc_i_src: "Events of the LayerZero contracts on Ethereum (EndpointV2 and SendUln302), accepted only when two independent nodes agree; names of verifiers and networks from LayerZero metadata; transfers from LayerZero Scan. The issuer's page and the announcement are checked by hand.",
     nc_i_note: "A registered contract does not prove a partnership, and anyone can choose the name of a token. The rule was derived from clients that were already known, so its hit rate is not known yet. An effect on the ZRO price has not been shown, and the decision signal does not use this card. Clients without a contract on Ethereum are missing.",
     rs_i_what: "ZRO still held by addresses that have sent ZRO to exchanges, the share of their original holdings they have already moved, and the largest remaining balance. Addresses that have moved 95\u00a0% or more are counted apart.",
@@ -1757,7 +1757,10 @@
 
   // Companies that prepare a token on LayerZero (ZRO_monitoring zro_new_client_v1, report only). The digest holds only
   // candidates whose issuer was verified; the check here is a second lock, because the page is public.
-  const NC_STAGES = { watch: "", strong: "warn", live: "good" };
+  const NC_STAGES = { watch: "", strong: "warn", live: "good" }, CLIENTS_SHOWN = 6;
+  // "weaker" since ZRO_monitoring v2.36.0: the verifiers only repeat the default of LayerZero.
+  const clientStage = (c) => (c.weaker !== true ? chip(t("nc_" + c.stage), NC_STAGES[c.stage])
+    : c.stage === "strong" ? chip(t("nc_weaker"), "") : chip(t("nc_" + c.stage), NC_STAGES[c.stage]) + '<span class="sub">' + esc(t("nc_weaker")) + "</span>");
   function clientsCard(d) {
     const x = obj(d.new_clients), part = { key: "clients", info: "nc", cls: "wide" };
     if (!x.status) return "";
@@ -1772,11 +1775,12 @@
         t(move.direction === "in" ? "nc_in" : "nc_out", { network: move.network || "—" })].filter(Boolean).join(" ")) + "</span>" : esc(t("nc_no_transfer"));
       return "<tr>" + td("<b>" + linkTo(token, c.symbol || c.name || "—") + "</b>" + (c.name && c.name !== c.symbol ? " " + esc(c.name) : "")
           + '<span class="sub">' + linkTo(issuer.url, t("nc_issuer", { name: issuer.issuer || "—", date: fmtDay(issuer.checked_date) })) + "</span>")
-        + td(chip(t("nc_" + c.stage), NC_STAGES[c.stage])) + td(esc(fmtDay(c.deployed_iso_utc))) + td(esc(names(c.verifiers))) + td(esc(names(c.networks))) + td(moved)
+        + td(clientStage(c)) + td(esc(fmtDay(c.deployed_iso_utc))) + td(esc(names(c.verifiers))) + td(esc(names(c.networks))) + td(moved)
         + td(said.announced === true ? linkTo(said.source, fmtDay(said.date)) : esc(t("nc_not_known"))) + "</tr>";
     });
+    const head = [t("nc_token"), t("nc_stage"), t("nc_deployed"), t("nc_verifiers"), t("nc_networks"), t("nc_transfer"), t("nc_announced")], rest = body.slice(CLIENTS_SHOWN);
     return card(t("nc_title"), '<p class="sub">' + esc(t("nc_note")) + "</p>"
-      + (body.length ? table([t("nc_token"), t("nc_stage"), t("nc_deployed"), t("nc_verifiers"), t("nc_networks"), t("nc_transfer"), t("nc_announced")], body)
+      + (body.length ? table(head, body.slice(0, CLIENTS_SHOWN)) + (rest.length ? '<details class="more"><summary>' + esc(t("ev_more", { n: fmtNum(rest.length) })) + "</summary>" + table(head, rest) + "</details>" : "")
         : '<p class="muted">' + esc(t("nc_none")) + "</p>")
       + (x.missing || x.status !== "active" ? '<p class="warn-text">' + esc(t("nc_gap")) + "</p>" : ""), part);
   }

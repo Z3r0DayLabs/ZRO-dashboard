@@ -666,13 +666,14 @@
  "nc_announced": "Diumumkan",
  "nc_watch": "sedang disiapkan",
  "nc_strong": "jejak kuat",
+ "nc_weaker": "jejak lebih lemah",
  "nc_live": "sudah dipakai",
  "nc_issuer": "Penerbit: {name}, alamat diperiksa {date}",
  "nc_out": "ke {network}",
  "nc_in": "dari {network}",
  "nc_no_transfer": "belum ada",
  "nc_not_known": "tidak diketahui",
- "nc_i_what": "Token yang penerbitnya mendaftarkan kontrak di LayerZero pada Ethereum: kapan kontrak dipasang, verifikator mana yang harus mengonfirmasi setiap pesan, untuk jaringan mana kontrak disiapkan, dan kapan transfer pertama terjadi. Hanya token yang alamatnya ditemukan di halaman penerbit sendiri yang dicantumkan.",
+ "nc_i_what": "Token yang penerbitnya mendaftarkan kontrak di LayerZero pada Ethereum: kapan kontrak dipasang, verifikator mana yang harus mengonfirmasi setiap pesan, untuk jaringan mana kontrak disiapkan, dan kapan transfer pertama terjadi. Hanya token yang alamatnya ditemukan di halaman penerbit sendiri yang dicantumkan. “Jejak lebih lemah” berarti verifikatornya hanya mengikuti pengaturan bawaan LayerZero, sehingga tidak banyak menunjukkan niat penerbit.",
  "nc_i_src": "Peristiwa kontrak LayerZero di Ethereum (EndpointV2 dan SendUln302), diterima hanya jika dua node independen memberi hasil yang sama; nama verifikator dan jaringan dari metadata LayerZero; transfer dari LayerZero Scan. Halaman penerbit dan pengumuman diperiksa secara manual.",
  "nc_i_note": "Kontrak yang terdaftar tidak membuktikan kemitraan, dan siapa pun dapat memilih nama token. Aturan ini diturunkan dari klien yang sudah dikenal, jadi tingkat keberhasilannya belum diketahui. Pengaruh pada harga ZRO belum terbukti, dan sinyal keputusan tidak memakai kartu ini. Klien tanpa kontrak di Ethereum tidak tercantum."
 }
